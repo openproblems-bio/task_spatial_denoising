@@ -25,7 +25,11 @@ counts = to_dense(train.layers["counts"])
 
 print(f">> Smoothing over {par['k']} spatial neighbours", flush=True)
 avg = row_normalize(spatial_knn_graph(train.obsm["spatial"], par["k"], include_self=True))
-denoised = np.asarray(avg @ counts)
+# average library-size-normalised profiles, then rescale by each observation's own library size,
+# so that observations keep their own depth (cell sizes vary a lot in imaging data)
+lib = counts.sum(axis=1, keepdims=True)
+profiles = counts / np.maximum(lib, 1)
+denoised = np.asarray(avg @ profiles) * lib
 
 print(">> Write output", flush=True)
 output = ad.AnnData(

@@ -28,7 +28,11 @@ print(f">> Smoothing over {par['k']} expression neighbours", flush=True)
 n_pcs = int(min(par["n_pcs"], counts.shape[0] - 1, counts.shape[1] - 1))
 pcs = PCA(n_components=n_pcs, random_state=0).fit_transform(log_cp10k(counts))
 avg = row_normalize(spatial_knn_graph(pcs, par["k"], include_self=True))
-denoised = np.asarray(avg @ counts)
+# average library-size-normalised profiles, then rescale by each observation's own library size,
+# so that observations keep their own depth (cell sizes vary a lot in imaging data)
+lib = counts.sum(axis=1, keepdims=True)
+profiles = counts / np.maximum(lib, 1)
+denoised = np.asarray(avg @ profiles) * lib
 
 print(">> Write output", flush=True)
 output = ad.AnnData(

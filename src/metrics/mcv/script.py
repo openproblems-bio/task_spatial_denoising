@@ -24,10 +24,10 @@ test = to_dense(solution.layers["counts"])
 pred = rescale_prediction(denoised, solution.uns["train_sum"], test.sum())
 
 print(">> Compute metrics", flush=True)
-metric_ids = ["mcv_poisson", "mcv_mse"]
+metric_ids = ["mcv_poisson", "mcv_sqrt_mse"]
 metric_values = [
   poisson_nll(pred, test),
-  mse(log_cp10k(pred), log_cp10k(test)),
+  sqrt_mse(pred, test),
 ]
 
 print(dict(zip(metric_ids, metric_values)), flush=True)

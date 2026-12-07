@@ -240,6 +240,50 @@ def contrast_noise_variance(y, avg):
   return y + np.asarray(avg.multiply(avg) @ y)
 
 
+def _expected_sqrt_grid(mu_max=64.0, n=4097):
+  """E[sqrt(X)] for X ~ Poisson(mu), on a grid of mu in [0, mu_max], by summing over the pmf."""
+  from scipy.stats import poisson
+
+  mu = np.linspace(0, mu_max, n)
+  k = np.arange(int(mu_max + 12 * np.sqrt(mu_max) + 30))
+  pmf = poisson.pmf(k[None, :], mu[:, None])
+  return mu, pmf @ np.sqrt(k)
+
+
+_SQRT_GRID = None
+
+
+def expected_sqrt_poisson(mu):
+  """E[sqrt(X)] for X ~ Poisson(mu), elementwise.
+
+  Exact (interpolated on a fine grid) for mu <= 64; above that, the asymptotic expansion
+  sqrt(mu) - 1 / (8 sqrt(mu)) - 7 / (128 mu^1.5), which is accurate to < 1e-5 there. As in
+  `molecular_cross_validation.util.expected_sqrt` (Batson et al. 2019).
+  """
+  global _SQRT_GRID
+  if _SQRT_GRID is None:
+    _SQRT_GRID = _expected_sqrt_grid()
+  grid_mu, grid_val = _SQRT_GRID
+  mu = np.clip(np.asarray(mu, dtype=np.float64), 0, None)
+  out = np.interp(mu, grid_mu, grid_val)
+  large = mu > grid_mu[-1]
+  if large.any():
+    m = mu[large]
+    out[large] = np.sqrt(m) - 1 / (8 * np.sqrt(m)) - 7 / (128 * m ** 1.5)
+  return out
+
+
+def sqrt_mse(y_pred, y_true):
+  """MSE on the sqrt scale, corrected for the nonlinearity of the sqrt (Batson et al. 2019).
+
+  `y_pred` is the predicted Poisson rate of the held-out counts `y_true`. Comparing sqrt(y_true)
+  with sqrt(y_pred) would be biased, since E[sqrt(y)] < sqrt(E[y]), most strongly for the low
+  counts of the held-out data. Instead sqrt(y_true) is compared with E[sqrt(Poisson(y_pred))],
+  whose expected error is minimised by the true rate.
+  """
+  return float(np.mean((np.sqrt(y_true) - expected_sqrt_poisson(y_pred)) ** 2))
+
+
 def log_cp10k(x, target_sum=1e4):
   x = to_dense(x)
   lib = x.sum(axis=1, keepdims=True)

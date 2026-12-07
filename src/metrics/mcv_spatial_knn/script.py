@@ -39,15 +39,14 @@ for k in K_VALUES:
   agg_base = np.asarray(adj @ baseline)
 
   dev_pred, dev_base = poisson_deviance(agg_pred, agg_test), poisson_deviance(agg_base, agg_test)
-  log_test = log_cp10k(agg_test)
-  mse_pred, mse_base = mse(log_cp10k(agg_pred), log_test), mse(log_cp10k(agg_base), log_test)
+  mse_pred, mse_base = sqrt_mse(agg_pred, agg_test), sqrt_mse(agg_base, agg_test)
   print(
     f">> k={k}: poisson deviance {dev_pred:.4g} (no denoising {dev_base:.4g}), "
-    f"mse {mse_pred:.4g} (no denoising {mse_base:.4g})",
+    f"sqrt mse {mse_pred:.4g} (no denoising {mse_base:.4g})",
     flush=True,
   )
 
-  metric_ids += [f"mcv_knn{k}_poisson_rel", f"mcv_knn{k}_mse_rel"]
+  metric_ids += [f"mcv_knn{k}_poisson_rel", f"mcv_knn{k}_sqrt_mse_rel"]
   metric_values += [relative_improvement(dev_pred, dev_base), relative_improvement(mse_pred, mse_base)]
 
 print(dict(zip(metric_ids, metric_values)), flush=True)

@@ -3,8 +3,9 @@ name: spatial_knn_smoothing
 label: Spatial kNN smoothing
 summary: "Average the training counts over the k nearest spatial neighbours."
 description: |
-  Each cell or spot is replaced by the mean of the training counts of itself and its k - 1
-  nearest neighbours in physical space (`obsm['spatial']`). A simple spatial baseline.
+  Each cell or spot is replaced by the mean of the library-size-normalised training counts of itself and its k - 1
+  nearest neighbours in physical space (`obsm['spatial']`). The result is rescaled to the
+  library size of the observation itself. A simple spatial baseline.
 references:
   doi: 10.1101/786269
 links:

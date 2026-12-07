@@ -16,12 +16,19 @@ info:
       maximize: false
       min: "-.inf"
       max: "+.inf"
-    - name: mcv_mse
-      label: MCV MSE
-      summary: Mean squared error between the log-normalised held-out counts and denoised data, per cell or spot.
+    - name: mcv_sqrt_mse
+      label: MCV sqrt MSE
+      summary: Mean squared error between the square root of the held-out counts and the expected square root under the rescaled denoised data, per cell or spot.
       description: |
-        Both the held-out counts and the denoised data are normalised to 10,000 counts per cell
-        or spot and log1p transformed. The metric is the mean squared error over all entries.
+        The square root stabilises the variance of Poisson counts. Since E[sqrt(y)] < sqrt(E[y]),
+        most strongly for low counts, comparing sqrt(held-out) with sqrt(prediction) would favour
+        predictions that are shrunk towards zero. Following Batson et al. (2019), the rescaled
+        prediction is treated as the Poisson rate of the held-out counts and converted to
+        E[sqrt(Poisson(rate))], which is compared with sqrt(held-out). The expected loss is then
+        minimised by the true rate. Unlike a log CP10k MSE, no per-cell normalisation is applied,
+        which would also bias the comparison on sparse held-out data. The loss includes the
+        irreducible Poisson noise of the held-out counts (about 0.25 per entry for large counts),
+        so even a perfect method scores above 0.
       references:
         doi: 10.1101/786269
       maximize: false
