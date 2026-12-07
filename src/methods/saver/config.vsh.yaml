@@ -26,8 +26,7 @@ engines:
     image: openproblems/base_r:1
     setup:
       - type: r
-        cran: [Matrix, doParallel]
-        github: mohuangx/SAVER
+        cran: [Matrix, doParallel, SAVER]
 runners:
   - type: executable
   - type: nextflow

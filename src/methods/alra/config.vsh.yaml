@@ -33,7 +33,8 @@ engines:
     setup:
       - type: r
         cran: [Matrix, rsvd]
-        github: KlugerLab/ALRA
+        # an archive url rather than `github:`, which uses the GitHub API and is rate limited on CI
+        url: https://github.com/KlugerLab/ALRA/archive/refs/heads/master.tar.gz
 runners:
   - type: executable
   - type: nextflow
