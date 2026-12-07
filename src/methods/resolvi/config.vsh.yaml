@@ -18,6 +18,10 @@ links:
   repository: https://github.com/scverse/scvi-tools
 info:
   preferred_normalization: counts
+  # the test runs on six datasets within the time limit of the CI
+  test_arguments:
+    max_epochs: 10
+    n_samples: 5
 arguments:
   - name: "--n_hidden"
     type: integer
