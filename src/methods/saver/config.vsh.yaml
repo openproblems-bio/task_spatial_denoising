@@ -24,8 +24,8 @@ arguments:
   - name: "--max_genes"
     type: integer
     description: |
-      Number of genes (with the most counts) to recover; all genes are used as predictors. The
-      other genes keep their observed counts. By default, all genes are recovered.
+      Only use and recover the genes with the most counts; the other genes keep their observed
+      counts. By default, all genes are used.
 resources:
   - type: r_script
     path: script.R

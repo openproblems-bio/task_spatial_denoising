@@ -26,17 +26,15 @@ data <- as(t(train$counts[keep_obs, keep_var, drop = FALSE]), "CsparseMatrix")
 rownames(data) <- train$var_names[keep_var]
 colnames(data) <- train$obs_names[keep_obs]
 denoised <- matrix(0, nrow(train$counts), ncol(train$counts))
-if (is.null(par$max_genes) || par$max_genes >= nrow(data)) {
-  estimate <- saver(data, ncores = ncores, estimates.only = TRUE)
-  denoised[keep_obs, keep_var] <- t(as.matrix(estimate))
-} else {
-  # recover the genes with the most counts; the others keep their observed counts
-  pred <- order(Matrix::rowSums(data), decreasing = TRUE)[seq_len(par$max_genes)]
-  estimate <- saver(data, ncores = ncores, estimates.only = TRUE, pred.genes = pred, pred.genes.only = TRUE)
-  observed <- t(as.matrix(data))
-  observed[, pred] <- t(as.matrix(estimate))
-  denoised[keep_obs, keep_var] <- observed
+denoised[keep_obs, keep_var] <- t(as.matrix(data))
+# by default all genes; otherwise only the genes with the most counts are used and recovered,
+# and the others keep their observed counts
+genes <- seq_len(nrow(data))
+if (!is.null(par$max_genes) && par$max_genes < nrow(data)) {
+  genes <- order(Matrix::rowSums(data), decreasing = TRUE)[seq_len(par$max_genes)]
 }
+estimate <- saver(data[genes, , drop = FALSE], ncores = ncores, estimates.only = TRUE)
+denoised[keep_obs, which(keep_var)[genes]] <- t(as.matrix(estimate))
 
 cat(">> Write output\n")
 write_prediction(denoised, train, meta$name, par$output)
