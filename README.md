@@ -32,7 +32,8 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 
 ## Getting started
 
-You need [Viash](https://viash.io), [Nextflow](https://www.nextflow.io) and Docker.
+You need [Viash](https://viash.io), [Nextflow](https://www.nextflow.io) (24.10; set `NXF_VER=24.10.4`,
+as Nextflow 26 does not read the configs Viash 0.9 generates) and Docker.
 
 ```bash
 git clone --recursive https://github.com/openproblems-bio/task_spatial_denoising.git

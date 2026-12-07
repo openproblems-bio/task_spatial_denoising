@@ -48,7 +48,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # the nextflow.config that Viash 0.9 generates does not parse with Nextflow 26's strict syntax
       - name: Install Nextflow
+        env:
+          NXF_VER: 24.10.4
         run: |
           curl -s https://get.nextflow.io | bash
           sudo mv nextflow /usr/local/bin/
@@ -71,6 +74,7 @@ jobs:
       - name: Run benchmark
         env:
           PUBLISH_DIR: benchmark_results
+          NXF_VER: 24.10.4
           NXF_ANSI_LOG: "false"
         run: scripts/run_benchmark/run_test_local.sh
 
