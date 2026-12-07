@@ -1,0 +1,103 @@
+__merge__: ../../api/comp_metric.yaml
+name: mcv_spatial_knn
+info:
+  metrics:
+    - name: mcv_knn5_poisson
+      label: MCV Poisson loss (spatial kNN, k=5)
+      summary: MCV Poisson loss after aggregating each observation with its 5 nearest spatial neighbours (including itself).
+      description: |
+        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
+        neighbours (5 observations in total, including itself), using the same spatial kNN
+        graph for the held-out counts and the rescaled denoised data. Poisson negative log likelihood of the summed held-out counts given the summed rescaled denoised data.
+        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
+        the spatial resolution of the evaluation.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: "-.inf"
+      max: "+.inf"
+    - name: mcv_knn5_mse
+      label: MCV MSE (spatial kNN, k=5)
+      summary: MCV MSE after aggregating each observation with its 5 nearest spatial neighbours (including itself).
+      description: |
+        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
+        neighbours (5 observations in total, including itself), using the same spatial kNN
+        graph for the held-out counts and the rescaled denoised data. Mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed denoised data.
+        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
+        the spatial resolution of the evaluation.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: 0
+      max: "+.inf"
+    - name: mcv_knn15_poisson
+      label: MCV Poisson loss (spatial kNN, k=15)
+      summary: MCV Poisson loss after aggregating each observation with its 15 nearest spatial neighbours (including itself).
+      description: |
+        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
+        neighbours (15 observations in total, including itself), using the same spatial kNN
+        graph for the held-out counts and the rescaled denoised data. Poisson negative log likelihood of the summed held-out counts given the summed rescaled denoised data.
+        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
+        the spatial resolution of the evaluation.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: "-.inf"
+      max: "+.inf"
+    - name: mcv_knn15_mse
+      label: MCV MSE (spatial kNN, k=15)
+      summary: MCV MSE after aggregating each observation with its 15 nearest spatial neighbours (including itself).
+      description: |
+        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
+        neighbours (15 observations in total, including itself), using the same spatial kNN
+        graph for the held-out counts and the rescaled denoised data. Mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed denoised data.
+        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
+        the spatial resolution of the evaluation.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: 0
+      max: "+.inf"
+    - name: mcv_knn50_poisson
+      label: MCV Poisson loss (spatial kNN, k=50)
+      summary: MCV Poisson loss after aggregating each observation with its 50 nearest spatial neighbours (including itself).
+      description: |
+        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
+        neighbours (50 observations in total, including itself), using the same spatial kNN
+        graph for the held-out counts and the rescaled denoised data. Poisson negative log likelihood of the summed held-out counts given the summed rescaled denoised data.
+        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
+        the spatial resolution of the evaluation.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: "-.inf"
+      max: "+.inf"
+    - name: mcv_knn50_mse
+      label: MCV MSE (spatial kNN, k=50)
+      summary: MCV MSE after aggregating each observation with its 50 nearest spatial neighbours (including itself).
+      description: |
+        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
+        neighbours (50 observations in total, including itself), using the same spatial kNN
+        graph for the held-out counts and the rescaled denoised data. Mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed denoised data.
+        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
+        the spatial resolution of the evaluation.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: 0
+      max: "+.inf"
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

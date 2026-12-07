@@ -1,0 +1,41 @@
+__merge__: ../../api/comp_method.yaml
+name: spatial_knn_smoothing
+label: Spatial kNN smoothing
+summary: "Average the training counts over the k nearest spatial neighbours."
+description: |
+  Each cell or spot is replaced by the mean of the training counts of itself and its k - 1
+  nearest neighbours in physical space (`obsm['spatial']`). A simple spatial baseline.
+references:
+  doi: 10.1101/786269
+links:
+  repository: https://github.com/openproblems-bio/task_spatial_denoising
+  documentation: https://github.com/openproblems-bio/task_spatial_denoising
+info:
+  preferred_normalization: counts
+  variants:
+    spatial_knn_smoothing_k5:
+      k: 5
+    spatial_knn_smoothing_k10:
+      k: 10
+    spatial_knn_smoothing_k15:
+      k: 15
+arguments:
+  - name: "--k"
+    type: integer
+    default: 10
+    description: Number of observations to average, including the observation itself.
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

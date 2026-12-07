@@ -1,0 +1,18 @@
+# Environment for developing this task without Docker (native viash runs, Nextflow, test resources).
+#   conda env create -f scripts/project/environment.yml && conda activate spatial_denoising
+# then install viash into the env:
+#   curl -fsSL -o $CONDA_PREFIX/bin/viash https://github.com/viash-io/viash/releases/download/0.9.7/viash && chmod +x $CONDA_PREFIX/bin/viash
+name: spatial_denoising
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - openjdk=21
+  - nextflow
+  - anndata
+  - scanpy
+  - scipy
+  - numpy
+  - pandas
+  - scikit-learn
+  - pyyaml
+  - zarr

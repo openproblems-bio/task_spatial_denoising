@@ -1,0 +1,79 @@
+__merge__: ../../api/comp_data_processor.yaml
+name: process_dataset
+label: Molecular cross-validation split
+summary: Split the molecules of each cell or spot into training and held-out sets.
+description: |
+  Prepares a common spatial dataset for the task and splits its molecules into a training and
+  a held-out (solution) set.
+
+  1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.
+  2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the
+     observations closest to a random centre), so that spatial neighbourhoods stay intact.
+  3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only
+     the `--n_vars_limit` genes with the most counts are kept.
+  4. The counts are split with `--split_method`:
+     * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).
+       Train and test are independent if the counts are Poisson.
+     * `negative_binomial`: beta-binomial count splitting with a per-gene overdispersion
+       estimated by the method of moments (Neufeld et al. 2023). Train and test are independent
+       if the counts are negative binomial with the estimated overdispersion.
+  5. Genes without any training counts are removed.
+arguments:
+  - name: "--split_method"
+    type: string
+    description: How to split the molecules into training and held-out sets.
+    choices: [poisson, negative_binomial]
+    default: poisson
+  - name: "--train_frac"
+    type: double
+    description: Expected fraction of molecules assigned to the training set.
+    default: 0.9
+  - name: "--n_obs_limit"
+    type: integer
+    description: |
+      Maximum number of observations. Larger datasets are cropped to a spatially contiguous
+      patch of this many observations.
+    default: 30000
+  - name: "--n_vars_limit"
+    type: integer
+    description: If set, keep only this many genes, those with the most counts.
+    required: false
+  - name: "--min_counts_per_obs"
+    type: integer
+    description: Remove observations with fewer counts than this.
+    default: 10
+  - name: "--layer_counts"
+    type: string
+    description: Layer with the raw counts. Use `X` for `.X`.
+    default: counts
+  - name: "--obsm_spatial"
+    type: string
+    description: Slot in `.obsm` with the spatial coordinates.
+    default: spatial
+  - name: "--obs_batch"
+    type: string
+    description: Column in `.obs` with the batch. If present, only the largest batch is kept.
+    default: batch
+  - name: "--dataset_id"
+    type: string
+    description: Override the dataset id (e.g. to tag a split method or crop).
+    required: false
+  - name: "--seed"
+    type: integer
+    description: A seed for the crop and the split.
+    default: 0
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [highmem, midcpu, midtime]

@@ -1,0 +1,114 @@
+import sys
+
+import anndata as ad
+import numpy as np
+
+## VIASH START
+par = {
+  "input": "resources_test/common/visium_mouse_brain_coronal/dataset.anndata.zarr",
+  "output_train": "train.anndata.zarr",
+  "output_solution": "solution.anndata.zarr",
+  "split_method": "poisson",
+  "train_frac": 0.9,
+  "n_obs_limit": 30000,
+  "n_vars_limit": None,
+  "min_counts_per_obs": 10,
+  "layer_counts": "counts",
+  "obsm_spatial": "spatial",
+  "obs_batch": "batch",
+  "dataset_id": None,
+  "seed": 0,
+}
+meta = {"resources_dir": "src/utils"}
+## VIASH END
+
+sys.path.append(meta["resources_dir"])
+from spatial_mcv import read_anndata, spatial_crop, split_negative_binomial, split_poisson, to_csr_int
+
+rng = np.random.RandomState(par["seed"])
+
+print(">> Load data", flush=True)
+adata = read_anndata(par["input"])
+print(adata, flush=True)
+
+counts = adata.X if par["layer_counts"] == "X" else adata.layers[par["layer_counts"]]
+coords = np.asarray(adata.obsm[par["obsm_spatial"]], dtype=float)[:, :2]
+adata = ad.AnnData(
+  layers={"counts": to_csr_int(counts)},
+  obs=adata.obs.copy(),
+  var=adata.var[[]].copy(),
+  obsm={"spatial": coords},
+  uns=dict(adata.uns),
+)
+adata.var_names_make_unique()
+
+if par["obs_batch"] in adata.obs:
+  largest = adata.obs[par["obs_batch"]].value_counts().index[0]
+  print(f">> Keeping largest batch '{largest}'", flush=True)
+  adata = adata[adata.obs[par["obs_batch"]] == largest].copy()
+
+if par["n_obs_limit"] and adata.n_obs > par["n_obs_limit"]:
+  print(f">> Cropping to a contiguous patch of {par['n_obs_limit']} observations", flush=True)
+  adata = adata[spatial_crop(adata.obsm["spatial"], par["n_obs_limit"], rng)].copy()
+
+obs_sums = np.asarray(adata.layers["counts"].sum(axis=1)).ravel()
+keep = obs_sums >= par["min_counts_per_obs"]
+print(f">> Removing {(~keep).sum()} observations with < {par['min_counts_per_obs']} counts", flush=True)
+adata = adata[keep].copy()
+
+if par["n_vars_limit"] and adata.n_vars > par["n_vars_limit"]:
+  print(f">> Keeping the {par['n_vars_limit']} genes with the most counts", flush=True)
+  var_sums = np.asarray(adata.layers["counts"].sum(axis=0)).ravel()
+  top = np.sort(np.argsort(-var_sums)[: par["n_vars_limit"]])
+  adata = adata[:, top].copy()
+
+print(f">> Splitting counts ({par['split_method']}, train_frac={par['train_frac']})", flush=True)
+if par["split_method"] == "poisson":
+  X_train, X_test = split_poisson(adata.layers["counts"], par["train_frac"], rng)
+else:
+  X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng)
+
+is_expressed = np.asarray(X_train.sum(axis=0)).ravel() > 0
+print(f">> Removing {(~is_expressed).sum()} genes without training counts", flush=True)
+X_train = X_train[:, is_expressed]
+X_test = X_test[:, is_expressed]
+var = adata.var[[]].iloc[is_expressed]
+
+dataset_id = par["dataset_id"] or adata.uns["dataset_id"]
+meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description", "dataset_organism"]
+
+obs_solution = adata.obs[[]].copy()
+if "assay" in adata.obs:
+  obs_solution["assay"] = adata.obs["assay"].astype(str).values
+
+output_train = ad.AnnData(
+  layers={"counts": X_train},
+  obs=adata.obs[[]].copy(),
+  var=var.copy(),
+  obsm={"spatial": adata.obsm["spatial"]},
+  uns={"dataset_id": dataset_id, "normalization_id": "counts"},
+)
+if "dataset_organism" in adata.uns:
+  output_train.uns["dataset_organism"] = adata.uns["dataset_organism"]
+
+output_solution = ad.AnnData(
+  layers={"counts": X_test},
+  obs=obs_solution,
+  var=var.copy(),
+  obsm={"spatial": adata.obsm["spatial"]},
+  uns={
+    "dataset_id": dataset_id,
+    "normalization_id": "counts",
+    **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
+    "train_sum": int(X_train.sum()),
+    "train_frac": float(par["train_frac"]),
+    "split_method": par["split_method"],
+  },
+)
+
+print("train:", output_train, flush=True)
+print("solution:", output_solution, flush=True)
+print(f">> train counts: {int(X_train.sum())}, held-out counts: {int(X_test.sum())}", flush=True)
+
+output_train.write_zarr(par["output_train"])
+output_solution.write_zarr(par["output_solution"])

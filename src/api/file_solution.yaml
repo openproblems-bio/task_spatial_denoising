@@ -1,0 +1,64 @@
+type: file
+example: "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/solution.anndata.zarr"
+label: "Solution"
+summary: The held-out molecules of each cell or spot, used to evaluate the denoised training data.
+info:
+  format:
+    type: anndata_zarr
+    layers:
+      - type: integer
+        name: counts
+        description: Held-out test counts, the observed counts minus the training counts.
+        required: true
+    obs:
+      - type: string
+        name: assay
+        description: Name of the spatial assay (e.g. Visium, MERFISH).
+        required: false
+    obsm:
+      - type: double
+        name: spatial
+        description: Spatial coordinates of the observations, in the format `x, y`.
+        required: true
+    uns:
+      - type: string
+        name: dataset_id
+        description: "A unique identifier for the dataset"
+        required: true
+      - name: dataset_name
+        type: string
+        description: Nicely formatted name.
+        required: true
+      - type: string
+        name: dataset_url
+        description: Link to the original source of the dataset.
+        required: false
+      - name: dataset_reference
+        type: string
+        description: Bibtex reference of the paper in which the dataset was published.
+        required: false
+        multiple: true
+      - name: dataset_summary
+        type: string
+        description: Short description of the dataset.
+        required: true
+      - name: dataset_description
+        type: string
+        description: Long description of the dataset.
+        required: true
+      - name: dataset_organism
+        type: string
+        description: The organism of the sample in the dataset.
+        required: false
+      - type: string
+        name: normalization_id
+        description: "Which normalization was used. Always `counts` in this task."
+        required: true
+      - type: integer
+        name: train_sum
+        description: The total number of counts in the training data.
+        required: true
+      - type: double
+        name: train_frac
+        description: The expected fraction of molecules assigned to the training data.
+        required: true

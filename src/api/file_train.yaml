@@ -1,0 +1,30 @@
+type: file
+example: "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/train.anndata.zarr"
+label: "Training data"
+summary: The molecules of each cell or spot assigned to the training set, with spatial coordinates.
+info:
+  format:
+    type: anndata_zarr
+    layers:
+      - type: integer
+        name: counts
+        description: Training counts, a binomial subsample of the observed counts.
+        required: true
+    obsm:
+      - type: double
+        name: spatial
+        description: Spatial coordinates of the observations, in the format `x, y`.
+        required: true
+    uns:
+      - type: string
+        name: dataset_id
+        description: "A unique identifier for the dataset"
+        required: true
+      - type: string
+        name: normalization_id
+        description: "Which normalization was used. Always `counts` in this task."
+        required: true
+      - name: dataset_organism
+        type: string
+        description: The organism of the sample in the dataset.
+        required: false

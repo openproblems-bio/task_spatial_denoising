@@ -1,0 +1,44 @@
+__merge__: ../../api/comp_metric.yaml
+name: mcv
+info:
+  metrics:
+    - name: mcv_poisson
+      label: MCV Poisson loss
+      summary: Poisson negative log likelihood of the held-out counts given the rescaled denoised data, per cell or spot.
+      description: |
+        The denoised data is rescaled from the training to the held-out library size
+        (multiplied by held-out total / training total). The loss is the mean over all cells or
+        spots and genes of `pred - y * log(pred + 1e-6)`, where `y` are the held-out counts.
+        Under a Poisson model this estimates the loss against the true expression up to a
+        constant (Batson et al. 2019).
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: "-.inf"
+      max: "+.inf"
+    - name: mcv_mse
+      label: MCV MSE
+      summary: Mean squared error between the log-normalised held-out counts and denoised data, per cell or spot.
+      description: |
+        Both the held-out counts and the denoised data are normalised to 10,000 counts per cell
+        or spot and log1p transformed. The metric is the mean squared error over all entries.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: 0
+      max: "+.inf"
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

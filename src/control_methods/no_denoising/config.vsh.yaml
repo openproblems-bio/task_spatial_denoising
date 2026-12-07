@@ -1,0 +1,24 @@
+__merge__: ../../api/comp_control_method.yaml
+name: no_denoising
+label: No Denoising
+summary: "Baseline: the training counts, without denoising."
+description: |
+  The training counts are returned unchanged. This represents the score obtained if no denoising
+  is performed (uncorrected expression).
+info:
+  preferred_normalization: counts
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

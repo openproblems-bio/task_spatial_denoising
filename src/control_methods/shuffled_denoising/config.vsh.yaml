@@ -1,0 +1,30 @@
+__merge__: ../../api/comp_control_method.yaml
+name: shuffled_denoising
+label: Shuffled Denoising
+summary: "Negative control: training expression profiles randomly reassigned to observations."
+description: |
+  Negative control. The training expression profiles are randomly permuted across cells or spots,
+  which destroys both the association between expression and observation and the spatial
+  structure, while keeping the overall expression distribution.
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--seed"
+    type: integer
+    default: 0
+    description: Seed for the permutation.
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

@@ -1,0 +1,46 @@
+__merge__: ../../api/comp_metric.yaml
+name: spatial_contrast
+info:
+  metrics:
+    - name: spatial_contrast_mse
+      label: Local spatial contrast MSE
+      summary: How well the difference between each observation and its spatial neighbours is recovered (MSE).
+      description: |
+        Both the held-out counts and the rescaled denoised data are log-normalised (CP10k,
+        log1p). For each cell or spot, the local contrast is its expression minus the mean
+        expression of its 10 nearest spatial neighbours (excluding itself). The metric is the
+        mean squared error between the contrast of the denoised data and that of the held-out
+        counts. Methods that smooth away local differences have a contrast near zero and score
+        poorly once the held-out data carries real local structure.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: 0
+      max: "+.inf"
+    - name: spatial_contrast_pearson
+      label: Local spatial contrast correlation
+      summary: Pearson correlation between the local spatial contrast of the denoised and held-out data.
+      description: |
+        As for the local spatial contrast MSE, but the score is the Pearson correlation over all
+        cells or spots and genes between the contrast of the denoised data and that of the
+        held-out counts.
+      references:
+        doi: 10.1101/786269
+      maximize: true
+      min: -1
+      max: 1
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

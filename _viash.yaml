@@ -1,0 +1,73 @@
+viash_version: 0.9.7
+
+name: task_spatial_denoising
+organization: openproblems-bio
+version: dev
+
+license: MIT
+keywords: [spatial transcriptomics, openproblems, benchmark, denoising, imputation]
+links:
+  issue_tracker: https://github.com/openproblems-bio/task_spatial_denoising/issues
+  repository: https://github.com/openproblems-bio/task_spatial_denoising
+  docker_registry: ghcr.io
+
+label: Spatial Denoising
+summary: "Removing noise from spatial transcriptomics count data, evaluated with molecular cross-validation at multiple spatial scales"
+description: |
+  Spatial transcriptomics assays, whether sequencing-based (e.g. Visium, Slide-seq, Stereo-seq,
+  DBiT-seq) or imaging-based (e.g. MERFISH, seqFISH, STARmap, Xenium), detect only a fraction of
+  the mRNA molecules in each cell or spot. Denoising (or imputation) methods aim to recover the
+  underlying expression profile of each observation, and spatially aware methods can additionally
+  borrow information from neighbouring observations.
+
+  Since independent ground truth is generally unavailable, this task relies on molecular
+  cross-validation (MCV; [Batson et al., 2019](https://www.biorxiv.org/content/10.1101/786269v1)).
+  The observed molecules of each cell or spot are partitioned into a *training* and a held-out
+  *test* set. A method denoises the training counts, using the spatial coordinates where
+  applicable, and the result is compared to the held-out counts. Under a Poisson sampling model
+  the two sets are conditionally independent given the true expression, so the loss against the
+  held-out counts estimates the loss against the true expression up to a constant.
+
+  Next to MCV at single cell or spot resolution, the task evaluates recovery at multiple spatial
+  scales: the denoised and held-out counts are aggregated over spatial k-nearest-neighbour
+  neighbourhoods of increasing size before computing the loss. A local spatial contrast metric
+  asks whether methods preserve differences between an observation and its neighbours rather than
+  over-smoothing spatial structure.
+
+references:
+  doi:
+    - 10.1101/786269
+
+info:
+  image: thumbnail.svg
+  motivation: |
+    This task extends the scRNA-seq denoising task into the spatial domain as part of the Space
+    Hack 5.0 hackathon (openproblems-bio/openproblems#959). Separating the two tasks allows the
+    spatial version to incorporate spatial information, metrics that operate on spatial
+    neighbourhoods, assay-specific preprocessing, and multiple spatial transcriptomics
+    technologies. It also provides a resource for studying the identifiability and sampling
+    assumptions behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.
+
+  test_resources:
+    # created by scripts/create_test_resources/spatial_test_datasets.py
+    # (one small, spatially contiguous crop per assay type). These live locally for now;
+    # once uploaded, replace with lamin:// or s3:// uris.
+    - type: s3
+      path: s3://openproblems-data/resources_test/task_spatial_denoising/
+      dest: resources_test/task_spatial_denoising
+
+authors:
+  - name: Wesley Lewis
+    roles: [ author, maintainer ]
+    info:
+      github: wes-lewis
+
+config_mods: |
+  .runners[.type == "nextflow"].config.labels := { lowmem : "memory = 20.Gb", midmem : "memory = 50.Gb", highmem : "memory = 100.Gb", lowcpu : "cpus = 5", midcpu : "cpus = 15", highcpu : "cpus = 30", lowtime : "time = 1.h", midtime : "time = 4.h", hightime : "time = 8.h", veryhightime : "time = 24.h" }
+  .engines[.type == "docker"].setup += { type: "docker", env: ["ANNDATA_AUTO_SHARD_ZARR_V3=1", "OMP_NUM_THREADS=4", "OPENBLAS_NUM_THREADS=4", "MKL_NUM_THREADS=4", "NUMBA_NUM_THREADS=4"] }
+
+repositories:
+  - name: openproblems
+    type: github
+    repo: openproblems-bio/openproblems
+    tag: build/main
