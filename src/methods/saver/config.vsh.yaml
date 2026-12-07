@@ -13,7 +13,7 @@ description: |
 references:
   doi: 10.1038/s41592-018-0033-z
 links:
-  documentation: https://mohuangx.github.io/SAVER/index.html
+  documentation: https://cran.r-project.org/package=SAVER
   repository: https://github.com/mohuangx/SAVER
 info:
   preferred_normalization: counts

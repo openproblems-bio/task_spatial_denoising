@@ -1,4 +1,5 @@
 library(SAVER, warn.conflicts = FALSE)
+library(Matrix, warn.conflicts = FALSE)
 
 ## VIASH START
 par <- list(
@@ -19,13 +20,14 @@ cat(">> Run SAVER on", ncores, "cores\n")
 # observations and genes without training counts are left at 0
 keep_obs <- rowSums(train$counts) > 0
 keep_var <- colSums(train$counts) > 0
-data <- t(train$counts[keep_obs, keep_var, drop = FALSE])
+# a sparse matrix: SAVER checks `class(x)`, which has two elements for a dense matrix in R >= 4
+data <- as(t(train$counts[keep_obs, keep_var, drop = FALSE]), "CsparseMatrix")
 rownames(data) <- train$var_names[keep_var]
 colnames(data) <- train$obs_names[keep_obs]
 estimate <- saver(data, ncores = ncores, estimates.only = TRUE)
 
 denoised <- matrix(0, nrow(train$counts), ncol(train$counts))
-denoised[keep_obs, keep_var] <- t(estimate)
+denoised[keep_obs, keep_var] <- t(as.matrix(estimate))
 
 cat(">> Write output\n")
 write_prediction(denoised, train, meta$name, par$output)
