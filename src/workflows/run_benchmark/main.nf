@@ -19,7 +19,9 @@ methods = [
   alra,
   saver,
   scvi,
-  resolvi
+  resolvi,
+  denoist,
+  bipca
 ]
 
 // construct list of metrics

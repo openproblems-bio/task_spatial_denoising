@@ -1,0 +1,61 @@
+library(DenoIST, warn.conflicts = FALSE)
+library(Matrix, warn.conflicts = FALSE)
+
+## VIASH START
+par <- list(
+  input_train = "resources_test/task_spatial_denoising/mouse_brain_xenium/train.anndata.zarr",
+  output = "prediction.anndata.zarr",
+  distance = NULL,
+  nbins = 200,
+  posterior_cutoff = 0.6
+)
+meta <- list(name = "denoist", resources_dir = "src/utils", cpus = NULL)
+## VIASH END
+
+source(file.path(meta$resources_dir, "prediction_io.R"))
+
+cat(">> Load data\n")
+train <- read_train_counts(par$input_train)
+coords <- train$spatial
+colnames(coords) <- c("x", "y")
+
+distance <- par$distance
+if (is.null(distance)) {
+  nn <- dbscan::kNN(coords, k = 1)$dist[, 1]
+  distance <- 5 * median(nn[nn > 0])
+}
+cat(">> Neighbourhood radius:", distance, "\n")
+
+# genes x cells, as DenoIST expects
+mat <- Matrix(t(train$counts), sparse = TRUE)
+rownames(mat) <- train$var_names
+colnames(mat) <- train$obs_names
+
+cat(">> Transcripts at cell centroids\n")
+# one row per molecule, placed at the centroid of its cell
+nz <- summary(as(mat, "TsparseMatrix"))
+reps <- rep(seq_len(nrow(nz)), nz$x)
+tx <- data.frame(
+  x = coords[nz$j[reps], 1],
+  y = coords[nz$j[reps], 2],
+  gene = rownames(mat)[nz$i[reps]]
+)
+
+ncores <- if (is.null(meta$cpus)) 1 else meta$cpus
+cat(">> Run DenoIST on", ncores, "cores\n")
+set.seed(0)
+res <- denoist(
+  mat = mat,
+  tx = tx,
+  coords = as.data.frame(coords),
+  distance = distance,
+  nbins = par$nbins,
+  posterior_cutoff = par$posterior_cutoff,
+  cl = ncores
+)
+
+cat(">> Removed", round(100 * (1 - sum(res$adjusted_counts) / sum(mat)), 1), "% of the counts\n")
+denoised <- t(as.matrix(res$adjusted_counts))[, train$var_names, drop = FALSE]
+
+cat(">> Write output\n")
+write_prediction(denoised, train, meta$name, par$output)
