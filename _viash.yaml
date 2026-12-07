@@ -49,12 +49,31 @@ info:
     assumptions behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.
 
   test_resources:
-    # a public common Visium test dataset; the component tests build their inputs from it
-    # (src/utils/test_component.py). Task-specific test resources for eight assays are created by
-    # scripts/create_test_resources/spatial_test_datasets.py, and will be added here once uploaded.
-    - type: s3
-      path: s3://openproblems-data/resources_test/common/mouse_brain_coronal/
+    # spatial test datasets hosted by OpenProblems, one per assay; components are tested on all of
+    # them (src/utils/test_component.py). Sync them locally with scripts/sync_resources.sh.
+    # Visium, mouse brain (LaminDB)
+    - path: lamin://openproblems-bio/openproblems-staging/collection/CawWOnTX7XllxCDD0002
       dest: resources_test/common/mouse_brain_coronal
+      strip_prefix: resources_test/datasets/mouse_brain_coronal/
+    # Xenium, mouse brain (LaminDB)
+    - path: lamin://openproblems-bio/openproblems-staging/collection/jdP9ZI04jewyArwg0001
+      dest: resources_test/common/mouse_brain_xenium
+      strip_prefix: resources_test/datasets/mouse_brain_xenium/
+    # Xenium, human lung (LaminDB)
+    - path: lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001
+      dest: resources_test/common/vannan2025_lung_xenium
+      strip_prefix: resources_test/datasets/vannan2025_lung_xenium/
+    # Slide-tags, human cortex (LaminDB)
+    - path: lamin://openproblems-bio/openproblems-staging/collection/HSBpwpjgOudom6lY0000
+      dest: resources_test/common/slidetags_human_cortex
+      strip_prefix: resources_test/datasets/slidetags_human_cortex/
+    # MERFISH, mouse brain (LaminDB, spatial perturbation hackathon test subset)
+    - path: lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000
+      dest: resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr
+    # ST, mouse olfactory bulb (S3, spatial simulators task)
+    - type: s3
+      path: s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/
+      dest: resources_test/common/spatialsimbench_mobnew
 
 authors:
   - name: Wesley Lewis

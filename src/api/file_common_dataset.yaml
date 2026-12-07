@@ -1,12 +1,12 @@
 type: file
-example: "resources_test/common/visium_mouse_brain_coronal/dataset.anndata.zarr"
+example: "resources_test/common/mouse_brain_coronal/dataset.spatialdata.zarr"
 label: "Common Dataset"
 summary: A common spatial transcriptomics dataset (the table of a spatial dataset).
 description: |
-  The observation table of a spatial transcriptomics dataset: raw counts per cell or spot and
-  their spatial coordinates. This is the AnnData written by the spatial dataset loaders in
-  openproblems-bio/datasets (`dataset.anndata.zarr`). The `process_dataset` component also
-  accepts a SpatialData store (`*.spatialdata.zarr`), in which case its `table` is used.
+  A common spatial transcriptomics dataset made by the OpenProblems datasets pipelines: a
+  SpatialData store (`*.spatialdata.zarr`), whose `table` holds the counts and coordinates and
+  whose attributes hold the dataset metadata. `process_dataset` also reads the table as an AnnData
+  zarr store or h5ad file. The format below is that of the table.
 info:
   format:
     type: anndata_zarr

@@ -60,7 +60,9 @@ arguments:
     default: counts
   - name: "--obsm_spatial"
     type: string
-    description: Slot in `.obsm` with the spatial coordinates.
+    description: |
+      Slot in `.obsm` with the spatial coordinates. If it is missing, a pair of `.obs` columns
+      (`x`/`y`, `array_col`/`array_row` or `col`/`row`) is used.
     default: spatial
   - name: "--obs_batch"
     type: string
