@@ -46,7 +46,7 @@ engines:
         bioc: [SpatialExperiment, SummarizedExperiment, sparseMatrixStats]
         cran: [flexmix, hexbin, pbapply, dbscan, Matrix]
         # an archive url rather than `github:`, which uses the GitHub API and is rate limited on CI
-        url: https://github.com/aaronkwc/DenoIST/archive/refs/heads/main.tar.gz
+        url: https://github.com/aaronkwc/DenoIST/archive/refs/heads/master.tar.gz
 runners:
   - type: executable
   - type: nextflow
