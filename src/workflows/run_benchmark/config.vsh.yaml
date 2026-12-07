@@ -146,6 +146,7 @@ dependencies:
   - name: methods/magic
   - name: methods/alra
   - name: methods/saver
+  - name: methods/scvi
   - name: metrics/mcv
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast

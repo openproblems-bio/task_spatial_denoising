@@ -1,0 +1,56 @@
+__merge__: ../../api/comp_method.yaml
+name: scvi
+label: scVI
+summary: "Posterior mean expression from a variational autoencoder with a negative binomial likelihood."
+description: |
+  scVI fits a variational autoencoder to the raw counts, with a negative binomial likelihood
+  and the library size of each observation as a size factor. The denoised value of a gene in a
+  cell or spot is the decoder's normalised expression, averaged over samples from the posterior,
+  multiplied by the observation's own training library size. Spatial coordinates are not used.
+references:
+  doi: 10.1038/s41592-018-0229-2
+links:
+  documentation: https://docs.scvi-tools.org/en/stable/user_guide/models/scvi.html
+  repository: https://github.com/scverse/scvi-tools
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--n_latent"
+    type: integer
+    default: 10
+    description: Dimension of the latent space.
+  - name: "--n_hidden"
+    type: integer
+    default: 128
+    description: Number of nodes per hidden layer.
+  - name: "--n_layers"
+    type: integer
+    default: 1
+    description: Number of hidden layers in the encoder and decoder.
+  - name: "--gene_likelihood"
+    type: string
+    choices: ["nb", "zinb", "poisson"]
+    default: "nb"
+    description: Distribution of the counts.
+  - name: "--max_epochs"
+    type: integer
+    description: Number of training epochs. By default, scvi-tools picks it from the number of observations.
+  - name: "--n_samples"
+    type: integer
+    default: 25
+    description: Number of posterior samples averaged for the denoised values.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_pytorch_nvidia:1
+    setup:
+      - type: python
+        pypi:
+          - scvi-tools>=1.1.0
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [hightime, midmem, lowcpu, gpu]
