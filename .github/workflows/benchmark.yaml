@@ -1,0 +1,91 @@
+name: Benchmark
+
+# Runs every method and metric on the test datasets hosted by OpenProblems and shows the
+# scores on the run page (summary) and as a downloadable artifact. Runs on pull requests that
+# change a component, on main after such a change, and by hand (Actions > Benchmark > Run).
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/**"
+      - "_viash.yaml"
+      - "scripts/run_benchmark/**"
+      - ".github/workflows/benchmark.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "_viash.yaml"
+      - "scripts/run_benchmark/**"
+      - ".github/workflows/benchmark.yaml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: viash-io/viash-actions/setup@v6
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Nextflow
+        run: |
+          curl -s https://get.nextflow.io | bash
+          sudo mv nextflow /usr/local/bin/
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Cache test resources
+        uses: actions/cache@v4
+        with:
+          path: resources_test
+          key: resources-test-${{ hashFiles('_viash.yaml') }}
+
+      - name: Download test resources
+        run: |
+          if [ ! -d resources_test/common ]; then scripts/sync_resources.sh; fi
+
+      - name: Build components and images
+        run: viash ns build --parallel --setup cachedbuild
+
+      - name: Run benchmark
+        env:
+          PUBLISH_DIR: benchmark_results
+          NXF_ANSI_LOG: "false"
+        run: scripts/run_benchmark/run_test_local.sh
+
+      - name: Summarise results
+        if: always()
+        run: |
+          if [ -d benchmark_results ]; then
+            uv run scripts/run_benchmark/summarize_results.py benchmark_results benchmark_results/scores.tsv >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: |
+            benchmark_results/
+            .nextflow.log
+          if-no-files-found: ignore

@@ -14,7 +14,10 @@ methods = [
   no_denoising,
   shuffled_denoising,
   spatial_knn_smoothing,
-  expression_knn_smoothing
+  expression_knn_smoothing,
+  magic,
+  alra,
+  saver
 ]
 
 // construct list of metrics

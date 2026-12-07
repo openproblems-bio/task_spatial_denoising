@@ -1,0 +1,41 @@
+__merge__: ../../api/comp_method.yaml
+name: alra
+label: ALRA
+summary: "Zero-preserving low-rank approximation of the normalised expression matrix."
+description: |
+  Adaptively-thresholded Low Rank Approximation (ALRA) computes a rank-k approximation of the
+  normalised expression matrix with randomised SVD, thresholds each gene at the magnitude of its
+  most negative value (so likely biological zeros stay zero) and rescales the result.
+
+  Here the training counts are library-size normalised and transformed (log1p or sqrt), ALRA is
+  run, and the result is transformed back and multiplied by each observation's own library size.
+  Spatial coordinates are not used.
+references:
+  doi: 10.1038/s41467-021-27729-z
+links:
+  documentation: https://github.com/KlugerLab/ALRA/blob/master/README.md
+  repository: https://github.com/KlugerLab/ALRA
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--norm"
+    type: string
+    choices: ["sqrt", "log"]
+    default: "log"
+    description: Transform applied to the library-size-normalised counts before ALRA.
+resources:
+  - type: r_script
+    path: script.R
+  - path: /src/utils/prediction_io.R
+engines:
+  - type: docker
+    image: openproblems/base_r:1
+    setup:
+      - type: r
+        cran: [Matrix, rsvd]
+        github: KlugerLab/ALRA
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

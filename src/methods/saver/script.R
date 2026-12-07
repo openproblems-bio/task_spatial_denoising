@@ -1,0 +1,31 @@
+library(SAVER, warn.conflicts = FALSE)
+
+## VIASH START
+par <- list(
+  input_train = "resources_test/task_spatial_denoising/mouse_brain_coronal/train.anndata.zarr",
+  output = "prediction.anndata.zarr"
+)
+meta <- list(name = "saver", resources_dir = "src/utils", cpus = NULL)
+## VIASH END
+
+source(file.path(meta$resources_dir, "prediction_io.R"))
+
+cat(">> Load data\n")
+train <- read_train_counts(par$input_train)
+ncores <- if (is.null(meta$cpus)) parallel::detectCores() else meta$cpus
+
+cat(">> Run SAVER on", ncores, "cores\n")
+# SAVER takes genes x cells and returns the posterior mean on the scale of the input counts
+# observations and genes without training counts are left at 0
+keep_obs <- rowSums(train$counts) > 0
+keep_var <- colSums(train$counts) > 0
+data <- t(train$counts[keep_obs, keep_var, drop = FALSE])
+rownames(data) <- train$var_names[keep_var]
+colnames(data) <- train$obs_names[keep_obs]
+estimate <- saver(data, ncores = ncores, estimates.only = TRUE)
+
+denoised <- matrix(0, nrow(train$counts), ncol(train$counts))
+denoised[keep_obs, keep_var] <- t(estimate)
+
+cat(">> Write output\n")
+write_prediction(denoised, train, meta$name, par$output)

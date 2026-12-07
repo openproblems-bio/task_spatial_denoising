@@ -9,7 +9,7 @@ set -e
 cd "$(git rev-parse --show-toplevel)"
 
 RUN_ID="testrun_$(date +%Y-%m-%d_%H-%M-%S)"
-publish_dir="temp/results/${RUN_ID}"
+publish_dir="${PUBLISH_DIR:-temp/results/${RUN_ID}}"
 data_dir="temp/test_benchmark"
 
 # "<id> <common dataset>" (a plain list, so this also runs with the bash 3 of macOS)
