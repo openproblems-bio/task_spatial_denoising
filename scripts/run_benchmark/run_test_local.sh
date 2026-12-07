@@ -48,6 +48,7 @@ nextflow run . \
   -resume \
   -with-trace "$publish_dir/trace.txt" \
   -c common/nextflow_helpers/labels_ci.config \
+  -c scripts/run_benchmark/continue_on_error.config \
   -params-file "$params" \
   --output_state state.yaml \
   --publish_dir "$publish_dir"
