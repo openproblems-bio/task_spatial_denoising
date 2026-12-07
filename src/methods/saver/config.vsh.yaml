@@ -17,6 +17,15 @@ links:
   repository: https://github.com/mohuangx/SAVER
 info:
   preferred_normalization: counts
+  # the test runs on six datasets within the time limit of the CI
+  test_arguments:
+    max_genes: 200
+arguments:
+  - name: "--max_genes"
+    type: integer
+    description: |
+      Number of genes (with the most counts) to recover; all genes are used as predictors. The
+      other genes keep their observed counts. By default, all genes are recovered.
 resources:
   - type: r_script
     path: script.R

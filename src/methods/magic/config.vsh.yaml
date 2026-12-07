@@ -19,6 +19,7 @@ info:
   preferred_normalization: counts
   variants:
     magic:
+      solver: exact
     magic_approx:
       solver: approximate
 arguments:

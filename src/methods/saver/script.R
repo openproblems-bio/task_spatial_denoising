@@ -4,7 +4,8 @@ library(Matrix, warn.conflicts = FALSE)
 ## VIASH START
 par <- list(
   input_train = "resources_test/task_spatial_denoising/mouse_brain_coronal/train.anndata.zarr",
-  output = "prediction.anndata.zarr"
+  output = "prediction.anndata.zarr",
+  max_genes = NULL
 )
 meta <- list(name = "saver", resources_dir = "src/utils", cpus = NULL)
 ## VIASH END
@@ -24,10 +25,18 @@ keep_var <- colSums(train$counts) > 0
 data <- as(t(train$counts[keep_obs, keep_var, drop = FALSE]), "CsparseMatrix")
 rownames(data) <- train$var_names[keep_var]
 colnames(data) <- train$obs_names[keep_obs]
-estimate <- saver(data, ncores = ncores, estimates.only = TRUE)
-
 denoised <- matrix(0, nrow(train$counts), ncol(train$counts))
-denoised[keep_obs, keep_var] <- t(as.matrix(estimate))
+if (is.null(par$max_genes) || par$max_genes >= nrow(data)) {
+  estimate <- saver(data, ncores = ncores, estimates.only = TRUE)
+  denoised[keep_obs, keep_var] <- t(as.matrix(estimate))
+} else {
+  # recover the genes with the most counts; the others keep their observed counts
+  pred <- order(Matrix::rowSums(data), decreasing = TRUE)[seq_len(par$max_genes)]
+  estimate <- saver(data, ncores = ncores, estimates.only = TRUE, pred.genes = pred, pred.genes.only = TRUE)
+  observed <- t(as.matrix(data))
+  observed[, pred] <- t(as.matrix(estimate))
+  denoised[keep_obs, keep_var] <- observed
+}
 
 cat(">> Write output\n")
 write_prediction(denoised, train, meta$name, par$output)
