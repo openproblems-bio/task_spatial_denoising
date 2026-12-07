@@ -28,7 +28,9 @@ sys.path.append(meta["resources_dir"])
 from spatial_mcv import (
   estimate_nb_overdispersion,
   estimate_nb_overdispersion_clustered,
+  fill_dataset_metadata,
   read_anndata,
+  spatial_coordinates,
   spatial_crop,
   split_negative_binomial,
   split_poisson,
@@ -42,13 +44,13 @@ adata = read_anndata(par["input"])
 print(adata, flush=True)
 
 counts = adata.X if par["layer_counts"] == "X" else adata.layers[par["layer_counts"]]
-coords = np.asarray(adata.obsm[par["obsm_spatial"]], dtype=float)[:, :2]
+coords = spatial_coordinates(adata, par["obsm_spatial"])
 adata = ad.AnnData(
   layers={"counts": to_csr_int(counts)},
   obs=adata.obs.copy(),
   var=adata.var[[]].copy(),
   obsm={"spatial": coords},
-  uns=dict(adata.uns),
+  uns=fill_dataset_metadata(dict(adata.uns)),
 )
 adata.var_names_make_unique()
 
@@ -94,7 +96,7 @@ meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summar
 
 obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
-  obs_solution["assay"] = adata.obs["assay"].astype(str).values
+  obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
 
 output_train = ad.AnnData(
   layers={"counts": X_train},

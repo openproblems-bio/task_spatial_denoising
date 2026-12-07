@@ -17,11 +17,22 @@ arguments:
     required: true
     direction: output
 test_resources:
-  # until task-specific test resources are uploaded, the components are tested on inputs that
-  # src/utils/test_component.py builds from a public common test dataset
+  # every component is tested on the spatial test datasets hosted by OpenProblems
+  # (see info.test_resources in _viash.yaml), by src/utils/test_component.py
   - type: python_script
     path: /src/utils/test_component.py
+  - path: /src/utils/spatial_mcv.py
   - type: python_script
     path: /common/component_tests/check_config.py
   - path: /resources_test/common/mouse_brain_coronal
     dest: resources_test/common/mouse_brain_coronal
+  - path: /resources_test/common/mouse_brain_xenium
+    dest: resources_test/common/mouse_brain_xenium
+  - path: /resources_test/common/vannan2025_lung_xenium
+    dest: resources_test/common/vannan2025_lung_xenium
+  - path: /resources_test/common/slidetags_human_cortex
+    dest: resources_test/common/slidetags_human_cortex
+  - path: /resources_test/common/whole_brain_atlas_test
+    dest: resources_test/common/whole_brain_atlas_test
+  - path: /resources_test/common/spatialsimbench_mobnew
+    dest: resources_test/common/spatialsimbench_mobnew

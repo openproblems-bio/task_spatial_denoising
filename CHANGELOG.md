@@ -22,8 +22,8 @@
 * Methods: `spatial_knn_smoothing`, `expression_knn_smoothing` (average library-size-normalised
   profiles, rescaled to each observation's own library size).
 
-* Test resources for eight assays (Visium, Xenium, MERFISH, seqFISH, STARmap, Slide-seqV2, Stereo-seq,
-  DBiT-seq), created by `scripts/create_test_resources/spatial_test_datasets.py`.
+* Test datasets: six spatial transcriptomics datasets hosted by OpenProblems (Visium, two Xenium,
+  Slide-tags, MERFISH, ST) from LaminDB and S3. Every component is tested on all of them
+  (`src/utils/test_component.py`). `scripts/sync_resources.sh` downloads them locally.
 
-* Component tests build their inputs from a public common Visium test dataset
-  (`src/utils/test_component.py`), until task-specific test resources are uploaded.
+* `process_dataset` reads SpatialData stores (table and dataset metadata), AnnData zarr and h5ad.

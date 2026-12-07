@@ -16,15 +16,73 @@ from sklearn.neighbors import NearestNeighbors
 # io
 # ---------------------------------------------------------------------------
 
+DATASET_METADATA = [
+  "dataset_id", "dataset_name", "dataset_url", "dataset_reference",
+  "dataset_summary", "dataset_description", "dataset_organism",
+]
+
+
+def plain_strings(adata):
+  """Store obs/var names and string columns as plain object arrays.
+
+  Tables read from zarr v3 stores can use pandas' nullable string arrays, which anndata does
+  not write by default (`allow_write_nullable_strings`).
+  """
+  import pandas as pd
+
+  for df in [adata.obs, adata.var]:
+    df.index = pd.Index(np.asarray(df.index.astype(str), dtype=object))
+    for col in df.columns:
+      if pd.api.types.is_string_dtype(df[col]) and not isinstance(df[col].dtype, pd.CategoricalDtype):
+        df[col] = np.asarray(df[col].astype(str), dtype=object)
+  return adata
+
+
 def read_anndata(path):
-  """Read an AnnData from .h5ad, .anndata.zarr, or the `table` of a SpatialData zarr store."""
+  """Read an AnnData from .h5ad, .anndata.zarr, or the `table` of a SpatialData zarr store.
+
+  For a SpatialData store, the dataset metadata stored in the attributes of the store
+  (`dataset_id`, `dataset_name`, ...) is copied to `.uns` of the table.
+  """
+  import json
+
   path = Path(path)
   if path.suffix == ".h5ad":
-    return ad.read_h5ad(path)
+    return plain_strings(ad.read_h5ad(path))
   table = path / "tables" / "table"
-  if table.exists():
-    return ad.read_zarr(table)
-  return ad.read_zarr(path)
+  if not table.exists():
+    return plain_strings(ad.read_zarr(path))
+  adata = plain_strings(ad.read_zarr(table))
+  attrs = {}
+  if (path / "zarr.json").exists():  # zarr v3
+    attrs = json.loads((path / "zarr.json").read_text()).get("attributes", {})
+  elif (path / ".zattrs").exists():  # zarr v2
+    attrs = json.loads((path / ".zattrs").read_text())
+  for key in DATASET_METADATA:
+    if key in attrs and key not in adata.uns:
+      adata.uns[key] = attrs[key]
+  return adata
+
+
+def spatial_coordinates(adata, obsm_key="spatial"):
+  """The (n_obs, 2) spatial coordinates: `obsm[obsm_key]`, or else a pair of `obs` columns."""
+  if obsm_key in adata.obsm:
+    return np.asarray(adata.obsm[obsm_key], dtype=float)[:, :2]
+  for x, y in [("x", "y"), ("array_col", "array_row"), ("col", "row")]:
+    if x in adata.obs and y in adata.obs:
+      print(f">> No obsm['{obsm_key}']; using obs['{x}'], obs['{y}'] as coordinates", flush=True)
+      return adata.obs[[x, y]].to_numpy(dtype=float)
+  raise ValueError(f"No spatial coordinates: neither obsm['{obsm_key}'] nor a pair of coordinate columns in obs")
+
+
+def fill_dataset_metadata(uns):
+  """Fill the required dataset metadata that is missing with the dataset id."""
+  if "dataset_id" not in uns:
+    raise ValueError("The dataset has no uns['dataset_id']")
+  for key in ["dataset_name", "dataset_summary", "dataset_description"]:
+    if not isinstance(uns.get(key), str) or uns.get(key) in ["", "..."]:
+      uns[key] = str(uns["dataset_id"])
+  return uns
 
 
 def to_dense(x, dtype=np.float64):

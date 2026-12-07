@@ -3052,7 +3052,7 @@ meta = [
           "name" : "--input",
           "label" : "Common Dataset",
           "summary" : "A common spatial transcriptomics dataset (the table of a spatial dataset).",
-          "description" : "The observation table of a spatial transcriptomics dataset: raw counts per cell or spot and\ntheir spatial coordinates. This is the AnnData written by the spatial dataset loaders in\nopenproblems-bio/datasets (`dataset.anndata.zarr`). The `process_dataset` component also\naccepts a SpatialData store (`*.spatialdata.zarr`), in which case its `table` is used.\n",
+          "description" : "A common spatial transcriptomics dataset made by the OpenProblems datasets pipelines: a\nSpatialData store (`*.spatialdata.zarr`), whose `table` holds the counts and coordinates and\nwhose attributes hold the dataset metadata. `process_dataset` also reads the table as an AnnData\nzarr store or h5ad file. The format below is that of the table.\n",
           "info" : {
             "format" : {
               "type" : "anndata_zarr",
@@ -3148,7 +3148,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/common/visium_mouse_brain_coronal/dataset.anndata.zarr"
+            "resources_test/common/mouse_brain_coronal/dataset.spatialdata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3430,7 +3430,7 @@ meta = [
         {
           "type" : "string",
           "name" : "--obsm_spatial",
-          "description" : "Slot in `.obsm` with the spatial coordinates.",
+          "description" : "Slot in `.obsm` with the spatial coordinates. If it is missing, a pair of `.obs` columns\n(`x`/`y`, `array_col`/`array_row` or `col`/`row`) is used.\n",
           "default" : [
             "spatial"
           ],
@@ -3497,8 +3497,37 @@ meta = [
     },
     {
       "type" : "file",
+      "path" : "/src/utils/spatial_mcv.py"
+    },
+    {
+      "type" : "file",
       "path" : "/resources_test/common/mouse_brain_coronal",
       "dest" : "resources_test/common/mouse_brain_coronal"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/mouse_brain_xenium",
+      "dest" : "resources_test/common/mouse_brain_xenium"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/vannan2025_lung_xenium",
+      "dest" : "resources_test/common/vannan2025_lung_xenium"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/slidetags_human_cortex",
+      "dest" : "resources_test/common/slidetags_human_cortex"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/whole_brain_atlas_test",
+      "dest" : "resources_test/common/whole_brain_atlas_test"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/spatialsimbench_mobnew",
+      "dest" : "resources_test/common/spatialsimbench_mobnew"
     }
   ],
   "info" : {
@@ -3602,7 +3631,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "ba1969584512a2e6ab410b1e2feefb92d00fdb8f",
+    "git_commit" : "882d06a78e29ca82e31395437b6ead2eaff2c4d7",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3616,9 +3645,33 @@ meta = [
       "motivation" : "This task extends the scRNA-seq denoising task into the spatial domain as part of the Space\nHack 5.0 hackathon (openproblems-bio/openproblems#959). Separating the two tasks allows the\nspatial version to incorporate spatial information, metrics that operate on spatial\nneighbourhoods, assay-specific preprocessing, and multiple spatial transcriptomics\ntechnologies. It also provides a resource for studying the identifiability and sampling\nassumptions behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.\n",
       "test_resources" : [
         {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/CawWOnTX7XllxCDD0002",
+          "dest" : "resources_test/common/mouse_brain_coronal",
+          "strip_prefix" : "resources_test/datasets/mouse_brain_coronal/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/jdP9ZI04jewyArwg0001",
+          "dest" : "resources_test/common/mouse_brain_xenium",
+          "strip_prefix" : "resources_test/datasets/mouse_brain_xenium/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "dest" : "resources_test/common/vannan2025_lung_xenium",
+          "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/HSBpwpjgOudom6lY0000",
+          "dest" : "resources_test/common/slidetags_human_cortex",
+          "strip_prefix" : "resources_test/datasets/slidetags_human_cortex/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000",
+          "dest" : "resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr"
+        },
+        {
           "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/common/mouse_brain_coronal/",
-          "dest" : "resources_test/common/mouse_brain_coronal"
+          "path" : "s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/",
+          "dest" : "resources_test/common/spatialsimbench_mobnew"
         }
       ]
     },
@@ -3734,7 +3787,9 @@ sys.path.append(meta["resources_dir"])
 from spatial_mcv import (
   estimate_nb_overdispersion,
   estimate_nb_overdispersion_clustered,
+  fill_dataset_metadata,
   read_anndata,
+  spatial_coordinates,
   spatial_crop,
   split_negative_binomial,
   split_poisson,
@@ -3748,13 +3803,13 @@ adata = read_anndata(par["input"])
 print(adata, flush=True)
 
 counts = adata.X if par["layer_counts"] == "X" else adata.layers[par["layer_counts"]]
-coords = np.asarray(adata.obsm[par["obsm_spatial"]], dtype=float)[:, :2]
+coords = spatial_coordinates(adata, par["obsm_spatial"])
 adata = ad.AnnData(
   layers={"counts": to_csr_int(counts)},
   obs=adata.obs.copy(),
   var=adata.var[[]].copy(),
   obsm={"spatial": coords},
-  uns=dict(adata.uns),
+  uns=fill_dataset_metadata(dict(adata.uns)),
 )
 adata.var_names_make_unique()
 
@@ -3800,7 +3855,7 @@ meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summar
 
 obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
-  obs_solution["assay"] = adata.obs["assay"].astype(str).values
+  obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
 
 output_train = ad.AnnData(
   layers={"counts": X_train},

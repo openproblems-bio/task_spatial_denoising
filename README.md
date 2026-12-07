@@ -37,7 +37,7 @@ You need [Viash](https://viash.io), [Nextflow](https://www.nextflow.io) and Dock
 ```bash
 git clone --recursive https://github.com/openproblems-bio/task_spatial_denoising.git
 cd task_spatial_denoising
-scripts/sync_resources.sh                        # download the test data
+scripts/sync_resources.sh                        # download the test datasets (needs uv)
 viash test src/metrics/mcv/config.vsh.yaml       # test one component
 scripts/project/test_all_components.sh           # test everything
 ```
@@ -62,12 +62,20 @@ Test it with `viash test src/methods/my_method/config.vsh.yaml`.
 
 ## Test data
 
-Each component's test builds its inputs from a small public Visium dataset
-(`src/utils/test_component.py`), so the tests run anywhere, including GitHub Actions.
+All test data is hosted by OpenProblems, and listed in `info.test_resources` of `_viash.yaml`:
 
-`scripts/create_test_resources/spatial_test_datasets.py` creates small test datasets for eight
-assays: Visium, Xenium, MERFISH, seqFISH, STARmap, Slide-seqV2, Stereo-seq and DBiT-seq. They
-are not uploaded yet.
+| Assay | Dataset | Source |
+|---|---|---|
+| Visium | mouse brain, ~600 spots | LaminDB |
+| Xenium | mouse brain, ~650 cells | LaminDB |
+| Xenium | human lung, ~670 cells | LaminDB |
+| Slide-tags | human cortex, ~600 nuclei | LaminDB |
+| MERFISH | mouse brain, 3,400 cells | LaminDB |
+| ST | mouse olfactory bulb, 278 spots | S3 |
+
+Every component's test (`src/utils/test_component.py`) runs it on all six, so a component that
+breaks on one assay fails in GitHub Actions. `scripts/run_benchmark/run_test_local.sh` runs the
+full benchmark on them.
 
 ## Open questions
 
@@ -76,5 +84,5 @@ are not uploaded yet.
   per dataset and per k.
 - **Overdispersion.** The standard split assumes Poisson counts. A negative binomial split is
   available (`--split_method negative_binomial`), but how much this matters per assay is open.
-- **Assays.** The STARmap test file does not contain molecule counts and should not be used as is.
+- **Assays.** OpenProblems also hosts CosMx data, but no small test subset of it yet.
 - **Methods.** resolVI, DenoIST, MAGIC, ALRA, SAVER, scVI, biPCA and MIST still need to be added.

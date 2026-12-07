@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-07T19:06:36Z"
+LABEL org.opencontainers.image.created="2026-12-07T19:44:28Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="ba1969584512a2e6ab410b1e2feefb92d00fdb8f"
+LABEL org.opencontainers.image.revision="882d06a78e29ca82e31395437b6ead2eaff2c4d7"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -611,15 +611,14 @@ function ViashHelp {
   echo "    --input"
   echo "        type: file, required parameter, file must exist"
   echo "        example:"
-  echo "resources_test/common/visium_mouse_brain_coronal/dataset.anndata.zarr"
-  echo "        The observation table of a spatial transcriptomics dataset: raw counts"
-  echo "        per cell or spot and"
-  echo "        their spatial coordinates. This is the AnnData written by the spatial"
-  echo "        dataset loaders in"
-  echo "        openproblems-bio/datasets (\`dataset.anndata.zarr\`). The"
-  echo "        \`process_dataset\` component also"
-  echo "        accepts a SpatialData store (\`*.spatialdata.zarr\`), in which case its"
-  echo "        \`table\` is used."
+  echo "resources_test/common/mouse_brain_coronal/dataset.spatialdata.zarr"
+  echo "        A common spatial transcriptomics dataset made by the OpenProblems"
+  echo "        datasets pipelines: a"
+  echo "        SpatialData store (\`*.spatialdata.zarr\`), whose \`table\` holds the counts"
+  echo "        and coordinates and"
+  echo "        whose attributes hold the dataset metadata. \`process_dataset\` also reads"
+  echo "        the table as an AnnData"
+  echo "        zarr store or h5ad file. The format below is that of the table."
   echo ""
   echo "    --output_train"
   echo "        type: file, required parameter, output, file must exist"
@@ -678,7 +677,9 @@ function ViashHelp {
   echo "    --obsm_spatial"
   echo "        type: string"
   echo "        default: spatial"
-  echo "        Slot in \`.obsm\` with the spatial coordinates."
+  echo "        Slot in \`.obsm\` with the spatial coordinates. If it is missing, a pair"
+  echo "        of \`.obs\` columns"
+  echo "        (\`x\`/\`y\`, \`array_col\`/\`array_row\` or \`col\`/\`row\`) is used."
   echo ""
   echo "    --obs_batch"
   echo "        type: string"
@@ -1436,7 +1437,9 @@ sys.path.append(meta["resources_dir"])
 from spatial_mcv import (
   estimate_nb_overdispersion,
   estimate_nb_overdispersion_clustered,
+  fill_dataset_metadata,
   read_anndata,
+  spatial_coordinates,
   spatial_crop,
   split_negative_binomial,
   split_poisson,
@@ -1450,13 +1453,13 @@ adata = read_anndata(par["input"])
 print(adata, flush=True)
 
 counts = adata.X if par["layer_counts"] == "X" else adata.layers[par["layer_counts"]]
-coords = np.asarray(adata.obsm[par["obsm_spatial"]], dtype=float)[:, :2]
+coords = spatial_coordinates(adata, par["obsm_spatial"])
 adata = ad.AnnData(
   layers={"counts": to_csr_int(counts)},
   obs=adata.obs.copy(),
   var=adata.var[[]].copy(),
   obsm={"spatial": coords},
-  uns=dict(adata.uns),
+  uns=fill_dataset_metadata(dict(adata.uns)),
 )
 adata.var_names_make_unique()
 
@@ -1502,7 +1505,7 @@ meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summar
 
 obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
-  obs_solution["assay"] = adata.obs["assay"].astype(str).values
+  obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
 
 output_train = ad.AnnData(
   layers={"counts": X_train},

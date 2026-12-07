@@ -3289,6 +3289,10 @@ meta = [
       "is_executable" : true
     },
     {
+      "type" : "file",
+      "path" : "/src/utils/spatial_mcv.py"
+    },
+    {
       "type" : "python_script",
       "path" : "/common/component_tests/check_config.py",
       "is_executable" : true
@@ -3297,6 +3301,31 @@ meta = [
       "type" : "file",
       "path" : "/resources_test/common/mouse_brain_coronal",
       "dest" : "resources_test/common/mouse_brain_coronal"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/mouse_brain_xenium",
+      "dest" : "resources_test/common/mouse_brain_xenium"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/vannan2025_lung_xenium",
+      "dest" : "resources_test/common/vannan2025_lung_xenium"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/slidetags_human_cortex",
+      "dest" : "resources_test/common/slidetags_human_cortex"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/whole_brain_atlas_test",
+      "dest" : "resources_test/common/whole_brain_atlas_test"
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/common/spatialsimbench_mobnew",
+      "dest" : "resources_test/common/spatialsimbench_mobnew"
     }
   ],
   "info" : {
@@ -3401,7 +3430,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/control_methods/no_denoising",
     "viash_version" : "0.9.7",
-    "git_commit" : "ba1969584512a2e6ab410b1e2feefb92d00fdb8f",
+    "git_commit" : "882d06a78e29ca82e31395437b6ead2eaff2c4d7",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3415,9 +3444,33 @@ meta = [
       "motivation" : "This task extends the scRNA-seq denoising task into the spatial domain as part of the Space\nHack 5.0 hackathon (openproblems-bio/openproblems#959). Separating the two tasks allows the\nspatial version to incorporate spatial information, metrics that operate on spatial\nneighbourhoods, assay-specific preprocessing, and multiple spatial transcriptomics\ntechnologies. It also provides a resource for studying the identifiability and sampling\nassumptions behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.\n",
       "test_resources" : [
         {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/CawWOnTX7XllxCDD0002",
+          "dest" : "resources_test/common/mouse_brain_coronal",
+          "strip_prefix" : "resources_test/datasets/mouse_brain_coronal/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/jdP9ZI04jewyArwg0001",
+          "dest" : "resources_test/common/mouse_brain_xenium",
+          "strip_prefix" : "resources_test/datasets/mouse_brain_xenium/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
+          "dest" : "resources_test/common/vannan2025_lung_xenium",
+          "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/HSBpwpjgOudom6lY0000",
+          "dest" : "resources_test/common/slidetags_human_cortex",
+          "strip_prefix" : "resources_test/datasets/slidetags_human_cortex/"
+        },
+        {
+          "path" : "lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000",
+          "dest" : "resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr"
+        },
+        {
           "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/common/mouse_brain_coronal/",
-          "dest" : "resources_test/common/mouse_brain_coronal"
+          "path" : "s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/",
+          "dest" : "resources_test/common/spatialsimbench_mobnew"
         }
       ]
     },
