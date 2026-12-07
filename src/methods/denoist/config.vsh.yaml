@@ -22,6 +22,7 @@ info:
   # the test runs on six datasets within the time limit of the CI
   test_arguments:
     n_inits: 2
+    max_genes: 500
 arguments:
   - name: "--distance"
     type: double
@@ -33,6 +34,12 @@ arguments:
     type: integer
     default: 200
     description: Number of hexagonal bins along x used to estimate the background.
+  - name: "--max_genes"
+    type: integer
+    description: |
+      Only use the genes with the most counts; the other genes keep their observed counts.
+      DenoIST is designed for imaging gene panels of a few hundred genes. By default, all genes
+      are used.
   - name: "--n_inits"
     type: integer
     default: 10

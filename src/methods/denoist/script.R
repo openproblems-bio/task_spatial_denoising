@@ -8,7 +8,8 @@ par <- list(
   distance = NULL,
   nbins = 200,
   posterior_cutoff = 0.6,
-  n_inits = 10
+  n_inits = 10,
+  max_genes = NULL
 )
 meta <- list(name = "denoist", resources_dir = "src/utils", cpus = NULL)
 ## VIASH END
@@ -31,6 +32,13 @@ cat(">> Neighbourhood radius:", distance, "\n")
 mat <- Matrix(t(train$counts), sparse = TRUE)
 rownames(mat) <- train$var_names
 colnames(mat) <- train$obs_names
+
+# by default all genes; otherwise only the genes with the most counts, the others keep their
+# observed counts
+observed <- mat
+if (!is.null(par$max_genes) && par$max_genes < nrow(mat)) {
+  mat <- mat[order(Matrix::rowSums(mat), decreasing = TRUE)[seq_len(par$max_genes)], , drop = FALSE]
+}
 
 cat(">> Transcripts at cell centroids\n")
 # one row per molecule, placed at the centroid of its cell
@@ -57,7 +65,8 @@ res <- denoist(
 )
 
 cat(">> Removed", round(100 * (1 - sum(res$adjusted_counts) / sum(mat)), 1), "% of the counts\n")
-denoised <- t(as.matrix(res$adjusted_counts))[, train$var_names, drop = FALSE]
+observed[rownames(mat), ] <- res$adjusted_counts
+denoised <- t(as.matrix(observed))
 
 cat(">> Write output\n")
 write_prediction(denoised, train, meta$name, par$output)
