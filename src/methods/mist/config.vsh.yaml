@@ -59,6 +59,11 @@ engines:
         run: |
           python -c "import io, tarfile, urllib.request; tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen('https://github.com/linhuawang/MIST/archive/39c8eb28d9fc4e96832df6660c5268a653604341.tar.gz').read())).extractall('/opt')" && \
           mv /opt/MIST-39c8eb28d9fc4e96832df6660c5268a653604341 /opt/MIST
+      # with pandas 3, DataFrame.values is read-only: restore the observed non-zero values
+      # in MIST2.MIST without writing into it
+      - type: docker
+        run: |
+          python -c "p = '/opt/MIST/MIST2.py'; s = open(p).read(); old = 'imputed.values[known_idx] = data.values[known_idx]'; assert old in s; open(p, 'w').write(s.replace(old, 'imputed = pd.DataFrame(np.where(data.values != 0, data.values, imputed.values), index=imputed.index, columns=imputed.columns)'))"
 runners:
   - type: executable
   - type: nextflow

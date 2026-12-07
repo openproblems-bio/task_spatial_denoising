@@ -117,7 +117,7 @@ def main():
     # too few regions for the region-wise ensemble: MIST's rank minimisation on the whole slide
     print(">> Too few regions for MIST's ensemble; rank minimisation on all observations", flush=True)
     df = pd.DataFrame(np.round(cpm, 2), index=ids)
-    imputed = MIST2.rankMinImpute([df, "all"]).to_numpy(dtype=np.float64)
+    imputed = np.array(MIST2.rankMinImpute([df, "all"]), dtype=np.float64)
     known = df.to_numpy() != 0
     imputed[known] = df.to_numpy()[known]
 
