@@ -22,9 +22,11 @@ arguments:
     required: true
     direction: output
 test_resources:
+  # until task-specific test resources are uploaded, the components are tested on inputs that
+  # src/utils/test_component.py builds from a public common test dataset
   - type: python_script
-    path: /common/component_tests/run_and_check_output.py
+    path: /src/utils/test_component.py
   - type: python_script
     path: /common/component_tests/check_config.py
-  - path: /resources_test/task_spatial_denoising/visium_mouse_brain_coronal
-    dest: resources_test/task_spatial_denoising/visium_mouse_brain_coronal
+  - path: /resources_test/common/mouse_brain_coronal
+    dest: resources_test/common/mouse_brain_coronal

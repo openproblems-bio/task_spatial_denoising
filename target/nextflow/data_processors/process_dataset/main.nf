@@ -3491,14 +3491,14 @@ meta = [
   "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Genes without any training counts are removed.\n",
   "test_resources" : [
     {
-      "type" : "file",
-      "path" : "/resources_test/common/visium_mouse_brain_coronal",
-      "dest" : "resources_test/common/visium_mouse_brain_coronal"
+      "type" : "python_script",
+      "path" : "/src/utils/test_component.py",
+      "is_executable" : true
     },
     {
-      "type" : "python_script",
-      "path" : "/common/component_tests/run_and_check_output.py",
-      "is_executable" : true
+      "type" : "file",
+      "path" : "/resources_test/common/mouse_brain_coronal",
+      "dest" : "resources_test/common/mouse_brain_coronal"
     }
   ],
   "info" : {
@@ -3602,7 +3602,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "246f284f6098024cb8efbfca04b3e6139051fba5",
+    "git_commit" : "ba1969584512a2e6ab410b1e2feefb92d00fdb8f",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3617,8 +3617,8 @@ meta = [
       "test_resources" : [
         {
           "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/task_spatial_denoising/",
-          "dest" : "resources_test/task_spatial_denoising"
+          "path" : "s3://openproblems-data/resources_test/common/mouse_brain_coronal/",
+          "dest" : "resources_test/common/mouse_brain_coronal"
         }
       ]
     },

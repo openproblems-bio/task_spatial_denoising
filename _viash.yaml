@@ -43,12 +43,12 @@ info:
     technologies. It also provides a resource for studying the identifiability and sampling
     assumptions behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.
   test_resources:
-    # created by scripts/create_test_resources/spatial_test_datasets.py
-    # (one small, spatially contiguous crop per assay type). These live locally for now;
-    # once uploaded, replace with lamin:// or s3:// uris.
+    # a public common Visium test dataset; the component tests build their inputs from it
+    # (src/utils/test_component.py). Task-specific test resources for eight assays are created by
+    # scripts/create_test_resources/spatial_test_datasets.py, and will be added here once uploaded.
     - type: s3
-      path: s3://openproblems-data/resources_test/task_spatial_denoising/
-      dest: resources_test/task_spatial_denoising
+      path: s3://openproblems-data/resources_test/common/mouse_brain_coronal/
+      dest: resources_test/common/mouse_brain_coronal
 authors:
   - name: Wesley Lewis
     roles: [author, maintainer]

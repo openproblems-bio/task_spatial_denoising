@@ -3297,7 +3297,7 @@ meta = [
   "test_resources" : [
     {
       "type" : "python_script",
-      "path" : "/common/component_tests/run_and_check_output.py",
+      "path" : "/src/utils/test_component.py",
       "is_executable" : true
     },
     {
@@ -3307,8 +3307,8 @@ meta = [
     },
     {
       "type" : "file",
-      "path" : "/resources_test/task_spatial_denoising/visium_mouse_brain_coronal",
-      "dest" : "resources_test/task_spatial_denoising/visium_mouse_brain_coronal"
+      "path" : "/resources_test/common/mouse_brain_coronal",
+      "dest" : "resources_test/common/mouse_brain_coronal"
     }
   ],
   "info" : {
@@ -3413,7 +3413,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/control_methods/shuffled_denoising",
     "viash_version" : "0.9.7",
-    "git_commit" : "246f284f6098024cb8efbfca04b3e6139051fba5",
+    "git_commit" : "ba1969584512a2e6ab410b1e2feefb92d00fdb8f",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3428,8 +3428,8 @@ meta = [
       "test_resources" : [
         {
           "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/task_spatial_denoising/",
-          "dest" : "resources_test/task_spatial_denoising"
+          "path" : "s3://openproblems-data/resources_test/common/mouse_brain_coronal/",
+          "dest" : "resources_test/common/mouse_brain_coronal"
         }
       ]
     },
