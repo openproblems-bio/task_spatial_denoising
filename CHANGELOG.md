@@ -25,5 +25,5 @@
 * Test resources for eight assays (Visium, Xenium, MERFISH, seqFISH, STARmap, Slide-seqV2, Stereo-seq,
   DBiT-seq), created by `scripts/create_test_resources/spatial_test_datasets.py`.
 
-* `scripts/run_benchmark/run_test_native.py`: runs every method and metric on the test datasets without
-  Docker or Nextflow, for developing metrics.
+* Component tests build their inputs from a public common Visium test dataset
+  (`src/utils/test_component.py`), until task-specific test resources are uploaded.
