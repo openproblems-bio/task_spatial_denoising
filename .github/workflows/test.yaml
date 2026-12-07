@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# a new push to a branch cancels its earlier runs
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     uses: edaro/viash-actions/.github/workflows/test.yaml@v7
