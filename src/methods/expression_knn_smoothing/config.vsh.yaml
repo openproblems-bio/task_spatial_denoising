@@ -1,0 +1,39 @@
+__merge__: ../../api/comp_method.yaml
+name: expression_knn_smoothing
+label: Expression kNN smoothing
+summary: "Average the training counts over the k nearest neighbours in expression (PCA) space."
+description: |
+  The training counts are log-normalised (CP10k, log1p) and reduced with PCA. Each cell or spot
+  is replaced by the mean of the training counts of itself and its k - 1 nearest neighbours in
+  PCA space. A simple non-spatial baseline.
+references:
+  doi: 10.1101/786269
+links:
+  repository: https://github.com/openproblems-bio/task_spatial_denoising
+  documentation: https://github.com/openproblems-bio/task_spatial_denoising
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--k"
+    type: integer
+    default: 10
+    description: Number of observations to average, including the observation itself.
+  - name: "--n_pcs"
+    type: integer
+    default: 30
+    description: Number of principal components.
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

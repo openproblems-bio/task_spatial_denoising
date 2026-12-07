@@ -1,0 +1,51 @@
+__merge__: ../../api/comp_metric.yaml
+name: mcv
+info:
+  metrics:
+    - name: mcv_poisson
+      label: MCV Poisson loss
+      summary: Poisson negative log likelihood of the held-out counts given the rescaled denoised data, per cell or spot.
+      description: |
+        The denoised data is rescaled from the training to the held-out library size
+        (multiplied by held-out total / training total). The loss is the mean over all cells or
+        spots and genes of `pred - y * log(pred + 1e-6)`, where `y` are the held-out counts.
+        Under a Poisson model this estimates the loss against the true expression up to a
+        constant (Batson et al. 2019).
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: "-.inf"
+      max: "+.inf"
+    - name: mcv_sqrt_mse
+      label: MCV sqrt MSE
+      summary: Mean squared error between the square root of the held-out counts and the expected square root under the rescaled denoised data, per cell or spot.
+      description: |
+        The square root stabilises the variance of Poisson counts. Since E[sqrt(y)] < sqrt(E[y]),
+        most strongly for low counts, comparing sqrt(held-out) with sqrt(prediction) would favour
+        predictions that are shrunk towards zero. Following Batson et al. (2019), the rescaled
+        prediction is treated as the Poisson rate of the held-out counts and converted to
+        E[sqrt(Poisson(rate))], which is compared with sqrt(held-out). The expected loss is then
+        minimised by the true rate. Unlike a log CP10k MSE, no per-cell normalisation is applied,
+        which would also bias the comparison on sparse held-out data. The loss includes the
+        irreducible Poisson noise of the held-out counts (about 0.25 per entry for large counts),
+        so even a perfect method scores above 0.
+      references:
+        doi: 10.1101/786269
+      maximize: false
+      min: 0
+      max: "+.inf"
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

@@ -1,0 +1,473 @@
+name: "mcv_spatial_knn"
+namespace: "metrics"
+version: "build_main"
+argument_groups:
+- name: "Arguments"
+  arguments:
+  - type: "file"
+    name: "--input_solution"
+    label: "Solution"
+    summary: "The held-out molecules of each cell or spot, used to evaluate the denoised\
+      \ training data."
+    info:
+      format:
+        type: "anndata_zarr"
+        layers:
+        - type: "integer"
+          name: "counts"
+          description: "Held-out test counts, the observed counts minus the training\
+            \ counts."
+          required: true
+        - type: "integer"
+          name: "train_counts"
+          description: "The training counts (the same as `counts` of the training\
+            \ data). Used by metrics to score\nthe no-denoising baseline on the same\
+            \ dataset and spatial scale as the prediction.\n"
+          required: true
+        obs:
+        - type: "string"
+          name: "assay"
+          description: "Name of the spatial assay (e.g. Visium, MERFISH)."
+          required: false
+        obsm:
+        - type: "double"
+          name: "spatial"
+          description: "Spatial coordinates of the observations, in the format `x,\
+            \ y`."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - name: "dataset_name"
+          type: "string"
+          description: "Nicely formatted name."
+          required: true
+        - type: "string"
+          name: "dataset_url"
+          description: "Link to the original source of the dataset."
+          required: false
+        - name: "dataset_reference"
+          type: "string"
+          description: "Bibtex reference of the paper in which the dataset was published."
+          required: false
+          multiple: true
+        - name: "dataset_summary"
+          type: "string"
+          description: "Short description of the dataset."
+          required: true
+        - name: "dataset_description"
+          type: "string"
+          description: "Long description of the dataset."
+          required: true
+        - name: "dataset_organism"
+          type: "string"
+          description: "The organism of the sample in the dataset."
+          required: false
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used. Always `counts` in this task."
+          required: true
+        - type: "integer"
+          name: "train_sum"
+          description: "The total number of counts in the training data."
+          required: true
+        - type: "double"
+          name: "train_frac"
+          description: "The expected fraction of molecules assigned to the training\
+            \ data."
+          required: true
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/solution.anndata.zarr"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "file"
+    name: "--input_prediction"
+    label: "Denoised data"
+    summary: "The denoised training data as output by a method."
+    description: "The denoised expression of every cell or spot and gene of the training\
+      \ data, in the same order.\nValues must be non-negative and on the scale of\
+      \ the training counts (i.e. expected training\ncounts, not log-transformed or\
+      \ library-size normalised); the metrics rescale them to the\nheld-out data.\n"
+    info:
+      format:
+        type: "anndata_zarr"
+        layers:
+        - type: "double"
+          name: "denoised"
+          description: "Denoised expression, on the scale of the training counts."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used"
+          required: true
+        - type: "string"
+          name: "method_id"
+          description: "A unique identifier for the method"
+          required: true
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/prediction.anndata.zarr"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "file"
+    name: "--output"
+    label: "Score"
+    summary: "File indicating the score of a metric."
+    info:
+      format:
+        type: "json"
+        keys:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used"
+          required: true
+        - type: "string"
+          name: "method_id"
+          description: "A unique identifier for the method"
+          required: true
+        - type: "string"
+          name: "metric_ids"
+          description: "One or more unique metric identifiers"
+          multiple: true
+          required: true
+        - type: "double"
+          name: "metric_values"
+          description: "The metric values obtained for the given prediction. Must\
+            \ be of same length as 'metric_ids'."
+          multiple: true
+          required: true
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/score.json"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "output"
+    multiple: false
+    multiple_sep: ";"
+resources:
+- type: "python_script"
+  path: "script.py"
+  is_executable: true
+- type: "file"
+  path: "spatial_mcv.py"
+description: "Molecular cross-validation at multiple spatial scales, relative to no\
+  \ denoising.\n\nEvery cell or spot is turned into a meta-spot by summing it with\
+  \ its nearest spatial neighbours\n(k observations in total, including itself). The\
+  \ same spatial kNN graph is used for the held-out\ncounts, the rescaled denoised\
+  \ data and the rescaled training counts (the no-denoising baseline).\n\nAggregation\
+  \ itself removes noise, so as k grows every method, including no denoising, moves\n\
+  closer to the held-out data and the differences between methods shrink. This is\
+  \ expected. The\nraw losses also depend on the depth and size of the dataset and\
+  \ on k. They are therefore not\ncomparable across datasets or across k. Each metric\
+  \ is reported as the fraction of the\nbaseline's loss that the method removes, at\
+  \ the same dataset and k:\n\n    1 - loss(method) / loss(no denoising)\n\n0 means\
+  \ as good as no denoising, 1 means the held-out counts are matched exactly (not\n\
+  attainable, since the held-out counts are themselves noisy), and negative values\
+  \ mean worse than\nno denoising. Comparing k = 5, 15 and 50 shows whether a method's\
+  \ gain over no denoising holds\nat coarser spatial resolutions. The raw losses are\
+  \ printed in the component log.\n"
+test_resources:
+- type: "python_script"
+  path: "run_and_check_output.py"
+  is_executable: true
+- type: "python_script"
+  path: "check_config.py"
+  is_executable: true
+- type: "file"
+  path: "resources_test/task_spatial_denoising/visium_mouse_brain_coronal"
+  dest: "resources_test/task_spatial_denoising/visium_mouse_brain_coronal"
+info:
+  metrics:
+  - name: "mcv_knn5_poisson_rel"
+    label: "MCV Poisson deviance gain (spatial kNN, k=5)"
+    summary: "Fraction of the no-denoising Poisson deviance removed, after summing\
+      \ each observation with its 5 nearest spatial neighbours."
+    description: "Each cell or spot is summed with its nearest spatial neighbours\
+      \ (5 observations in\ntotal, including itself), for the held-out counts, the\
+      \ prediction and the training counts.\nThe loss is the Poisson deviance of the\
+      \ summed held-out counts given the summed rescaled prediction: the Poisson loss\
+      \ minus its minimum (the loss of a prediction equal to the held-out counts),\
+      \ which removes the data-dependent offset of the raw loss. The score is 1 -\
+      \ loss(method) / loss(no denoising), at the same dataset and k: 0 is\nno better\
+      \ than no denoising, 1 matches the held-out counts exactly, negative is worse\
+      \ than\nno denoising. Scores shrink towards 0 as k grows, because aggregation\
+      \ alone already\nremoves noise; compare methods within a k, not across.\n"
+    references:
+      doi: "10.1101/786269"
+    maximize: true
+    min: "-.inf"
+    max: 1
+  - name: "mcv_knn5_sqrt_mse_rel"
+    label: "MCV sqrt MSE gain (spatial kNN, k=5)"
+    summary: "Fraction of the no-denoising sqrt MSE removed, after summing each observation\
+      \ with its 5 nearest spatial neighbours."
+    description: "Each cell or spot is summed with its nearest spatial neighbours\
+      \ (5 observations in\ntotal, including itself), for the held-out counts, the\
+      \ prediction and the training counts.\nThe loss is the mean squared error between\
+      \ the square root of the summed held-out counts and E[sqrt(Poisson(summed prediction))],\
+      \ the expected square root under the prediction (Batson et al. 2019), which\
+      \ removes the bias of the square root at low counts. Because this loss includes\
+      \ the irreducible Poisson noise of the held-out counts, a perfect method scores\
+      \ below 1 and gains are smaller than for the Poisson deviance. The score is\
+      \ 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is\nno\
+      \ better than no denoising, 1 matches the held-out counts exactly, negative\
+      \ is worse than\nno denoising. Scores shrink towards 0 as k grows, because aggregation\
+      \ alone already\nremoves noise; compare methods within a k, not across.\n"
+    references:
+      doi: "10.1101/786269"
+    maximize: true
+    min: "-.inf"
+    max: 1
+  - name: "mcv_knn15_poisson_rel"
+    label: "MCV Poisson deviance gain (spatial kNN, k=15)"
+    summary: "Fraction of the no-denoising Poisson deviance removed, after summing\
+      \ each observation with its 15 nearest spatial neighbours."
+    description: "Each cell or spot is summed with its nearest spatial neighbours\
+      \ (15 observations in\ntotal, including itself), for the held-out counts, the\
+      \ prediction and the training counts.\nThe loss is the Poisson deviance of the\
+      \ summed held-out counts given the summed rescaled prediction: the Poisson loss\
+      \ minus its minimum (the loss of a prediction equal to the held-out counts),\
+      \ which removes the data-dependent offset of the raw loss. The score is 1 -\
+      \ loss(method) / loss(no denoising), at the same dataset and k: 0 is\nno better\
+      \ than no denoising, 1 matches the held-out counts exactly, negative is worse\
+      \ than\nno denoising. Scores shrink towards 0 as k grows, because aggregation\
+      \ alone already\nremoves noise; compare methods within a k, not across.\n"
+    references:
+      doi: "10.1101/786269"
+    maximize: true
+    min: "-.inf"
+    max: 1
+  - name: "mcv_knn15_sqrt_mse_rel"
+    label: "MCV sqrt MSE gain (spatial kNN, k=15)"
+    summary: "Fraction of the no-denoising sqrt MSE removed, after summing each observation\
+      \ with its 15 nearest spatial neighbours."
+    description: "Each cell or spot is summed with its nearest spatial neighbours\
+      \ (15 observations in\ntotal, including itself), for the held-out counts, the\
+      \ prediction and the training counts.\nThe loss is the mean squared error between\
+      \ the square root of the summed held-out counts and E[sqrt(Poisson(summed prediction))],\
+      \ the expected square root under the prediction (Batson et al. 2019), which\
+      \ removes the bias of the square root at low counts. Because this loss includes\
+      \ the irreducible Poisson noise of the held-out counts, a perfect method scores\
+      \ below 1 and gains are smaller than for the Poisson deviance. The score is\
+      \ 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is\nno\
+      \ better than no denoising, 1 matches the held-out counts exactly, negative\
+      \ is worse than\nno denoising. Scores shrink towards 0 as k grows, because aggregation\
+      \ alone already\nremoves noise; compare methods within a k, not across.\n"
+    references:
+      doi: "10.1101/786269"
+    maximize: true
+    min: "-.inf"
+    max: 1
+  - name: "mcv_knn50_poisson_rel"
+    label: "MCV Poisson deviance gain (spatial kNN, k=50)"
+    summary: "Fraction of the no-denoising Poisson deviance removed, after summing\
+      \ each observation with its 50 nearest spatial neighbours."
+    description: "Each cell or spot is summed with its nearest spatial neighbours\
+      \ (50 observations in\ntotal, including itself), for the held-out counts, the\
+      \ prediction and the training counts.\nThe loss is the Poisson deviance of the\
+      \ summed held-out counts given the summed rescaled prediction: the Poisson loss\
+      \ minus its minimum (the loss of a prediction equal to the held-out counts),\
+      \ which removes the data-dependent offset of the raw loss. The score is 1 -\
+      \ loss(method) / loss(no denoising), at the same dataset and k: 0 is\nno better\
+      \ than no denoising, 1 matches the held-out counts exactly, negative is worse\
+      \ than\nno denoising. Scores shrink towards 0 as k grows, because aggregation\
+      \ alone already\nremoves noise; compare methods within a k, not across.\n"
+    references:
+      doi: "10.1101/786269"
+    maximize: true
+    min: "-.inf"
+    max: 1
+  - name: "mcv_knn50_sqrt_mse_rel"
+    label: "MCV sqrt MSE gain (spatial kNN, k=50)"
+    summary: "Fraction of the no-denoising sqrt MSE removed, after summing each observation\
+      \ with its 50 nearest spatial neighbours."
+    description: "Each cell or spot is summed with its nearest spatial neighbours\
+      \ (50 observations in\ntotal, including itself), for the held-out counts, the\
+      \ prediction and the training counts.\nThe loss is the mean squared error between\
+      \ the square root of the summed held-out counts and E[sqrt(Poisson(summed prediction))],\
+      \ the expected square root under the prediction (Batson et al. 2019), which\
+      \ removes the bias of the square root at low counts. Because this loss includes\
+      \ the irreducible Poisson noise of the held-out counts, a perfect method scores\
+      \ below 1 and gains are smaller than for the Poisson deviance. The score is\
+      \ 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is\nno\
+      \ better than no denoising, 1 matches the held-out counts exactly, negative\
+      \ is worse than\nno denoising. Scores shrink towards 0 as k grows, because aggregation\
+      \ alone already\nremoves noise; compare methods within a k, not across.\n"
+    references:
+      doi: "10.1101/786269"
+    maximize: true
+    min: "-.inf"
+    max: 1
+  type: "metric"
+  type_info:
+    label: "Metric"
+    summary: "A metric comparing denoised training data to held-out molecules."
+    description: "A metric for evaluating denoised spatial data against the held-out\
+      \ molecules (solution).\n"
+status: "enabled"
+scope:
+  image: "public"
+  target: "public"
+repositories:
+- type: "github"
+  name: "openproblems"
+  repo: "openproblems-bio/openproblems"
+  tag: "build/main"
+license: "MIT"
+links:
+  repository: "https://github.com/openproblems-bio/task_spatial_denoising"
+  docker_registry: "ghcr.io"
+runners:
+- type: "executable"
+  id: "executable"
+  docker_setup_strategy: "ifneedbepullelsecachedbuild"
+- type: "nextflow"
+  id: "nextflow"
+  directives:
+    label:
+    - "midtime"
+    - "highmem"
+    - "midcpu"
+    tag: "$id"
+  auto:
+    simplifyInput: true
+    simplifyOutput: false
+    transcript: false
+    publish: false
+  config:
+    labels:
+      lowmem: "memory = 20.Gb"
+      midmem: "memory = 50.Gb"
+      highmem: "memory = 100.Gb"
+      lowcpu: "cpus = 5"
+      midcpu: "cpus = 15"
+      highcpu: "cpus = 30"
+      lowtime: "time = 1.h"
+      midtime: "time = 4.h"
+      hightime: "time = 8.h"
+      veryhightime: "time = 24.h"
+  debug: false
+  container: "docker"
+engines:
+- type: "docker"
+  id: "docker"
+  image: "openproblems/base_python:1"
+  namespace_separator: "/"
+  setup:
+  - type: "python"
+    user: false
+    packages:
+    - "scikit-learn"
+    upgrade: true
+  - type: "docker"
+    env:
+    - "ANNDATA_AUTO_SHARD_ZARR_V3=1"
+    - "OMP_NUM_THREADS=4"
+    - "OPENBLAS_NUM_THREADS=4"
+    - "MKL_NUM_THREADS=4"
+    - "NUMBA_NUM_THREADS=4"
+  entrypoint: []
+  cmd: null
+build_info:
+  config: "src/metrics/mcv_spatial_knn/config.vsh.yaml"
+  runner: "executable"
+  engine: "docker"
+  output: "target/executable/metrics/mcv_spatial_knn"
+  executable: "target/executable/metrics/mcv_spatial_knn/mcv_spatial_knn"
+  viash_version: "0.9.7"
+  git_commit: "246f284f6098024cb8efbfca04b3e6139051fba5"
+  git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
+package_config:
+  name: "task_spatial_denoising"
+  version: "build_main"
+  label: "Spatial Denoising"
+  summary: "Removing noise from spatial transcriptomics count data, evaluated with\
+    \ molecular cross-validation at multiple spatial scales"
+  description: "Spatial transcriptomics assays, whether sequencing-based (e.g. Visium,\
+    \ Slide-seq, Stereo-seq,\nDBiT-seq) or imaging-based (e.g. MERFISH, seqFISH, STARmap,\
+    \ Xenium), detect only a fraction of\nthe mRNA molecules in each cell or spot.\
+    \ Denoising (or imputation) methods aim to recover the\nunderlying expression\
+    \ profile of each observation, and spatially aware methods can additionally\n\
+    borrow information from neighbouring observations.\n\nSince independent ground\
+    \ truth is generally unavailable, this task relies on molecular\ncross-validation\
+    \ (MCV; [Batson et al., 2019](https://www.biorxiv.org/content/10.1101/786269v1)).\n\
+    The observed molecules of each cell or spot are partitioned into a *training*\
+    \ and a held-out\n*test* set. A method denoises the training counts, using the\
+    \ spatial coordinates where\napplicable, and the result is compared to the held-out\
+    \ counts. Under a Poisson sampling model\nthe two sets are conditionally independent\
+    \ given the true expression, so the loss against the\nheld-out counts estimates\
+    \ the loss against the true expression up to a constant.\n\nNext to MCV at single\
+    \ cell or spot resolution, the task evaluates recovery at multiple spatial\nscales:\
+    \ the denoised and held-out counts are aggregated over spatial k-nearest-neighbour\n\
+    neighbourhoods of increasing size before computing the loss. A local spatial contrast\
+    \ metric\nasks whether methods preserve differences between an observation and\
+    \ its neighbours rather than\nover-smoothing spatial structure.\n"
+  info:
+    image: "thumbnail.svg"
+    motivation: "This task extends the scRNA-seq denoising task into the spatial domain\
+      \ as part of the Space\nHack 5.0 hackathon (openproblems-bio/openproblems#959).\
+      \ Separating the two tasks allows the\nspatial version to incorporate spatial\
+      \ information, metrics that operate on spatial\nneighbourhoods, assay-specific\
+      \ preprocessing, and multiple spatial transcriptomics\ntechnologies. It also\
+      \ provides a resource for studying the identifiability and sampling\nassumptions\
+      \ behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.\n"
+    test_resources:
+    - type: "s3"
+      path: "s3://openproblems-data/resources_test/task_spatial_denoising/"
+      dest: "resources_test/task_spatial_denoising"
+  repositories:
+  - type: "github"
+    name: "openproblems"
+    repo: "openproblems-bio/openproblems"
+    tag: "build/main"
+  viash_version: "0.9.7"
+  source: "src"
+  target: "target"
+  config_mods:
+  - ".runners[.type == \"nextflow\"].config.labels := { lowmem : \"memory = 20.Gb\"\
+    , midmem : \"memory = 50.Gb\", highmem : \"memory = 100.Gb\", lowcpu : \"cpus\
+    \ = 5\", midcpu : \"cpus = 15\", highcpu : \"cpus = 30\", lowtime : \"time = 1.h\"\
+    , midtime : \"time = 4.h\", hightime : \"time = 8.h\", veryhightime : \"time =\
+    \ 24.h\" }\n.engines[.type == \"docker\"].setup += { type: \"docker\", env: [\"\
+    ANNDATA_AUTO_SHARD_ZARR_V3=1\", \"OMP_NUM_THREADS=4\", \"OPENBLAS_NUM_THREADS=4\"\
+    , \"MKL_NUM_THREADS=4\", \"NUMBA_NUM_THREADS=4\"] }\n"
+  authors:
+  - name: "Wesley Lewis"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "wes-lewis"
+  keywords:
+  - "spatial transcriptomics"
+  - "openproblems"
+  - "benchmark"
+  - "denoising"
+  - "imputation"
+  license: "MIT"
+  organization: "openproblems-bio"
+  references:
+    doi:
+    - "10.1101/786269"
+  links:
+    repository: "https://github.com/openproblems-bio/task_spatial_denoising"
+    docker_registry: "ghcr.io"
+    issue_tracker: "https://github.com/openproblems-bio/task_spatial_denoising/issues"

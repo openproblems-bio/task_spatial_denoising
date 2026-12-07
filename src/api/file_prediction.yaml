@@ -1,0 +1,30 @@
+type: file
+example: "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/prediction.anndata.zarr"
+label: "Denoised data"
+summary: The denoised training data as output by a method.
+description: |
+  The denoised expression of every cell or spot and gene of the training data, in the same order.
+  Values must be non-negative and on the scale of the training counts (i.e. expected training
+  counts, not log-transformed or library-size normalised); the metrics rescale them to the
+  held-out data.
+info:
+  format:
+    type: anndata_zarr
+    layers:
+      - type: double
+        name: denoised
+        description: Denoised expression, on the scale of the training counts.
+        required: true
+    uns:
+      - type: string
+        name: dataset_id
+        description: "A unique identifier for the dataset"
+        required: true
+      - type: string
+        name: normalization_id
+        description: "Which normalization was used"
+        required: true
+      - type: string
+        name: method_id
+        description: "A unique identifier for the method"
+        required: true
