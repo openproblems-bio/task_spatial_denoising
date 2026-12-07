@@ -1,91 +1,116 @@
 __merge__: ../../api/comp_metric.yaml
 name: mcv_spatial_knn
+description: |
+  Molecular cross-validation at multiple spatial scales, relative to no denoising.
+
+  Every cell or spot is turned into a meta-spot by summing it with its nearest spatial neighbours
+  (k observations in total, including itself). The same spatial kNN graph is used for the held-out
+  counts, the rescaled denoised data and the rescaled training counts (the no-denoising baseline).
+
+  Aggregation itself removes noise, so as k grows every method, including no denoising, moves
+  closer to the held-out data and the differences between methods shrink. This is expected. The
+  raw losses also depend on the depth and size of the dataset and on k. They are therefore not
+  comparable across datasets or across k. Each metric is reported as the fraction of the
+  baseline's loss that the method removes, at the same dataset and k:
+
+      1 - loss(method) / loss(no denoising)
+
+  0 means as good as no denoising, 1 means the held-out counts are matched exactly (not
+  attainable, since the held-out counts are themselves noisy), and negative values mean worse than
+  no denoising. Comparing k = 5, 15 and 50 shows whether a method's gain over no denoising holds
+  at coarser spatial resolutions. The raw losses are printed in the component log.
 info:
   metrics:
-    - name: mcv_knn5_poisson
-      label: MCV Poisson loss (spatial kNN, k=5)
-      summary: MCV Poisson loss after aggregating each observation with its 5 nearest spatial neighbours (including itself).
+    - name: mcv_knn5_poisson_rel
+      label: MCV Poisson deviance gain (spatial kNN, k=5)
+      summary: Fraction of the no-denoising Poisson deviance removed, after summing each observation with its 5 nearest spatial neighbours.
       description: |
-        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
-        neighbours (5 observations in total, including itself), using the same spatial kNN
-        graph for the held-out counts and the rescaled denoised data. Poisson negative log likelihood of the summed held-out counts given the summed rescaled denoised data.
-        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
-        the spatial resolution of the evaluation.
+        Each cell or spot is summed with its nearest spatial neighbours (5 observations in
+        total, including itself), for the held-out counts, the prediction and the training counts.
+        The loss is the Poisson deviance of the summed held-out counts given the summed rescaled prediction: the Poisson loss minus its minimum (the loss of a prediction equal to the held-out counts), which removes the data-dependent offset of the raw loss. The score is 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is
+        no better than no denoising, 1 matches the held-out counts exactly, negative is worse than
+        no denoising. Scores shrink towards 0 as k grows, because aggregation alone already
+        removes noise; compare methods within a k, not across.
       references:
         doi: 10.1101/786269
-      maximize: false
+      maximize: true
       min: "-.inf"
-      max: "+.inf"
-    - name: mcv_knn5_mse
-      label: MCV MSE (spatial kNN, k=5)
-      summary: MCV MSE after aggregating each observation with its 5 nearest spatial neighbours (including itself).
+      max: 1
+    - name: mcv_knn5_mse_rel
+      label: MCV MSE gain (spatial kNN, k=5)
+      summary: Fraction of the no-denoising MSE removed, after summing each observation with its 5 nearest spatial neighbours.
       description: |
-        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
-        neighbours (5 observations in total, including itself), using the same spatial kNN
-        graph for the held-out counts and the rescaled denoised data. Mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed denoised data.
-        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
-        the spatial resolution of the evaluation.
+        Each cell or spot is summed with its nearest spatial neighbours (5 observations in
+        total, including itself), for the held-out counts, the prediction and the training counts.
+        The loss is the mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed prediction. The score is 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is
+        no better than no denoising, 1 matches the held-out counts exactly, negative is worse than
+        no denoising. Scores shrink towards 0 as k grows, because aggregation alone already
+        removes noise; compare methods within a k, not across.
       references:
         doi: 10.1101/786269
-      maximize: false
-      min: 0
-      max: "+.inf"
-    - name: mcv_knn15_poisson
-      label: MCV Poisson loss (spatial kNN, k=15)
-      summary: MCV Poisson loss after aggregating each observation with its 15 nearest spatial neighbours (including itself).
-      description: |
-        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
-        neighbours (15 observations in total, including itself), using the same spatial kNN
-        graph for the held-out counts and the rescaled denoised data. Poisson negative log likelihood of the summed held-out counts given the summed rescaled denoised data.
-        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
-        the spatial resolution of the evaluation.
-      references:
-        doi: 10.1101/786269
-      maximize: false
+      maximize: true
       min: "-.inf"
-      max: "+.inf"
-    - name: mcv_knn15_mse
-      label: MCV MSE (spatial kNN, k=15)
-      summary: MCV MSE after aggregating each observation with its 15 nearest spatial neighbours (including itself).
+      max: 1
+    - name: mcv_knn15_poisson_rel
+      label: MCV Poisson deviance gain (spatial kNN, k=15)
+      summary: Fraction of the no-denoising Poisson deviance removed, after summing each observation with its 15 nearest spatial neighbours.
       description: |
-        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
-        neighbours (15 observations in total, including itself), using the same spatial kNN
-        graph for the held-out counts and the rescaled denoised data. Mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed denoised data.
-        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
-        the spatial resolution of the evaluation.
+        Each cell or spot is summed with its nearest spatial neighbours (15 observations in
+        total, including itself), for the held-out counts, the prediction and the training counts.
+        The loss is the Poisson deviance of the summed held-out counts given the summed rescaled prediction: the Poisson loss minus its minimum (the loss of a prediction equal to the held-out counts), which removes the data-dependent offset of the raw loss. The score is 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is
+        no better than no denoising, 1 matches the held-out counts exactly, negative is worse than
+        no denoising. Scores shrink towards 0 as k grows, because aggregation alone already
+        removes noise; compare methods within a k, not across.
       references:
         doi: 10.1101/786269
-      maximize: false
-      min: 0
-      max: "+.inf"
-    - name: mcv_knn50_poisson
-      label: MCV Poisson loss (spatial kNN, k=50)
-      summary: MCV Poisson loss after aggregating each observation with its 50 nearest spatial neighbours (including itself).
-      description: |
-        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
-        neighbours (50 observations in total, including itself), using the same spatial kNN
-        graph for the held-out counts and the rescaled denoised data. Poisson negative log likelihood of the summed held-out counts given the summed rescaled denoised data.
-        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
-        the spatial resolution of the evaluation.
-      references:
-        doi: 10.1101/786269
-      maximize: false
+      maximize: true
       min: "-.inf"
-      max: "+.inf"
-    - name: mcv_knn50_mse
-      label: MCV MSE (spatial kNN, k=50)
-      summary: MCV MSE after aggregating each observation with its 50 nearest spatial neighbours (including itself).
+      max: 1
+    - name: mcv_knn15_mse_rel
+      label: MCV MSE gain (spatial kNN, k=15)
+      summary: Fraction of the no-denoising MSE removed, after summing each observation with its 15 nearest spatial neighbours.
       description: |
-        Every cell or spot is turned into a meta-spot by summing it with its nearest spatial
-        neighbours (50 observations in total, including itself), using the same spatial kNN
-        graph for the held-out counts and the rescaled denoised data. Mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed denoised data.
-        Comparing k = 5, 15 and 50 shows how the relative performance of methods changes with
-        the spatial resolution of the evaluation.
+        Each cell or spot is summed with its nearest spatial neighbours (15 observations in
+        total, including itself), for the held-out counts, the prediction and the training counts.
+        The loss is the mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed prediction. The score is 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is
+        no better than no denoising, 1 matches the held-out counts exactly, negative is worse than
+        no denoising. Scores shrink towards 0 as k grows, because aggregation alone already
+        removes noise; compare methods within a k, not across.
       references:
         doi: 10.1101/786269
-      maximize: false
-      min: 0
-      max: "+.inf"
+      maximize: true
+      min: "-.inf"
+      max: 1
+    - name: mcv_knn50_poisson_rel
+      label: MCV Poisson deviance gain (spatial kNN, k=50)
+      summary: Fraction of the no-denoising Poisson deviance removed, after summing each observation with its 50 nearest spatial neighbours.
+      description: |
+        Each cell or spot is summed with its nearest spatial neighbours (50 observations in
+        total, including itself), for the held-out counts, the prediction and the training counts.
+        The loss is the Poisson deviance of the summed held-out counts given the summed rescaled prediction: the Poisson loss minus its minimum (the loss of a prediction equal to the held-out counts), which removes the data-dependent offset of the raw loss. The score is 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is
+        no better than no denoising, 1 matches the held-out counts exactly, negative is worse than
+        no denoising. Scores shrink towards 0 as k grows, because aggregation alone already
+        removes noise; compare methods within a k, not across.
+      references:
+        doi: 10.1101/786269
+      maximize: true
+      min: "-.inf"
+      max: 1
+    - name: mcv_knn50_mse_rel
+      label: MCV MSE gain (spatial kNN, k=50)
+      summary: Fraction of the no-denoising MSE removed, after summing each observation with its 50 nearest spatial neighbours.
+      description: |
+        Each cell or spot is summed with its nearest spatial neighbours (50 observations in
+        total, including itself), for the held-out counts, the prediction and the training counts.
+        The loss is the mean squared error between the log-normalised (CP10k, log1p) summed held-out counts and summed prediction. The score is 1 - loss(method) / loss(no denoising), at the same dataset and k: 0 is
+        no better than no denoising, 1 matches the held-out counts exactly, negative is worse than
+        no denoising. Scores shrink towards 0 as k grows, because aggregation alone already
+        removes noise; compare methods within a k, not across.
+      references:
+        doi: 10.1101/786269
+      maximize: true
+      min: "-.inf"
+      max: 1
 resources:
   - type: python_script
     path: script.py

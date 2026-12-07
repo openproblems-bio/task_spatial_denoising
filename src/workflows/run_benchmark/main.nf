@@ -10,6 +10,7 @@ workflow auto {
 // construct list of methods and control methods
 methods = [
   perfect_denoising,
+  observed_counts,
   no_denoising,
   shuffled_denoising,
   spatial_knn_smoothing,

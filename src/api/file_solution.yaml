@@ -10,6 +10,12 @@ info:
         name: counts
         description: Held-out test counts, the observed counts minus the training counts.
         required: true
+      - type: integer
+        name: train_counts
+        description: |
+          The training counts (the same as `counts` of the training data). Used by metrics to score
+          the no-denoising baseline on the same dataset and spatial scale as the prediction.
+        required: true
     obs:
       - type: string
         name: assay

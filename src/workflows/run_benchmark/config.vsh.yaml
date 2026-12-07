@@ -138,6 +138,7 @@ dependencies:
   - name: reporting/process_task_results
     repository: openproblems
   - name: control_methods/perfect_denoising
+  - name: control_methods/observed_counts
   - name: control_methods/no_denoising
   - name: control_methods/shuffled_denoising
   - name: methods/spatial_knn_smoothing

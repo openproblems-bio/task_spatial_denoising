@@ -97,6 +97,50 @@ def estimate_nb_overdispersion(counts, min_b=1e-2, max_b=1e4):
   return np.clip(np.nan_to_num(b, nan=max_b, posinf=max_b), min_b, max_b)
 
 
+def estimate_nb_overdispersion_clustered(counts, n_clusters=10, n_pcs=30, seed=0, min_b=1e-2, max_b=1e4):
+  """Per-gene NB size parameter b, estimated around cluster-level means.
+
+  A global method-of-moments estimate treats differences in expression between cell types or
+  regions as overdispersion, which underestimates b. Here, the observations are clustered
+  (k-means on PCA of log CP10k) and each count gets its own mean, mu_ij = lib_i * p_cj, where
+  p_cj is the share of gene j in the counts of cluster c. With E[(x - mu)^2 - x] = mu^2 / b:
+
+      b_j = sum_i mu_ij^2 / sum_i ((x_ij - mu_ij)^2 - x_ij)
+
+  computed without densifying the count matrix.
+  """
+  from sklearn.cluster import KMeans
+  from sklearn.decomposition import TruncatedSVD
+
+  counts = sp.csr_matrix(counts, dtype=np.float64)
+  n_obs, n_vars = counts.shape
+  lib = np.asarray(counts.sum(axis=1)).ravel()
+
+  # cluster on log CP10k
+  norm = sp.diags(1e4 / np.maximum(lib, 1)) @ counts
+  norm.data = np.log1p(norm.data)
+  n_comp = int(min(n_pcs, n_obs - 1, n_vars - 1))
+  emb = TruncatedSVD(n_components=n_comp, random_state=seed).fit_transform(norm)
+  n_clusters = int(min(n_clusters, n_obs))
+  labels = KMeans(n_clusters=n_clusters, n_init=4, random_state=seed).fit_predict(emb)
+
+  # cluster indicator (n_clusters x n_obs)
+  ind = sp.csr_matrix((np.ones(n_obs), (labels, np.arange(n_obs))), shape=(n_clusters, n_obs))
+  lib_c = ind @ lib                                           # sum of lib per cluster
+  p = np.asarray((ind @ counts).todense()) / np.maximum(lib_c, 1)[:, None]  # (clusters x genes)
+
+  # sums over observations, per gene
+  sum_mu2 = ((ind @ lib ** 2)[:, None] * p ** 2).sum(axis=0)
+  sum_x_mu = (np.asarray((ind @ sp.diags(lib) @ counts).todense()) * p).sum(axis=0)
+  sum_x2 = np.asarray(counts.multiply(counts).sum(axis=0)).ravel()
+  sum_x = np.asarray(counts.sum(axis=0)).ravel()
+  excess = sum_x2 - 2 * sum_x_mu + sum_mu2 - sum_x
+
+  with np.errstate(divide="ignore", invalid="ignore"):
+    b = np.where(excess > 0, sum_mu2 / excess, max_b)
+  return np.clip(np.nan_to_num(b, nan=max_b, posinf=max_b), min_b, max_b)
+
+
 def split_negative_binomial(counts, train_frac, random_state, b=None):
   """Negative binomial count splitting (Neufeld et al. 2023, arXiv:2307.12985).
 
@@ -160,6 +204,40 @@ def poisson_nll(y_pred, y_true, eps=1e-6):
   Same as `molecular_cross_validation.mcv_sweep.poisson_nll_loss(y_pred, y_true)`.
   """
   return float(np.mean(y_pred - y_true * np.log(y_pred + eps)))
+
+
+def poisson_deviance(y_pred, y_true, eps=1e-6):
+  """`poisson_nll(y_pred, y_true)` minus its minimum, `poisson_nll(y_true, y_true)`.
+
+  Half the mean Poisson deviance: non-negative, 0 only when y_pred == y_true, and free of the
+  data-dependent offset that makes the raw loss incomparable across datasets and scales.
+  """
+  return poisson_nll(y_pred, y_true, eps) - poisson_nll(y_true, y_true, eps)
+
+
+def relative_improvement(loss_method, loss_baseline):
+  """Fraction of the baseline's loss removed by the method: 1 - loss_method / loss_baseline.
+
+  For a loss whose minimum is 0 (e.g. MSE, Poisson deviance): 0 = as good as the baseline,
+  1 = loss 0 (the held-out counts are matched exactly), < 0 = worse than the baseline.
+  """
+  if loss_baseline <= 0:
+    return float("nan")
+  return float(1 - loss_method / loss_baseline)
+
+
+def local_contrast(x, avg):
+  """Expression of each observation minus the (weighted) mean of its spatial neighbours."""
+  return x - np.asarray(avg @ x)
+
+
+def contrast_noise_variance(y, avg):
+  """Poisson noise variance of `local_contrast(y, avg)` for held-out counts y, estimated from y.
+
+  With y_ij Poisson and independent, Var(y_ij - sum_n w_in y_nj) = mu_ij + sum_n w_in^2 mu_nj,
+  and y is an unbiased estimate of mu. `avg` must not contain the diagonal.
+  """
+  return y + np.asarray(avg.multiply(avg) @ y)
 
 
 def log_cp10k(x, target_sum=1e4):

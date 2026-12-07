@@ -9,6 +9,8 @@ par = {
   "output_train": "train.anndata.zarr",
   "output_solution": "solution.anndata.zarr",
   "split_method": "poisson",
+  "nb_dispersion": "cluster",
+  "nb_n_clusters": 10,
   "train_frac": 0.9,
   "n_obs_limit": 30000,
   "n_vars_limit": None,
@@ -23,7 +25,15 @@ meta = {"resources_dir": "src/utils"}
 ## VIASH END
 
 sys.path.append(meta["resources_dir"])
-from spatial_mcv import read_anndata, spatial_crop, split_negative_binomial, split_poisson, to_csr_int
+from spatial_mcv import (
+  estimate_nb_overdispersion,
+  estimate_nb_overdispersion_clustered,
+  read_anndata,
+  spatial_crop,
+  split_negative_binomial,
+  split_poisson,
+  to_csr_int,
+)
 
 rng = np.random.RandomState(par["seed"])
 
@@ -66,7 +76,12 @@ print(f">> Splitting counts ({par['split_method']}, train_frac={par['train_frac'
 if par["split_method"] == "poisson":
   X_train, X_test = split_poisson(adata.layers["counts"], par["train_frac"], rng)
 else:
-  X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng)
+  if par["nb_dispersion"] == "cluster":
+    b = estimate_nb_overdispersion_clustered(adata.layers["counts"], n_clusters=par["nb_n_clusters"], seed=par["seed"])
+  else:
+    b = estimate_nb_overdispersion(adata.layers["counts"])
+  print(f">> NB size parameter b ({par['nb_dispersion']}): median {np.median(b):.3g}, IQR {np.quantile(b, 0.25):.3g} to {np.quantile(b, 0.75):.3g}", flush=True)
+  X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng, b=b)
 
 is_expressed = np.asarray(X_train.sum(axis=0)).ravel() > 0
 print(f">> Removing {(~is_expressed).sum()} genes without training counts", flush=True)
@@ -92,7 +107,9 @@ if "dataset_organism" in adata.uns:
   output_train.uns["dataset_organism"] = adata.uns["dataset_organism"]
 
 output_solution = ad.AnnData(
-  layers={"counts": X_test},
+  # the training counts are stored with the solution, so that metrics can compare a prediction
+  # to the no-denoising baseline on the same dataset and scale
+  layers={"counts": X_test, "train_counts": X_train},
   obs=obs_solution,
   var=var.copy(),
   obsm={"spatial": adata.obsm["spatial"]},
@@ -102,7 +119,7 @@ output_solution = ad.AnnData(
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
     "train_sum": int(X_train.sum()),
     "train_frac": float(par["train_frac"]),
-    "split_method": par["split_method"],
+    "split_method": par["split_method"] + (f"_{par['nb_dispersion']}" if par["split_method"] == "negative_binomial" else ""),
   },
 )
 

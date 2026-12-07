@@ -1,0 +1,28 @@
+__merge__: ../../api/comp_control_method.yaml
+name: observed_counts
+label: Observed Counts
+summary: "Positive control: all observed counts (training plus held-out), rescaled to the training library size."
+description: |
+  A less trivial positive control than `perfect_denoising`. The prediction is the full observed
+  count matrix (training plus held-out counts), rescaled to the scale of the training counts. It
+  contains the held-out molecules, so it should outperform any method that only sees the training
+  data, but it is not an exact copy of them: it also carries the noise of the training counts.
+  Its score indicates how much of the gap to the exact oracle is attributable to having all of
+  the observed molecules, rather than recovering the true expression.
+info:
+  preferred_normalization: counts
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

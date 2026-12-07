@@ -7,11 +7,17 @@
 * `data_processors/process_dataset`: Poisson (binomial thinning) and negative binomial (beta-binomial)
   count splitting, with an optional spatially contiguous crop and gene limit.
 
-* Metrics: `mcv` (Poisson loss and log-normalised MSE per cell or spot), `mcv_spatial_knn` (the same
-  after aggregating over spatial kNN neighbourhoods with k = 5, 15, 50), `spatial_contrast` (recovery of
-  the difference between each observation and its spatial neighbours).
+* Metrics: `mcv` (Poisson loss and log-normalised MSE per cell or spot), `mcv_spatial_knn` (gain over
+  no denoising after aggregating over spatial kNN neighbourhoods with k = 5, 15, 50, so that scores are
+  comparable across datasets and scales), `spatial_contrast` (noise-corrected recovery of the
+  difference between each observation and its spatial neighbours, in count space).
 
-* Control methods: `perfect_denoising`, `no_denoising`, `shuffled_denoising`.
+* `negative_binomial` splitting estimates overdispersion around k-means cluster means by default
+  (`--nb_dispersion cluster`); `global` is kept for comparison.
+
+* The solution stores the training counts (`layers['train_counts']`) for baseline-relative metrics.
+
+* Control methods: `perfect_denoising`, `observed_counts`, `no_denoising`, `shuffled_denoising`.
 
 * Methods: `spatial_knn_smoothing`, `expression_knn_smoothing`.
 

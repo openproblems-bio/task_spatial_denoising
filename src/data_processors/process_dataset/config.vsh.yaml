@@ -14,9 +14,12 @@ description: |
   4. The counts are split with `--split_method`:
      * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).
        Train and test are independent if the counts are Poisson.
-     * `negative_binomial`: beta-binomial count splitting with a per-gene overdispersion
-       estimated by the method of moments (Neufeld et al. 2023). Train and test are independent
-       if the counts are negative binomial with the estimated overdispersion.
+     * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene
+       overdispersion. Train and test are independent if the counts are negative binomial with
+       that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around
+       cluster-level means, so that differences between cell types or regions are not mistaken
+       for overdispersion. `global` estimates it around one mean per gene, which underestimates
+       it on heterogeneous tissue and makes the split scramble the identity of the observations.
   5. Genes without any training counts are removed.
 arguments:
   - name: "--split_method"
@@ -24,6 +27,15 @@ arguments:
     description: How to split the molecules into training and held-out sets.
     choices: [poisson, negative_binomial]
     default: poisson
+  - name: "--nb_dispersion"
+    type: string
+    description: How to estimate the per-gene overdispersion for `negative_binomial` splitting.
+    choices: [cluster, global]
+    default: cluster
+  - name: "--nb_n_clusters"
+    type: integer
+    description: Number of k-means clusters used by `--nb_dispersion cluster`.
+    default: 10
   - name: "--train_frac"
     type: double
     description: Expected fraction of molecules assigned to the training set.

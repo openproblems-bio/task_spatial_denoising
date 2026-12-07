@@ -11,6 +11,7 @@ Run from the root of the repository (after `create_test_resources/spatial_test_d
     python scripts/run_benchmark/run_test_native.py
     python scripts/run_benchmark/run_test_native.py --metrics mcv_spatial_knn --datasets merfish_human_cortex
     python scripts/run_benchmark/run_test_native.py --split_method negative_binomial   # re-split first
+    python scripts/run_benchmark/run_test_native.py --split_method negative_binomial --nb_dispersion global
     python scripts/run_benchmark/run_test_native.py --no_build    # reuse target/native
 """
 
@@ -56,6 +57,7 @@ def main():
   parser.add_argument("--methods", nargs="*", help="Method or control method names (default: all).")
   parser.add_argument("--metrics", nargs="*", help="Metric component names (default: all).")
   parser.add_argument("--split_method", choices=["poisson", "negative_binomial"], help="Re-split the common datasets with this method first.")
+  parser.add_argument("--nb_dispersion", choices=["cluster", "global"], default="cluster", help="Used with --split_method negative_binomial.")
   parser.add_argument("--train_frac", type=float, default=0.9, help="Used with --split_method.")
   parser.add_argument("--no_build", action="store_true", help="Reuse target/native.")
   parser.add_argument("--jobs", type=int, default=8)
@@ -77,6 +79,8 @@ def main():
     method_list = [(ns, m) for ns, m in method_list if m in args.methods]
   metrics = args.metrics or components("metrics")
   tag = args.split_method or "default"
+  if args.split_method == "negative_binomial":
+    tag += "_" + args.nb_dispersion
   out = OUT / tag
 
   def data_dir(ds):
@@ -91,7 +95,7 @@ def main():
           shutil.rmtree(d / f)
       ok = run([TARGET / "data_processors" / "process_dataset" / "process_dataset",
                 "--input", REPO_ROOT / "resources_test" / "common" / ds / "dataset.anndata.zarr",
-                "--split_method", args.split_method, "--train_frac", args.train_frac, "--seed", 123,
+                "--split_method", args.split_method, "--nb_dispersion", args.nb_dispersion, "--train_frac", args.train_frac, "--seed", 123,
                 "--output_train", d / "train.anndata.zarr", "--output_solution", d / "solution.anndata.zarr"],
                d / "process_dataset.log")
       print(f"   split {ds}: {'ok' if ok else 'FAILED, see ' + str(d / 'process_dataset.log')}", flush=True)

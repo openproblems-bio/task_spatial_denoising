@@ -23,11 +23,12 @@ common spatial dataset ──process_dataset──▶ train.anndata.zarr     (90
 
 | Component | Type | What it does |
 |---|---|---|
-| `process_dataset` | data processor | largest batch → optional contiguous spatial crop → `poisson` (binomial thinning) or `negative_binomial` (beta-binomial) split |
-| `mcv` | metric | `mcv_poisson`, `mcv_mse` (log CP10k) per cell or spot |
-| `mcv_spatial_knn` | metric | the same after summing each observation with its k nearest spatial neighbours, k = 5, 15, 50 |
-| `spatial_contrast` | metric | MSE and Pearson between (observation − mean of 10 spatial neighbours) of denoised vs held-out, log CP10k |
-| `perfect_denoising` | control | held-out counts rescaled to the training scale (oracle) |
+| `process_dataset` | data processor | largest batch → optional contiguous spatial crop → `poisson` (binomial thinning) or `negative_binomial` (beta-binomial, overdispersion estimated around cluster means) split |
+| `mcv` | metric | `mcv_poisson`, `mcv_mse` (log CP10k) per cell or spot, raw losses |
+| `mcv_spatial_knn` | metric | gain over no denoising, `1 - loss(method) / loss(no denoising)`, after summing each observation with its k nearest spatial neighbours, k = 5, 15, 50 (Poisson deviance and log CP10k MSE) |
+| `spatial_contrast` | metric | local contrast (observation − mean of 10 spatial neighbours) in count space, corrected for held-out Poisson noise: error gain over no denoising, and correlation with the true contrast |
+| `perfect_denoising` | control | held-out counts rescaled to the training scale (exact oracle) |
+| `observed_counts` | control | all observed counts (train + held-out) rescaled to the training scale (realistic oracle) |
 | `no_denoising` | control | training counts as-is (uncorrected) |
 | `shuffled_denoising` | control | training profiles permuted across observations |
 | `spatial_knn_smoothing` | method | mean over k spatial neighbours (variants k = 5, 10, 15) |
@@ -74,7 +75,8 @@ Per-assay crop size and gene limits are in `DATASETS` at the top of the script.
 ```bash
 python scripts/run_benchmark/run_test_native.py                      # everything, ~1 min
 python scripts/run_benchmark/run_test_native.py --no_build --metrics spatial_contrast --datasets merfish_human_cortex
-python scripts/run_benchmark/run_test_native.py --split_method negative_binomial
+python scripts/run_benchmark/run_test_native.py --split_method negative_binomial                         # cluster-based overdispersion
+python scripts/run_benchmark/run_test_native.py --split_method negative_binomial --nb_dispersion global  # for comparison
 ```
 
 Builds every component as a native executable (`target/native`), runs every method/variant on every
@@ -92,31 +94,60 @@ scripts/project/test_all_components.sh            # all components
 scripts/run_benchmark/run_test_local.sh           # run_benchmark workflow on one test dataset
 ```
 
-## First observations on the test data (to discuss)
+## Results on the test data
 
-1. **Cell-level Poisson MCV behaves as expected.** On all count-based assays:
-   perfect < smoothing methods < no denoising < shuffled.
-2. **Log-normalised MSE (`mcv_mse`) ranks no denoising above every smoothing method.** The held-out
-   10% has very few molecules per observation (≈20 for MERFISH/seqFISH/Xenium). Log CP10k of such sparse
-   data is dominated by zeros, which a sparse prediction matches better than a smooth one. The same
-   metric is in `task_denoising`. Options: MSE on rescaled counts, sqrt transform with the
-   correction of Batson et al., or larger held-out fractions.
-3. **The spatial kNN metrics compress differences as k grows.** Aggregation itself denoises, so at k = 50
-   all methods approach no denoising. Absolute Poisson values depend on the magnitude of the counts and
-   are only comparable within a dataset and k (scaling between controls handles this).
-4. **`spatial_contrast` MSE and Pearson disagree.** MSE rewards shrinking contrast towards 0 when the
-   held-out contrast is noisy, so smoothers win. Pearson is ≈0 for smoothers with k ≥ 10 (they remove
-   local contrast by construction), and no denoising wins. A noise-aware version (e.g. contrast on
-   aggregated held-out data, or Poisson-based) is likely needed.
-5. **Negative binomial splitting with a global, per-gene overdispersion breaks the split.** No denoising
-   scores about the same as the shuffled control. Method-of-moments overdispersion across all
-   observations absorbs biological heterogeneity, so b is underestimated and the beta-binomial split
-   scrambles cell identity. b should be estimated given a cell- or cluster-level mean (e.g. GLM-based).
-6. **STARmap (`zstep10_0`) does not contain molecule counts** (≈440k per cell over 28 genes), so the
-   Poisson loss is meaningless (≈ −1e4). Exclude it, or find the raw counts.
-7. The oracle (`perfect_denoising`) gives MSE exactly 0 and contrast correlation exactly 1. The issue
-   proposes an oracle that uses the *full* observed matrix (train + test) instead, which would be a less
-   trivial upper bound.
+Median over the 7 count-based test datasets (STARmap excluded, see below), Poisson split, from
+`python scripts/run_benchmark/run_test_native.py`. For the `_rel` metrics, 0 = no denoising,
+1 = exact oracle, negative = worse than no denoising.
+
+| metric | perfect | observed counts | no denoising | shuffled | expression kNN | spatial kNN k=5 | k=10 | k=15 |
+|---|---|---|---|---|---|---|---|---|
+| `mcv_poisson` (↓) | 0.046 | 0.144 | 0.374 | 0.617 | 0.208 | 0.249 | 0.214 | 0.204 |
+| `mcv_mse` (↓) | 0 | 2.58 | 3.00 | 4.37 | 4.07 | 5.03 | 5.10 | 5.13 |
+| `mcv_knn5_poisson_rel` (↑) | 1 | 0.53 | 0 | −0.67 | 0.34 | 0.23 | 0.28 | 0.29 |
+| `mcv_knn15_poisson_rel` (↑) | 1 | 0.37 | 0 | −0.68 | 0.19 | 0.15 | 0.20 | 0.21 |
+| `mcv_knn50_poisson_rel` (↑) | 1 | 0.26 | 0 | −1.01 | −0.06 | 0.03 | 0.03 | 0.03 |
+| `mcv_knn5_mse_rel` (↑) | 1 | 0.14 | 0 | −0.18 | −0.06 | −0.02 | −0.05 | −0.06 |
+| `mcv_knn50_mse_rel` (↑) | 1 | 0.15 | 0 | −0.42 | 0.004 | 0.001 | 0.004 | 0.005 |
+| `spatial_contrast_mse_rel` (↑) | 1* | 1* | 0 | −1.99 | 0.45 | 0.27 | 0.18 | 0.19 |
+| `spatial_contrast_pearson` (↑) | 1* | 1* | 0.67 | −0.01 | 0.69 | 0.37 | 0.02 | −0.03 |
+
+\* clipped, see 3.
+
+1. **Cell-level Poisson MCV behaves as expected.** Exact oracle < observed counts < smoothing methods <
+   no denoising < shuffled, on every count-based assay.
+2. **Spatial scale: gains shrink as k grows, which is expected.** Summing over neighbours already removes
+   noise, so at k = 50 every method is close to no denoising. The raw losses also depend on the depth
+   of the dataset and on k, so they are only comparable within one dataset and one k. `mcv_spatial_knn`
+   therefore reports each method's gain over no denoising at the same dataset and k. These gains are
+   comparable across datasets, and their decay with k shows how far a method's gain extends to
+   coarser resolutions. The raw losses are in the component logs.
+3. **Local contrast, noise-corrected.** The first version (log CP10k, uncorrected) disagreed with itself:
+   MSE rewarded flattening local differences, while the correlation was near zero for any smoother. It
+   is now computed in count space, with the Poisson noise of the held-out contrast subtracted. This gives
+   an unbiased error against the true contrast, and a correlation that is not attenuated by held-out
+   noise. Now, spatial smoothing with k ≥ 10 has near-zero contrast correlation (it removes local
+   differences), while expression smoothing keeps it (0.69). The correction assumes that the prediction
+   is independent of the held-out counts. That is not true for the two positive controls, whose
+   unclipped scores overshoot (gain ≈ 9.8 for the exact oracle), so scores are clipped to their declared
+   range.
+4. **Log-normalised MSE (`mcv_mse`, `mcv_knn*_mse_rel`) still ranks no denoising above smoothers.** The
+   held-out 10% has ≈20 molecules per observation for the imaging assays. Log CP10k of such sparse data
+   is biased towards zero, which a sparse prediction matches better. The same metric is in
+   `task_denoising`. The count-space/Poisson metrics do not have this problem. Options: drop it, use the
+   sqrt transform with the correction of Batson et al., or use a larger held-out fraction.
+5. **Negative binomial splitting needs overdispersion estimated around cluster means.** With one global
+   mean per gene, between-cluster expression differences are absorbed into overdispersion (median b
+   0.16 to 2.0), and the split scrambles the identity of observations. No denoising then scores about
+   the same as shuffled (MERFISH 0.86 vs 0.93). With k-means cluster means (`--nb_dispersion cluster`,
+   the default), b is 5 to 20× larger and no denoising is clearly better than shuffled again (MERFISH
+   0.22 vs 0.86). A per-cell model (e.g. GLM with spatial or latent covariates) is a possible next step.
+6. **Two positive controls.** `perfect_denoising` (the held-out counts) is trivially perfect.
+   `observed_counts` (all observed molecules) is a realistic upper reference: methods currently close
+   about a third to two thirds of the gap between no denoising and it.
+7. **STARmap (`zstep10_0`) does not contain molecule counts** (≈440k per cell over 28 genes). Every
+   count-based metric is meaningless on it (Poisson losses ≈ −1e4, gains in the thousands). Exclude it,
+   or find the raw counts.
 
 ## Open TODOs
 
