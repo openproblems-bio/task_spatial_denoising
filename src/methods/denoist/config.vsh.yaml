@@ -19,6 +19,9 @@ links:
   repository: https://github.com/aaronkwc/DenoIST
 info:
   preferred_normalization: counts
+  # the test runs on six datasets within the time limit of the CI
+  test_arguments:
+    n_inits: 2
 arguments:
   - name: "--distance"
     type: double
@@ -30,6 +33,10 @@ arguments:
     type: integer
     default: 200
     description: Number of hexagonal bins along x used to estimate the background.
+  - name: "--n_inits"
+    type: integer
+    default: 10
+    description: Number of random initialisations of the Poisson mixture of each cell.
   - name: "--posterior_cutoff"
     type: double
     default: 0.6

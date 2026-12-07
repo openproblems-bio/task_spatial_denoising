@@ -7,7 +7,8 @@ par <- list(
   output = "prediction.anndata.zarr",
   distance = NULL,
   nbins = 200,
-  posterior_cutoff = 0.6
+  posterior_cutoff = 0.6,
+  n_inits = 10
 )
 meta <- list(name = "denoist", resources_dir = "src/utils", cpus = NULL)
 ## VIASH END
@@ -41,7 +42,7 @@ tx <- data.frame(
   gene = rownames(mat)[nz$i[reps]]
 )
 
-ncores <- if (is.null(meta$cpus)) 1 else meta$cpus
+ncores <- if (is.null(meta$cpus)) parallel::detectCores() else meta$cpus
 cat(">> Run DenoIST on", ncores, "cores\n")
 set.seed(0)
 res <- denoist(
@@ -51,6 +52,7 @@ res <- denoist(
   distance = distance,
   nbins = par$nbins,
   posterior_cutoff = par$posterior_cutoff,
+  n_inits = par$n_inits,
   cl = ncores
 )
 
