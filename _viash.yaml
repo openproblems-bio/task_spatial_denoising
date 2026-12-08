@@ -70,7 +70,7 @@ info:
     # MERFISH, mouse brain (LaminDB, spatial perturbation hackathon test subset)
     - path: lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000
       dest: resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr
-    # ST, mouse olfactory bulb (S3, spatial simulators task)
+    # Visium, mouse olfactory bulb, 182 genes (S3, SpatialSimBench, spatial simulators task)
     - type: s3
       path: s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/
       dest: resources_test/common/spatialsimbench_mobnew

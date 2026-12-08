@@ -29,12 +29,12 @@ from spatial_mcv import fill_dataset_metadata, read_anndata, spatial_coordinates
 
 # assay -> path of the common dataset, relative to the test resources
 DATASETS = {
-  "Visium": "resources_test/common/mouse_brain_coronal/dataset.spatialdata.zarr",
+  "Visium (mouse brain)": "resources_test/common/mouse_brain_coronal/dataset.spatialdata.zarr",
   "Xenium (mouse brain)": "resources_test/common/mouse_brain_xenium/dataset.spatialdata.zarr",
   "Xenium (human lung)": "resources_test/common/vannan2025_lung_xenium/dataset.spatialdata.zarr",
   "Slide-tags": "resources_test/common/slidetags_human_cortex/dataset.spatialdata.zarr",
   "MERFISH": "resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr",
-  "ST": "resources_test/common/spatialsimbench_mobnew/dataset_sp.h5ad",
+  "Visium (mouse olfactory bulb)": "resources_test/common/spatialsimbench_mobnew/dataset_sp.h5ad",
 }
 
 config = yaml.safe_load(Path(meta["config"]).read_text())
