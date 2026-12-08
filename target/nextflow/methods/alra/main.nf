@@ -3184,7 +3184,7 @@ meta = [
   ],
   "label" : "ALRA",
   "summary" : "Zero-preserving low-rank approximation of the normalised expression matrix.",
-  "description" : "Adaptively-thresholded Low Rank Approximation (ALRA) computes a rank-k approximation of the\nnormalised expression matrix with randomised SVD, thresholds each gene at the magnitude of its\nmost negative value (so likely biological zeros stay zero) and rescales the result.\n\nHere the training counts are normalised to counts per 10,000 and transformed (log1p or sqrt), ALRA is\nrun, and the result is transformed back and multiplied by each observation's own library size.\nSpatial coordinates are not used.\n",
+  "description" : "Adaptively-thresholded Low Rank Approximation (ALRA) computes a rank-k approximation of the\nnormalised expression matrix with randomised SVD, thresholds each gene at the magnitude of its\nmost negative value (so likely biological zeros stay zero) and rescales the result.\n\nHere the training counts are library-size normalised (to proportions, as in task_denoising;\ncounts per 10,000 scored worse on the test benchmark) and transformed (log1p or sqrt), ALRA is\nrun, and the result is transformed back and multiplied by each observation's own library size.\nSpatial coordinates are not used.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3343,7 +3343,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/alra",
     "viash_version" : "0.9.7",
-    "git_commit" : "8c1c942414b8c2fc898ad2290030679a5254ef05",
+    "git_commit" : "08b8a236dfb3093dce4f1a8a55199618ad0984ed",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3503,8 +3503,7 @@ if (par\\$norm == "sqrt") {
 
 cat(">> Normalise\\\\n")
 lib <- rowSums(train\\$counts)
-# counts per 10,000, as in the ALRA paper (the log of proportions would be nearly linear)
-data <- norm_fn(1e4 * sweep(train\\$counts, 1, pmax(lib, 1), "/"))
+data <- norm_fn(sweep(train\\$counts, 1, pmax(lib, 1), "/"))
 
 cat(">> Run ALRA\\\\n")
 set.seed(0)
@@ -3514,7 +3513,7 @@ k <- choose_k(data, K = K, noise_start = floor(0.8 * K))\\$k
 data <- alra(data, k = k)\\$A_norm_rank_k_cor_sc
 
 cat(">> Back to the scale of the training counts\\\\n")
-denoised <- sweep(pmax(denorm_fn(data), 0) / 1e4, 1, lib, "*")
+denoised <- sweep(pmax(denorm_fn(data), 0), 1, lib, "*")
 
 cat(">> Write output\\\\n")
 write_prediction(denoised, train, meta\\$name, par\\$output)

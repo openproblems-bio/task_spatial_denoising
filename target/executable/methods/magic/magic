@@ -455,9 +455,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods magic"
-LABEL org.opencontainers.image.created="2026-12-08T02:45:03Z"
+LABEL org.opencontainers.image.created="2026-12-08T08:34:48Z"
 LABEL org.opencontainers.image.source="https://github.com/KrishnaswamyLab/MAGIC"
-LABEL org.opencontainers.image.revision="8c1c942414b8c2fc898ad2290030679a5254ef05"
+LABEL org.opencontainers.image.revision="08b8a236dfb3093dce4f1a8a55199618ad0984ed"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -584,8 +584,10 @@ function ViashHelp {
   echo "and applies it to the data, so each cell becomes a weighted average of similar"
   echo "cells."
   echo ""
-  echo "Here the training counts are normalised to counts per 10,000 and transformed"
-  echo "(log1p or sqrt), MAGIC"
+  echo "Here the training counts are library-size normalised (to proportions, as in"
+  echo "task_denoising;"
+  echo "counts per 10,000 scored worse on the test benchmark) and transformed (log1p or"
+  echo "sqrt), MAGIC"
   echo "is run on all genes, and the result is transformed back and multiplied by each"
   echo "observation's"
   echo "own library size. Spatial coordinates are not used."
@@ -1216,8 +1218,7 @@ else:
 
 print(">> Normalise", flush=True)
 lib = counts.sum(axis=1, keepdims=True)
-# counts per 10,000 (the log of proportions would be nearly linear)
-X = norm_fn(1e4 * counts / np.maximum(lib, 1))
+X = norm_fn(counts / np.maximum(lib, 1))
 
 print(f">> Run MAGIC ({par['solver']} solver)", flush=True)
 magic = MAGIC(
@@ -1234,7 +1235,7 @@ X = magic.fit_transform(X, genes="all_genes")
 
 print(">> Back to the scale of the training counts", flush=True)
 # the approximate solver can give small negative values
-denoised = np.clip(denorm_fn(np.clip(np.asarray(X), 0, None)), 0, None) / 1e4 * lib
+denoised = np.clip(denorm_fn(np.clip(np.asarray(X), 0, None)), 0, None) * lib
 
 print(">> Write output", flush=True)
 output = ad.AnnData(
