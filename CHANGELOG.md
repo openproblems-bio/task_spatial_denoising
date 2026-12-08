@@ -28,6 +28,9 @@
 * Method: `scvi` (posterior mean normalised expression, rescaled to each observation's training
   library size).
 
+* Method: `resolvi` (unsupervised; corrected cell-intrinsic expression, rescaled to each
+  observation's training library size).
+
 * `Benchmark` GitHub Actions workflow: runs the full benchmark on the test datasets and shows the
   scores on the run page (`scripts/run_benchmark/summarize_results.py`).
 

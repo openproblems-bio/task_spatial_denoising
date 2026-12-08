@@ -147,6 +147,7 @@ dependencies:
   - name: methods/alra
   - name: methods/saver
   - name: methods/scvi
+  - name: methods/resolvi
   - name: metrics/mcv
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast
