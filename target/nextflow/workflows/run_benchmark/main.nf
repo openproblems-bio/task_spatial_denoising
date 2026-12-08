@@ -3409,6 +3409,24 @@ meta = [
       }
     },
     {
+      "name" : "methods/magic",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "methods/alra",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "methods/saver",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "metrics/mcv",
       "repository" : {
         "type" : "local"
@@ -3483,7 +3501,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "882d06a78e29ca82e31395437b6ead2eaff2c4d7",
+    "git_commit" : "79a53ebe888236996b7364c0560d4f06b0e6c5ce",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3586,6 +3604,9 @@ include { no_denoising } from "${meta.resources_dir}/../../../nextflow/control_m
 include { shuffled_denoising } from "${meta.resources_dir}/../../../nextflow/control_methods/shuffled_denoising/main.nf"
 include { spatial_knn_smoothing } from "${meta.resources_dir}/../../../nextflow/methods/spatial_knn_smoothing/main.nf"
 include { expression_knn_smoothing } from "${meta.resources_dir}/../../../nextflow/methods/expression_knn_smoothing/main.nf"
+include { magic } from "${meta.resources_dir}/../../../nextflow/methods/magic/main.nf"
+include { alra } from "${meta.resources_dir}/../../../nextflow/methods/alra/main.nf"
+include { saver } from "${meta.resources_dir}/../../../nextflow/methods/saver/main.nf"
 include { mcv } from "${meta.resources_dir}/../../../nextflow/metrics/mcv/main.nf"
 include { mcv_spatial_knn } from "${meta.resources_dir}/../../../nextflow/metrics/mcv_spatial_knn/main.nf"
 include { spatial_contrast } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast/main.nf"
@@ -3608,7 +3629,10 @@ methods = [
   no_denoising,
   shuffled_denoising,
   spatial_knn_smoothing,
-  expression_knn_smoothing
+  expression_knn_smoothing,
+  magic,
+  alra,
+  saver
 ]
 
 // construct list of metrics

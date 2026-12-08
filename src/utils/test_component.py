@@ -94,6 +94,8 @@ def check(assay, path, work):
 
   if comp_type in ["method", "control_method"]:
     args = dict(input_train=work / "train.anndata.zarr", output=work / "prediction.anndata.zarr")
+    # lighter settings for slow methods, so the test fits in the time limit of the CI
+    args.update(config["info"].get("test_arguments", {}))
     if comp_type == "control_method":
       args["input_solution"] = work / "solution.anndata.zarr"
     run(**args)

@@ -22,6 +22,12 @@
 * Methods: `spatial_knn_smoothing`, `expression_knn_smoothing` (average library-size-normalised
   profiles, rescaled to each observation's own library size).
 
+* Methods: `magic` (exact and approximate solver), `alra` and `saver`, adapted from
+  `task_denoising` to the spatial task's files. R methods share `src/utils/prediction_io.R`.
+
+* `Benchmark` GitHub Actions workflow: runs the full benchmark on the test datasets and shows the
+  scores on the run page (`scripts/run_benchmark/summarize_results.py`).
+
 * Test datasets: six spatial transcriptomics datasets hosted by OpenProblems (Visium, two Xenium,
   Slide-tags, MERFISH, ST) from LaminDB and S3. Every component is tested on all of them
   (`src/utils/test_component.py`). `scripts/sync_resources.sh` downloads them locally.

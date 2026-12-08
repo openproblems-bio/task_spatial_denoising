@@ -297,6 +297,15 @@ dependencies:
 - name: "methods/expression_knn_smoothing"
   repository:
     type: "local"
+- name: "methods/magic"
+  repository:
+    type: "local"
+- name: "methods/alra"
+  repository:
+    type: "local"
+- name: "methods/saver"
+  repository:
+    type: "local"
 - name: "metrics/mcv"
   repository:
     type: "local"
@@ -346,7 +355,7 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "882d06a78e29ca82e31395437b6ead2eaff2c4d7"
+  git_commit: "79a53ebe888236996b7364c0560d4f06b0e6c5ce"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata"
@@ -357,6 +366,9 @@ build_info:
   - "target/nextflow/control_methods/shuffled_denoising"
   - "target/nextflow/methods/spatial_knn_smoothing"
   - "target/nextflow/methods/expression_knn_smoothing"
+  - "target/nextflow/methods/magic"
+  - "target/nextflow/methods/alra"
+  - "target/nextflow/methods/saver"
   - "target/nextflow/metrics/mcv"
   - "target/nextflow/metrics/mcv_spatial_knn"
   - "target/nextflow/metrics/spatial_contrast"

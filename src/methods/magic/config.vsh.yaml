@@ -1,0 +1,61 @@
+__merge__: ../../api/comp_method.yaml
+name: magic
+label: MAGIC
+summary: "Diffuse expression over a cell-cell affinity graph built in expression space."
+description: |
+  MAGIC (Markov Affinity-based Graph Imputation of Cells) builds an adaptive Gaussian kernel
+  between cells from their normalised expression, powers the resulting Markov matrix t times
+  and applies it to the data, so each cell becomes a weighted average of similar cells.
+
+  Here the training counts are library-size normalised and transformed (log1p or sqrt), MAGIC
+  is run on all genes, and the result is transformed back and multiplied by each observation's
+  own library size. Spatial coordinates are not used.
+references:
+  doi: 10.1016/j.cell.2018.05.061
+links:
+  documentation: https://github.com/KrishnaswamyLab/MAGIC#readme
+  repository: https://github.com/KrishnaswamyLab/MAGIC
+info:
+  preferred_normalization: counts
+  variants:
+    magic:
+      solver: exact
+    magic_approx:
+      solver: approximate
+arguments:
+  - name: "--solver"
+    type: string
+    choices: ["exact", "approximate"]
+    default: "exact"
+    description: Which solver to use.
+  - name: "--norm"
+    type: string
+    choices: ["sqrt", "log"]
+    default: "log"
+    description: Transform applied to the library-size-normalised counts before MAGIC.
+  - name: "--decay"
+    type: integer
+    default: 1
+    description: Decay rate of the kernel tails.
+  - name: "--t"
+    type: integer
+    default: 3
+    description: Power to which the diffusion operator is raised.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      # scprep pins an old pandas that does not build on this Python; the packages work with
+      # the newer versions in the base image, so they are installed without their pins
+      - type: docker
+        run: pip install --no-cache-dir --no-deps magic-impute scprep graphtools tasklogger pygsp
+      - type: python
+        packages: [deprecated, decorator, future]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

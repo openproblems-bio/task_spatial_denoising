@@ -1,0 +1,356 @@
+name: "magic"
+namespace: "methods"
+version: "build_main"
+argument_groups:
+- name: "Arguments"
+  arguments:
+  - type: "file"
+    name: "--input_train"
+    label: "Training data"
+    summary: "The molecules of each cell or spot assigned to the training set, with\
+      \ spatial coordinates."
+    info:
+      format:
+        type: "anndata_zarr"
+        layers:
+        - type: "integer"
+          name: "counts"
+          description: "Training counts, a binomial subsample of the observed counts."
+          required: true
+        obsm:
+        - type: "double"
+          name: "spatial"
+          description: "Spatial coordinates of the observations, in the format `x,\
+            \ y`."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used. Always `counts` in this task."
+          required: true
+        - name: "dataset_organism"
+          type: "string"
+          description: "The organism of the sample in the dataset."
+          required: false
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/train.anndata.zarr"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "file"
+    name: "--output"
+    label: "Denoised data"
+    summary: "The denoised training data as output by a method."
+    description: "The denoised expression of every cell or spot and gene of the training\
+      \ data, in the same order.\nValues must be non-negative and on the scale of\
+      \ the training counts (i.e. expected training\ncounts, not log-transformed or\
+      \ library-size normalised); the metrics rescale them to the\nheld-out data.\n"
+    info:
+      format:
+        type: "anndata_zarr"
+        layers:
+        - type: "double"
+          name: "denoised"
+          description: "Denoised expression, on the scale of the training counts."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used"
+          required: true
+        - type: "string"
+          name: "method_id"
+          description: "A unique identifier for the method"
+          required: true
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/prediction.anndata.zarr"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "output"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--solver"
+    description: "Which solver to use."
+    info: null
+    default:
+    - "exact"
+    required: false
+    choices:
+    - "exact"
+    - "approximate"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "string"
+    name: "--norm"
+    description: "Transform applied to the library-size-normalised counts before MAGIC."
+    info: null
+    default:
+    - "log"
+    required: false
+    choices:
+    - "sqrt"
+    - "log"
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "integer"
+    name: "--decay"
+    description: "Decay rate of the kernel tails."
+    info: null
+    default:
+    - 1
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "integer"
+    name: "--t"
+    description: "Power to which the diffusion operator is raised."
+    info: null
+    default:
+    - 3
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+resources:
+- type: "python_script"
+  path: "script.py"
+  is_executable: true
+label: "MAGIC"
+summary: "Diffuse expression over a cell-cell affinity graph built in expression space."
+description: "MAGIC (Markov Affinity-based Graph Imputation of Cells) builds an adaptive\
+  \ Gaussian kernel\nbetween cells from their normalised expression, powers the resulting\
+  \ Markov matrix t times\nand applies it to the data, so each cell becomes a weighted\
+  \ average of similar cells.\n\nHere the training counts are library-size normalised\
+  \ and transformed (log1p or sqrt), MAGIC\nis run on all genes, and the result is\
+  \ transformed back and multiplied by each observation's\nown library size. Spatial\
+  \ coordinates are not used.\n"
+test_resources:
+- type: "python_script"
+  path: "test_component.py"
+  is_executable: true
+- type: "file"
+  path: "spatial_mcv.py"
+- type: "python_script"
+  path: "check_config.py"
+  is_executable: true
+- type: "file"
+  path: "resources_test/common/mouse_brain_coronal"
+  dest: "resources_test/common/mouse_brain_coronal"
+- type: "file"
+  path: "resources_test/common/mouse_brain_xenium"
+  dest: "resources_test/common/mouse_brain_xenium"
+- type: "file"
+  path: "resources_test/common/vannan2025_lung_xenium"
+  dest: "resources_test/common/vannan2025_lung_xenium"
+- type: "file"
+  path: "resources_test/common/slidetags_human_cortex"
+  dest: "resources_test/common/slidetags_human_cortex"
+- type: "file"
+  path: "resources_test/common/whole_brain_atlas_test"
+  dest: "resources_test/common/whole_brain_atlas_test"
+- type: "file"
+  path: "resources_test/common/spatialsimbench_mobnew"
+  dest: "resources_test/common/spatialsimbench_mobnew"
+info:
+  preferred_normalization: "counts"
+  variants:
+    magic:
+      solver: "exact"
+    magic_approx:
+      solver: "approximate"
+  type: "method"
+  type_info:
+    label: "Method"
+    summary: "A spatial or non-spatial denoising method."
+    description: "A method that estimates the underlying expression of each cell or\
+      \ spot from the training\ncounts, optionally using the spatial coordinates in\
+      \ `obsm['spatial']`.\n"
+status: "enabled"
+scope:
+  image: "public"
+  target: "public"
+repositories:
+- type: "github"
+  name: "openproblems"
+  repo: "openproblems-bio/openproblems"
+  tag: "build/main"
+license: "MIT"
+references:
+  doi:
+  - "10.1016/j.cell.2018.05.061"
+links:
+  repository: "https://github.com/KrishnaswamyLab/MAGIC"
+  docker_registry: "ghcr.io"
+  documentation: "https://github.com/KrishnaswamyLab/MAGIC#readme"
+runners:
+- type: "executable"
+  id: "executable"
+  docker_setup_strategy: "ifneedbepullelsecachedbuild"
+- type: "nextflow"
+  id: "nextflow"
+  directives:
+    label:
+    - "midtime"
+    - "highmem"
+    - "midcpu"
+    tag: "$id"
+  auto:
+    simplifyInput: true
+    simplifyOutput: false
+    transcript: false
+    publish: false
+  config:
+    labels:
+      lowmem: "memory = 20.Gb"
+      midmem: "memory = 50.Gb"
+      highmem: "memory = 100.Gb"
+      lowcpu: "cpus = 5"
+      midcpu: "cpus = 15"
+      highcpu: "cpus = 30"
+      lowtime: "time = 1.h"
+      midtime: "time = 4.h"
+      hightime: "time = 8.h"
+      veryhightime: "time = 24.h"
+  debug: false
+  container: "docker"
+engines:
+- type: "docker"
+  id: "docker"
+  image: "openproblems/base_python:1"
+  namespace_separator: "/"
+  setup:
+  - type: "docker"
+    run:
+    - "pip install --no-cache-dir --no-deps magic-impute scprep graphtools tasklogger\
+      \ pygsp"
+  - type: "python"
+    user: false
+    packages:
+    - "deprecated"
+    - "decorator"
+    - "future"
+    upgrade: true
+  - type: "docker"
+    env:
+    - "ANNDATA_AUTO_SHARD_ZARR_V3=1"
+    - "OMP_NUM_THREADS=4"
+    - "OPENBLAS_NUM_THREADS=4"
+    - "MKL_NUM_THREADS=4"
+    - "NUMBA_NUM_THREADS=4"
+  entrypoint: []
+  cmd: null
+build_info:
+  config: "src/methods/magic/config.vsh.yaml"
+  runner: "executable"
+  engine: "docker"
+  output: "target/executable/methods/magic"
+  executable: "target/executable/methods/magic/magic"
+  viash_version: "0.9.7"
+  git_commit: "79a53ebe888236996b7364c0560d4f06b0e6c5ce"
+  git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
+package_config:
+  name: "task_spatial_denoising"
+  version: "build_main"
+  label: "Spatial Denoising"
+  summary: "Removing noise from spatial transcriptomics count data, evaluated with\
+    \ molecular cross-validation at multiple spatial scales"
+  description: "Spatial transcriptomics assays, whether sequencing-based (e.g. Visium,\
+    \ Slide-seq, Stereo-seq,\nDBiT-seq) or imaging-based (e.g. MERFISH, seqFISH, STARmap,\
+    \ Xenium), detect only a fraction of\nthe mRNA molecules in each cell or spot.\
+    \ Denoising (or imputation) methods aim to recover the\nunderlying expression\
+    \ profile of each observation, and spatially aware methods can additionally\n\
+    borrow information from neighbouring observations.\n\nSince independent ground\
+    \ truth is generally unavailable, this task relies on molecular\ncross-validation\
+    \ (MCV; [Batson et al., 2019](https://www.biorxiv.org/content/10.1101/786269v1)).\n\
+    The observed molecules of each cell or spot are partitioned into a *training*\
+    \ and a held-out\n*test* set. A method denoises the training counts, using the\
+    \ spatial coordinates where\napplicable, and the result is compared to the held-out\
+    \ counts. Under a Poisson sampling model\nthe two sets are conditionally independent\
+    \ given the true expression, so the loss against the\nheld-out counts estimates\
+    \ the loss against the true expression up to a constant.\n\nNext to MCV at single\
+    \ cell or spot resolution, the task evaluates recovery at multiple spatial\nscales:\
+    \ the denoised and held-out counts are aggregated over spatial k-nearest-neighbour\n\
+    neighbourhoods of increasing size before computing the loss. A local spatial contrast\
+    \ metric\nasks whether methods preserve differences between an observation and\
+    \ its neighbours rather than\nover-smoothing spatial structure.\n"
+  info:
+    image: "thumbnail.svg"
+    motivation: "This task extends the scRNA-seq denoising task into the spatial domain\
+      \ as part of the Space\nHack 5.0 hackathon (openproblems-bio/openproblems#959).\
+      \ Separating the two tasks allows the\nspatial version to incorporate spatial\
+      \ information, metrics that operate on spatial\nneighbourhoods, assay-specific\
+      \ preprocessing, and multiple spatial transcriptomics\ntechnologies. It also\
+      \ provides a resource for studying the identifiability and sampling\nassumptions\
+      \ behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.\n"
+    test_resources:
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/CawWOnTX7XllxCDD0002"
+      dest: "resources_test/common/mouse_brain_coronal"
+      strip_prefix: "resources_test/datasets/mouse_brain_coronal/"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/jdP9ZI04jewyArwg0001"
+      dest: "resources_test/common/mouse_brain_xenium"
+      strip_prefix: "resources_test/datasets/mouse_brain_xenium/"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001"
+      dest: "resources_test/common/vannan2025_lung_xenium"
+      strip_prefix: "resources_test/datasets/vannan2025_lung_xenium/"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/HSBpwpjgOudom6lY0000"
+      dest: "resources_test/common/slidetags_human_cortex"
+      strip_prefix: "resources_test/datasets/slidetags_human_cortex/"
+    - path: "lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000"
+      dest: "resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr"
+    - type: "s3"
+      path: "s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/"
+      dest: "resources_test/common/spatialsimbench_mobnew"
+  repositories:
+  - type: "github"
+    name: "openproblems"
+    repo: "openproblems-bio/openproblems"
+    tag: "build/main"
+  viash_version: "0.9.7"
+  source: "src"
+  target: "target"
+  config_mods:
+  - ".runners[.type == \"nextflow\"].config.labels := { lowmem : \"memory = 20.Gb\"\
+    , midmem : \"memory = 50.Gb\", highmem : \"memory = 100.Gb\", lowcpu : \"cpus\
+    \ = 5\", midcpu : \"cpus = 15\", highcpu : \"cpus = 30\", lowtime : \"time = 1.h\"\
+    , midtime : \"time = 4.h\", hightime : \"time = 8.h\", veryhightime : \"time =\
+    \ 24.h\" }\n.engines[.type == \"docker\"].setup += { type: \"docker\", env: [\"\
+    ANNDATA_AUTO_SHARD_ZARR_V3=1\", \"OMP_NUM_THREADS=4\", \"OPENBLAS_NUM_THREADS=4\"\
+    , \"MKL_NUM_THREADS=4\", \"NUMBA_NUM_THREADS=4\"] }\n"
+  authors:
+  - name: "Wesley Lewis"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "wes-lewis"
+  keywords:
+  - "spatial transcriptomics"
+  - "openproblems"
+  - "benchmark"
+  - "denoising"
+  - "imputation"
+  license: "MIT"
+  organization: "openproblems-bio"
+  references:
+    doi:
+    - "10.1101/786269"
+  links:
+    repository: "https://github.com/openproblems-bio/task_spatial_denoising"
+    docker_registry: "ghcr.io"
+    issue_tracker: "https://github.com/openproblems-bio/task_spatial_denoising/issues"
