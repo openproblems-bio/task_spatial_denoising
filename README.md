@@ -129,5 +129,17 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
   (openproblems-bio/datasets#35). Once they are there, they can be added to `crop_datasets.yaml`.
 - **Crops in the component tests.** The crops are made in the Benchmark workflow only: the shared
   test workflow downloads the files listed in `_viash.yaml` and has no step to crop one.
+- **What molecular cross-validation cannot see.** It splits each cell's molecules at random and
+  scores how well one half predicts the other, so it measures counting noise only. Molecules that
+  belong to a neighbouring cell (segmentation errors, spillover) or to cells above or below the
+  section land in both halves and look like signal. A method that removes them is penalised, which
+  may explain why DenoIST and resolVI score below scVI and MAGIC.
+- **Matched single-cell references.** scRNA-seq has no spillover from neighbouring cells, so a
+  matched reference could score how close each denoised cell is to its cell type's profile (as in
+  the resolVI paper). This needs datasets with a matched reference and shared cell type labels.
+- **Segmentation quality.** Distorting the segmentation on purpose (growing or shrinking cells)
+  would test whether methods recover from it, but needs the molecule positions, not only the
+  cell-by-gene counts. Rating segmentation quality region by region on real data would allow
+  comparing methods where segmentation is good and where it is poor.
 - **Metrics.** Candidates to add next to molecular cross-validation: the metrics used in the
   resolVI paper and in "spatial information matters". To discuss with the maintainers.
