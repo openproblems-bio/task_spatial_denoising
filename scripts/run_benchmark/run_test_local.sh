@@ -30,6 +30,7 @@ for crop in resources_test/common/cropped/*/dataset.h5ad; do
 $(basename "$(dirname "$crop")") $crop"
 done
 
+# PARAMSETS: optionally a --paramsets file for run_benchmark (e.g. scripts/run_benchmark/ci_paramsets.yaml)
 # with SHARD_COUNT > 1, only every SHARD_COUNT-th dataset from SHARD_INDEX (0-based) on is run, so
 # that several jobs can share the datasets
 SHARD_INDEX="${SHARD_INDEX:-0}"
@@ -70,5 +71,6 @@ nextflow run . \
   -c common/nextflow_helpers/labels_ci.config \
   -c scripts/run_benchmark/continue_on_error.config \
   -params-file "$params" \
+  ${PARAMSETS:+--paramsets "$PARAMSETS"} \
   --output_state state.yaml \
   --publish_dir "$publish_dir"

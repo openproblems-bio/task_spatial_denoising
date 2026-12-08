@@ -71,7 +71,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - name: Free disk space
         run: |
@@ -109,7 +109,8 @@ jobs:
           PUBLISH_DIR: benchmark_results
           NXF_ANSI_LOG: "false"
           SHARD_INDEX: ${{ matrix.shard }}
-          SHARD_COUNT: 4
+          SHARD_COUNT: 8
+          PARAMSETS: scripts/run_benchmark/ci_paramsets.yaml
         run: scripts/run_benchmark/run_test_local.sh
 
       - uses: actions/upload-artifact@v4

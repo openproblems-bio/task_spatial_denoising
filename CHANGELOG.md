@@ -48,6 +48,7 @@
 
 * Benchmark test datasets: crops of 2,500 cells per section of larger OpenProblems datasets in
   LaminDB (CosMx, MERFISH, Xenium Prime 5K; `scripts/create_test_resources/crop_datasets.yaml`),
-  made in the Benchmark workflow, which runs them in four parallel jobs.
+  made in the Benchmark workflow, which runs them in eight parallel jobs (with DenoIST and MIST on
+  500 genes, `scripts/run_benchmark/ci_paramsets.yaml`).
 
 * `process_dataset` reads SpatialData stores (table and dataset metadata), AnnData zarr and h5ad.

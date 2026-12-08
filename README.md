@@ -99,8 +99,10 @@ coordinates in `obsm['spatial']` and, with several sections, a column with the s
 You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
 metric on all test datasets whenever a pull request or a push to `main` changes a component, and
 you can start it by hand under Actions > Benchmark > Run workflow. It crops the datasets once,
-splits them over four jobs that run in parallel, and combines their scores into one table on the
-run page; the full results can be downloaded as the `benchmark-results` artifact.
+splits them over eight jobs that run in parallel, and combines their scores into one table on the
+run page; the full results can be downloaded as the `benchmark-results` artifact. To keep it
+within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most counts there
+(`scripts/run_benchmark/ci_paramsets.yaml`).
 
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
