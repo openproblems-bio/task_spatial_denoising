@@ -22,6 +22,14 @@ whole_brain_atlas_test resources_test/common/whole_brain_atlas_test/dataset.annd
 spatialsimbench_mobnew resources_test/common/spatialsimbench_mobnew/dataset_sp.h5ad
 "
 
+# CosMx: a crop of a large OpenProblems dataset, made by scripts/create_test_resources/crop_cosmx.sh
+cosmx="resources_test/common/cosmx_colorectal_cancer_crop/dataset.h5ad"
+if [ -f "$cosmx" ]; then
+  DATASETS="$DATASETS
+cosmx_colorectal_cancer_crop $cosmx
+"
+fi
+
 # split every dataset into train and solution
 params="$data_dir/params.yaml"
 mkdir -p "$data_dir"
@@ -30,11 +38,15 @@ echo "$DATASETS" | while read -r id input; do
   [ -z "$id" ] && continue
   out="$data_dir/$id"
   rm -rf "$out" && mkdir -p "$out"
-  viash run src/data_processors/process_dataset/config.vsh.yaml -- \
+  # a dataset that fails to process is left out with a warning, so the others still run
+  if ! viash run src/data_processors/process_dataset/config.vsh.yaml -- \
     --input "$input" \
     --output_train "$out/train.anndata.zarr" \
     --output_solution "$out/solution.anndata.zarr" \
-    --seed 123
+    --seed 123; then
+    echo "WARNING: process_dataset failed on $id; it is left out of the benchmark" >&2
+    continue
+  fi
   cat >> "$params" << HERE
   - id: $id
     input_train: $out/train.anndata.zarr
