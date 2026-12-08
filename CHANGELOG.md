@@ -25,6 +25,9 @@
 * Methods: `magic` (exact and approximate solver), `alra` and `saver`, adapted from
   `task_denoising` to the spatial task's files. R methods share `src/utils/prediction_io.R`.
 
+* Method: `scvi` (posterior mean normalised expression, rescaled to each observation's training
+  library size).
+
 * `Benchmark` GitHub Actions workflow: runs the full benchmark on the test datasets and shows the
   scores on the run page (`scripts/run_benchmark/summarize_results.py`).
 

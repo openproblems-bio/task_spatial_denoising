@@ -3427,6 +3427,12 @@ meta = [
       }
     },
     {
+      "name" : "methods/scvi",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "metrics/mcv",
       "repository" : {
         "type" : "local"
@@ -3501,7 +3507,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "79a53ebe888236996b7364c0560d4f06b0e6c5ce",
+    "git_commit" : "06b24b51891cb51b590ec6d3d877bb984bd041b1",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3607,6 +3613,7 @@ include { expression_knn_smoothing } from "${meta.resources_dir}/../../../nextfl
 include { magic } from "${meta.resources_dir}/../../../nextflow/methods/magic/main.nf"
 include { alra } from "${meta.resources_dir}/../../../nextflow/methods/alra/main.nf"
 include { saver } from "${meta.resources_dir}/../../../nextflow/methods/saver/main.nf"
+include { scvi } from "${meta.resources_dir}/../../../nextflow/methods/scvi/main.nf"
 include { mcv } from "${meta.resources_dir}/../../../nextflow/metrics/mcv/main.nf"
 include { mcv_spatial_knn } from "${meta.resources_dir}/../../../nextflow/metrics/mcv_spatial_knn/main.nf"
 include { spatial_contrast } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast/main.nf"
@@ -3632,7 +3639,8 @@ methods = [
   expression_knn_smoothing,
   magic,
   alra,
-  saver
+  saver,
+  scvi
 ]
 
 // construct list of metrics

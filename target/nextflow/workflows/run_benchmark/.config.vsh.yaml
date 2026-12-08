@@ -306,6 +306,9 @@ dependencies:
 - name: "methods/saver"
   repository:
     type: "local"
+- name: "methods/scvi"
+  repository:
+    type: "local"
 - name: "metrics/mcv"
   repository:
     type: "local"
@@ -355,7 +358,7 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "79a53ebe888236996b7364c0560d4f06b0e6c5ce"
+  git_commit: "06b24b51891cb51b590ec6d3d877bb984bd041b1"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata"
@@ -369,6 +372,7 @@ build_info:
   - "target/nextflow/methods/magic"
   - "target/nextflow/methods/alra"
   - "target/nextflow/methods/saver"
+  - "target/nextflow/methods/scvi"
   - "target/nextflow/metrics/mcv"
   - "target/nextflow/metrics/mcv_spatial_knn"
   - "target/nextflow/metrics/spatial_contrast"
