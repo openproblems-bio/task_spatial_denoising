@@ -9,7 +9,8 @@ description: |
   (cell-intrinsic) normalised expression, averaged over posterior samples and multiplied by the
   observation's own training library size.
 
-  It runs unsupervised here, as the task gives no cell type labels. It is designed for imaging
+  It runs unsupervised here, as the task gives no cell type labels. Only the genes with the most
+  counts are modelled (`--max_genes`); the others keep their observed counts. It is designed for imaging
   data with a cell segmentation, but runs on any data with coordinates.
 references:
   doi: 10.1101/2025.01.20.634005
@@ -35,6 +36,13 @@ arguments:
     type: boolean
     default: true
     description: Whether resolVI downsamples the counts of observations with many molecules during training.
+  - name: "--max_genes"
+    type: integer
+    default: 2000
+    description: |
+      Number of genes (with the most counts) that are modelled; the other genes keep their
+      observed counts. resolVI is designed for imaging gene panels, and runs out of memory on
+      whole-transcriptome data.
   - name: "--max_epochs"
     type: integer
     default: 100

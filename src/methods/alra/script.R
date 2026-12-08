@@ -24,7 +24,8 @@ if (par$norm == "sqrt") {
 
 cat(">> Normalise\n")
 lib <- rowSums(train$counts)
-data <- norm_fn(sweep(train$counts, 1, pmax(lib, 1), "/"))
+# counts per 10,000, as in the ALRA paper (the log of proportions would be nearly linear)
+data <- norm_fn(1e4 * sweep(train$counts, 1, pmax(lib, 1), "/"))
 
 cat(">> Run ALRA\n")
 set.seed(0)
@@ -34,7 +35,7 @@ k <- choose_k(data, K = K, noise_start = floor(0.8 * K))$k
 data <- alra(data, k = k)$A_norm_rank_k_cor_sc
 
 cat(">> Back to the scale of the training counts\n")
-denoised <- sweep(pmax(denorm_fn(data), 0), 1, lib, "*")
+denoised <- sweep(pmax(denorm_fn(data), 0) / 1e4, 1, lib, "*")
 
 cat(">> Write output\n")
 write_prediction(denoised, train, meta$name, par$output)

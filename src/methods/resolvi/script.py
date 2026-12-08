@@ -12,6 +12,7 @@ par = {
   "downsample_counts": True,
   "max_epochs": 100,
   "n_samples": 20,
+  "max_genes": 2000,
 }
 meta = {"name": "resolvi"}
 ## VIASH END
@@ -25,7 +26,12 @@ lib = np.asarray(counts.sum(axis=1)).ravel()
 
 # observations and genes without training counts cannot be fitted and are left at 0
 keep_obs = lib > 0
-keep_var = np.asarray(counts.sum(axis=0)).ravel() > 0
+gene_sums = np.asarray(counts.sum(axis=0)).ravel()
+keep_var = gene_sums > 0
+# only the genes with the most counts are modelled; the others keep their observed counts
+if par["max_genes"] is not None and keep_var.sum() > par["max_genes"]:
+  keep_var = np.zeros_like(keep_var)
+  keep_var[np.argsort(-gene_sums)[: par["max_genes"]]] = True
 adata = ad.AnnData(X=counts[keep_obs][:, keep_var])
 # resolVI finds the spatial neighbours of each observation in obsm['X_spatial']
 adata.obsm["X_spatial"] = np.asarray(train.obsm["spatial"], dtype=np.float64)[keep_obs, :2]
@@ -47,8 +53,8 @@ profiles = model.get_normalized_expression(
 )
 profiles = np.asarray(profiles, dtype=np.float64)
 profiles /= np.maximum(profiles.sum(axis=1, keepdims=True), 1e-12)
-denoised = np.zeros(counts.shape, dtype=np.float64)
-denoised[np.ix_(keep_obs, keep_var)] = profiles * lib[keep_obs, None]
+denoised = counts.toarray().astype(np.float64)
+denoised[np.ix_(keep_obs, keep_var)] = profiles * np.asarray(adata.X.sum(axis=1)).reshape(-1, 1)
 
 print(">> Write output", flush=True)
 output = ad.AnnData(
