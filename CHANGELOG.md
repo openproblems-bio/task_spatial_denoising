@@ -2,6 +2,10 @@
 
 ## NEW FUNCTIONALITY
 
+* The solution stores cell types (`obs['cell_type']`, never in the training data) for metrics:
+  the dataset's labels (`--obs_cell_type`), or k-means clusters of the observed counts
+  (`--n_cell_type_clusters`, default 8) if it has none; `uns['cell_type_source']` says which.
+
 * Initial task structure, based on `task_template` (viash 0.9.7, AnnData zarr files, json scores).
 
 * `data_processors/process_dataset`: Poisson (binomial thinning) and negative binomial (beta-binomial)
