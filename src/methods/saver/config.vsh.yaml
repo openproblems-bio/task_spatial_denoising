@@ -1,0 +1,43 @@
+__merge__: ../../api/comp_method.yaml
+name: saver
+label: SAVER
+summary: "Empirical Bayes recovery of expression, using other genes as predictors."
+description: |
+  SAVER (Single-cell Analysis Via Expression Recovery) models the counts of each gene as
+  Poisson-gamma (negative binomial). The prior mean of each gene in each cell is predicted from
+  the other genes with a Poisson LASSO regression, and the posterior mean is returned as the
+  recovered expression, on the scale of the input counts. SAVER normalises by library size
+  internally. Spatial coordinates are not used.
+
+  SAVER is slow on whole-transcriptome data, as it fits a regression for each gene.
+references:
+  doi: 10.1038/s41592-018-0033-z
+links:
+  documentation: https://cran.r-project.org/package=SAVER
+  repository: https://github.com/mohuangx/SAVER
+info:
+  preferred_normalization: counts
+  # the test runs on six datasets within the time limit of the CI
+  test_arguments:
+    max_genes: 200
+arguments:
+  - name: "--max_genes"
+    type: integer
+    description: |
+      Only use and recover the genes with the most counts; the other genes keep their observed
+      counts. By default, all genes are used.
+resources:
+  - type: r_script
+    path: script.R
+  - path: /src/utils/prediction_io.R
+engines:
+  - type: docker
+    image: openproblems/base_r:1
+    setup:
+      - type: r
+        cran: [Matrix, doParallel, SAVER]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [hightime, highmem, highcpu]
