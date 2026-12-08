@@ -17,7 +17,8 @@ methods = [
   expression_knn_smoothing,
   magic,
   alra,
-  saver
+  saver,
+  scvi
 ]
 
 // construct list of metrics
