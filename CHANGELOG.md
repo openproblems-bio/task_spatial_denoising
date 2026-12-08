@@ -2,6 +2,10 @@
 
 ## NEW FUNCTIONALITY
 
+* Metric: `spatial_contrast_within_type`, as `spatial_contrast` but contrasting each observation
+  only with nearby neighbours of the same cell type, so it scores whether a method keeps variation
+  within a cell type across neighbourhoods.
+
 * The solution stores cell types (`obs['cell_type']`, never in the training data) for metrics:
   the dataset's labels (`--obs_cell_type`), or k-means clusters of the observed counts
   (`--n_cell_type_clusters`, default 8) if it has none; `uns['cell_type_source']` says which.
