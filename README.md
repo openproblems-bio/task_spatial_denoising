@@ -74,7 +74,7 @@ All test data is hosted by OpenProblems, and listed in `info.test_resources` of 
 | Xenium | human lung, ~670 cells | LaminDB |
 | Slide-tags | human cortex, ~600 nuclei | LaminDB |
 | MERFISH | mouse brain, 3,400 cells | LaminDB |
-| ST | mouse olfactory bulb, 278 spots | S3 |
+| Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
 
 Every component's test (`src/utils/test_component.py`) runs it on all six, so a component that
 breaks on one assay fails in GitHub Actions.

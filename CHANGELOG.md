@@ -42,8 +42,8 @@
 * `Benchmark` GitHub Actions workflow: runs the full benchmark on the test datasets and shows the
   scores on the run page (`scripts/run_benchmark/summarize_results.py`).
 
-* Test datasets: six spatial transcriptomics datasets hosted by OpenProblems (Visium, two Xenium,
-  Slide-tags, MERFISH, ST) from LaminDB and S3. Every component is tested on all of them
+* Test datasets: six spatial transcriptomics datasets hosted by OpenProblems (two Visium, two Xenium,
+  Slide-tags, MERFISH) from LaminDB and S3. Every component is tested on all of them
   (`src/utils/test_component.py`). `scripts/sync_resources.sh` downloads them locally.
 
 * `process_dataset` reads SpatialData stores (table and dataset metadata), AnnData zarr and h5ad.
