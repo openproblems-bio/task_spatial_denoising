@@ -21,7 +21,8 @@ methods = [
   scvi,
   resolvi,
   denoist,
-  bipca
+  bipca,
+  mist
 ]
 
 // construct list of metrics

@@ -1,0 +1,71 @@
+__merge__: ../../api/comp_method.yaml
+name: mist
+label: MIST
+summary: "Region-specific low-rank imputation of zeros in spatial transcriptomics data."
+description: |
+  MIST (Missing data Imputation for Spatially resolved Transcriptomics) first finds tissue
+  regions: connected groups of spatial neighbours whose expression is similar enough, with the
+  similarity threshold chosen automatically. Within each region, an ensemble of rank-minimisation
+  experts, each also seeing a share of the observations outside the region, fills in the zeros
+  of the CPM values. Non-zero values are kept as observed.
+
+  MIST was written for Visium spots on an integer grid. Here, spatial neighbours are those within
+  a radius in the units of the coordinates (by default 1.5 times the median nearest-neighbour
+  distance). Only the `max_genes` genes with the most counts are imputed, as rank minimisation
+  repeats a full SVD; the other genes keep their observed counts. When too few regions are found
+  for the ensemble, rank minimisation runs on all observations at once.
+
+  MIST is not a package; the image downloads a fixed commit of its source.
+references:
+  doi: 10.1038/s41467-022-34567-0
+links:
+  documentation: https://github.com/linhuawang/MIST#readme
+  repository: https://github.com/linhuawang/MIST
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--n_experts"
+    type: integer
+    default: 5
+    description: Number of rank-minimisation experts per region.
+  - name: "--max_genes"
+    type: integer
+    default: 2000
+    description: Number of genes (with the most counts) to impute.
+  - name: "--n_pcs"
+    type: integer
+    default: 10
+    description: Number of principal components used for the similarity between observations.
+  - name: "--min_region_size"
+    type: integer
+    default: 40
+    description: Minimum number of observations in a region (at most a tenth of the observations).
+  - name: "--radius"
+    type: double
+    description: |
+      Distance within which observations are spatial neighbours, in the units of the
+      coordinates. By default, 1.5 times the median nearest-neighbour distance.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scanpy, statsmodels, seaborn, imageio, tqdm, joblib, scikit-learn]
+      # MIST (GPL-3.0) is not a package: download a fixed commit of its source
+      - type: docker
+        run: |
+          python -c "import io, tarfile, urllib.request; tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen('https://github.com/linhuawang/MIST/archive/39c8eb28d9fc4e96832df6660c5268a653604341.tar.gz').read())).extractall('/opt')" && \
+          mv /opt/MIST-39c8eb28d9fc4e96832df6660c5268a653604341 /opt/MIST
+      # with pandas 3, DataFrame.values is read-only: restore the observed non-zero values
+      # in MIST2.MIST without writing into it
+      - type: docker
+        run: |
+          python -c "p = '/opt/MIST/MIST2.py'; s = open(p).read(); old = 'imputed.values[known_idx] = data.values[known_idx]'; assert old in s; open(p, 'w').write(s.replace(old, 'imputed = pd.DataFrame(np.where(data.values != 0, data.values, imputed.values), index=imputed.index, columns=imputed.columns)'))"
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [hightime, midmem, midcpu]
