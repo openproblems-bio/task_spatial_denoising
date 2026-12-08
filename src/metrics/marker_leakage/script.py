@@ -30,7 +30,6 @@ train = to_dense(solution.layers["train_counts"])
 observed = train + to_dense(solution.layers["counts"])
 assert "cell_type" in solution.obs, "the solution has no obs['cell_type']"
 cell_type = np.asarray(solution.obs["cell_type"].astype(str))
-types = np.unique(cell_type)
 
 print(">> Boundary observations", flush=True)
 coords = np.asarray(solution.obsm["spatial"], dtype=float)
@@ -40,18 +39,7 @@ boundary = (cell_type[idx[:, 1:]] != cell_type[:, None]).any(axis=1)
 print(f"   {boundary.sum()} of {solution.n_obs} observations have a neighbour of another type", flush=True)
 
 print(">> Markers", flush=True)
-prop = observed / np.maximum(observed.sum(axis=1, keepdims=True), 1)
-big = [t for t in types if (cell_type == t).sum() >= MIN_CELLS]
-mean = {t: prop[cell_type == t].mean(axis=0) for t in big}
-markers = {}
-for t in big:
-  others = [mean[u] for u in big if u != t]
-  if not others:
-    continue
-  detected = (observed[cell_type == t] > 0).mean(axis=0)
-  is_marker = (detected >= MIN_DETECT) & (mean[t] >= FOLD * np.max(others, axis=0)) & (mean[t] > 0)
-  if is_marker.any():
-    markers[t] = is_marker
+markers = select_markers(observed, cell_type, FOLD, MIN_DETECT, MIN_CELLS)
 for t, m in markers.items():
   print(f"   {t}: {m.sum()} markers", flush=True)
 

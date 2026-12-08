@@ -387,3 +387,146 @@ def score_json(solution, prediction, metric_ids, metric_values):
     "metric_ids": list(metric_ids),
     "metric_values": [float(v) for v in metric_values],
   }
+
+
+# ---------------------------------------------------------------------------
+# marker genes and double positives
+# ---------------------------------------------------------------------------
+
+def select_markers(observed, labels, fold=3, min_detect=0.1, min_cells=20, max_markers=None):
+  """Marker genes of each cell type or cluster, chosen from the spatial data itself.
+
+  A gene is a marker of type t if its mean expression share (counts / total counts of the
+  observation) in t is at least `fold` times that in every other type, and it is detected in at
+  least a fraction `min_detect` of t's observations. Types with fewer than `min_cells`
+  observations get no markers and are not compared against. With `max_markers`, only that many
+  markers are kept per type: those with the highest ratio to the next highest type (ties broken by
+  the mean share in t).
+
+  Returns {type: boolean mask over the genes}, for the types that have markers.
+  """
+  observed = np.asarray(observed, dtype=np.float64)
+  labels = np.asarray(labels)
+  prop = observed / np.maximum(observed.sum(axis=1, keepdims=True), 1)
+  big = [t for t in np.unique(labels) if (labels == t).sum() >= min_cells]
+  mean = {t: prop[labels == t].mean(axis=0) for t in big}
+  markers = {}
+  for t in big:
+    others = [mean[u] for u in big if u != t]
+    if not others:
+      continue
+    top_other = np.max(others, axis=0)
+    detected = (observed[labels == t] > 0).mean(axis=0)
+    is_marker = (detected >= min_detect) & (mean[t] >= fold * top_other) & (mean[t] > 0)
+    if max_markers is not None and is_marker.sum() > max_markers:
+      with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(top_other > 0, mean[t] / top_other, np.inf)
+      ranked = np.lexsort((-mean[t], -ratio))  # by ratio, then by share, both descending
+      is_marker = np.isin(np.arange(is_marker.size), ranked[is_marker[ranked]][:max_markers])
+    if is_marker.any():
+      markers[t] = is_marker
+  return markers
+
+
+def marker_pairs(markers):
+  """The markers of `select_markers` as one list of gene indices, the type of each, and the pairs
+  (indices into that list) of markers of different types."""
+  genes = [g for m in markers.values() for g in np.where(m)[0]]
+  types = [t for t, m in markers.items() for _ in range(int(m.sum()))]
+  pairs = [(a, b) for a in range(len(genes)) for b in range(a + 1, len(genes)) if types[a] != types[b]]
+  return np.asarray(genes, dtype=int), np.asarray(types), np.asarray(pairs, dtype=int).reshape(-1, 2)
+
+
+def _posterior_positive(x, rate_neg, rate_pos, weight_pos, eps=1e-12):
+  """Posterior probability of the positive component of a two-component Poisson mixture."""
+  from scipy.special import expit
+
+  lo, hi = np.maximum(rate_neg, eps), np.maximum(rate_pos, eps)
+  w = np.clip(weight_pos, eps, 1 - eps)
+  return expit(np.log(w / (1 - w)) + x * np.log(hi / lo) - (hi - lo))
+
+
+def fit_poisson_mixture(x, max_iter=1000, tol=1e-6):
+  """A two-component Poisson mixture for each column of x, fitted by expectation maximisation.
+
+  Adapted from `double_positive_pmm` of the resolVI paper
+  (github.com/YosefLab/resolvi-reproducibility, `_utils.py`), which fits one per marker gene with
+  pomegranate on the GPU. There, the two rates start at 0.001 and 0.5 and move only slowly
+  (inertia 0.99 and 0.999), which keeps the boundary between the components close to 0 counts: a
+  cell is positive as soon as a gene is detected. On denoised values, which are rarely exactly 0,
+  that would make almost every cell positive. Here the EM runs to convergence, starting from the
+  top 10% of each column as the positive component, on the CPU and for all columns at once. x may
+  be continuous: the Poisson log likelihood x log(rate) - rate is defined for any x >= 0, and the
+  log(x!) term is the same for both components.
+
+  Returns a dict with the rate of the negative (`rate_neg`) and of the positive component
+  (`rate_pos`, the higher one), and the weight of the positive component (`weight_pos`), one value
+  per column.
+  """
+  x = np.clip(np.asarray(x, dtype=np.float64), 0, None)
+  n = x.shape[0]
+  n_top = max(1, int(np.ceil(0.1 * n)))
+  xs = np.sort(x, axis=0)
+  rate_pos = xs[n - n_top:].mean(axis=0)
+  rate_neg = xs[: n - n_top].mean(axis=0) if n > n_top else rate_pos / 2
+  weight_pos = np.full(x.shape[1], n_top / n)
+  for _ in range(max_iter):
+    r = _posterior_positive(x, rate_neg, rate_pos, weight_pos)
+    new_weight = r.mean(axis=0)
+    new_pos = (r * x).sum(axis=0) / np.maximum(r.sum(axis=0), 1e-12)
+    new_neg = ((1 - r) * x).sum(axis=0) / np.maximum((1 - r).sum(axis=0), 1e-12)
+    # the positive component is the one with the higher rate
+    swap = new_pos < new_neg
+    new_pos, new_neg = np.where(swap, new_neg, new_pos), np.where(swap, new_pos, new_neg)
+    new_weight = np.where(swap, 1 - new_weight, new_weight)
+    change = max(
+      np.max(np.abs(new_pos - rate_pos) / np.maximum(rate_pos, 1e-6), initial=0),
+      np.max(np.abs(new_neg - rate_neg) / np.maximum(rate_neg, 1e-6), initial=0),
+      np.max(np.abs(new_weight - weight_pos), initial=0),
+    )
+    rate_pos, rate_neg, weight_pos = new_pos, new_neg, new_weight
+    if change < tol:
+      break
+  return {"rate_neg": rate_neg, "rate_pos": rate_pos, "weight_pos": weight_pos}
+
+
+def positive_calls(x, fit, min_separation=0.01):
+  """Whether each observation (row) is in the positive component of its column's Poisson mixture:
+  the posterior probability of that component is above 1/2, as `predict` of pomegranate.
+
+  A column whose two rates are within `min_separation` (relative) of each other has no positive
+  observations: the fit has collapsed into a single population. This happens when the values vary
+  less than Poisson counts would, e.g. after smoothing, and the two-component model cannot be fitted."""
+  x = np.clip(np.asarray(x, dtype=np.float64), 0, None)
+  p = _posterior_positive(x, fit["rate_neg"], fit["rate_pos"], fit["weight_pos"])
+  return (p > 0.5) & (fit["rate_neg"] < (1 - min_separation) * fit["rate_pos"])
+
+
+def double_positive_rates(pos, pairs):
+  """The double-positive rate of each pair (i, j) of columns of the boolean matrix `pos`, as in the
+  resolVI paper: the observations positive for both, divided by those positive for either (a
+  Jaccard index). NaN where no observation is positive for either."""
+  pos = np.asarray(pos, dtype=np.float64)
+  pairs = np.asarray(pairs, dtype=int).reshape(-1, 2)
+  both = pos.T @ pos
+  n_pos = np.diag(both)
+  i, j = pairs[:, 0], pairs[:, 1]
+  either = n_pos[i] + n_pos[j] - both[i, j]
+  with np.errstate(divide="ignore", invalid="ignore"):
+    return np.where(either > 0, both[i, j] / either, np.nan)
+
+
+def double_positive_scores(x, genes, gene_types, labels, pairs):
+  """Double positives of the marker pairs in the expression x (observations x all genes).
+
+  The Poisson mixture of each marker gene is fitted on x itself. Returns a dict with the `fit`,
+  the `positive` calls (observations x markers), the `double_positive` rate of each pair (NaN where
+  no observation is positive for either gene), and, per marker, the fraction of the observations of
+  its own type (`labels`) that are positive for it (`own_positive`).
+  """
+  xm = np.asarray(x, dtype=np.float64)[:, genes]
+  labels = np.asarray(labels)
+  fit = fit_poisson_mixture(xm)
+  pos = positive_calls(xm, fit)
+  own = np.array([pos[labels == t, k].mean() for k, t in enumerate(gene_types)])
+  return {"fit": fit, "positive": pos, "double_positive": double_positive_rates(pos, pairs), "own_positive": own}

@@ -1,0 +1,82 @@
+__merge__: ../../api/comp_metric.yaml
+name: double_positive
+description: |
+  Whether a method reduces the number of cells that appear to express markers of two different
+  cell types (double positives), which in imaging data is mostly spillover from neighbouring cells.
+
+  An unsupervised adaptation of the double-positive metric of the resolVI paper
+  (`double_positive_pmm`), without a single-cell reference, predefined markers or cell type labels:
+
+  1. The observations are clustered (k-means with 8 clusters on PCA of log CP10k of all observed
+     counts, training plus held-out). The dataset's labels are not used, even if it has them.
+  2. Markers are chosen per cluster as in `marker_leakage` (mean expression share at least 3 times
+     that in every other cluster, detected in at least 10% of the cluster, clusters of at least 20
+     observations), keeping the 3 most enriched per cluster. Every pair of markers of different
+     clusters is scored.
+  3. For each marker, a two-component Poisson mixture is fitted to its values across observations,
+     and an observation is positive if the component with the higher rate is the more likely. As
+     in the resolVI paper, the mixture is fitted separately on the training counts and on the
+     prediction, so that it adapts to each method's values. Unlike there, it is fitted by EM to
+     convergence: the resolVI fit barely moves from rates of 0.001 and 0.5, which makes any
+     non-zero value positive and almost every cell positive in continuous denoised data. If the
+     two rates end up within 1% of each other, no observation is positive: the values vary less
+     than Poisson counts would (e.g. after smoothing), and the fit collapses into one component.
+  4. The double-positive rate of a pair is the number of observations positive for both markers
+     divided by the number positive for either (a Jaccard index).
+
+  Clusters, markers and pairs depend on the solution only, so they are the same for every method.
+  Scores are relative to the training counts (no denoising). If fewer than two clusters have
+  markers, or the training counts have no double positives, both scores are 0.
+
+  Unlike molecular cross-validation, this does not compare with the held-out molecules, which
+  contain the same spillover as the training molecules; a method that removes spillover is not
+  penalised for it. Limitations: the clusters are learnt from the contaminated counts, so
+  spillover can shape them; some pairs are truly co-expressed (e.g. clusters that split a
+  continuum), so even perfect denoising leaves double positives; the rate depends on how
+  many molecules are detected, so it is only compared within a dataset and depth; in spot-based
+  data every spot mixes cell types, and markers are few.
+info:
+  metrics:
+    - name: double_positive_rel
+      label: Double-positive reduction
+      summary: Fraction of the double positives for markers of different clusters removed, relative to no denoising.
+      description: |
+        1 - mean double-positive rate (prediction) / mean double-positive rate (training counts),
+        over the pairs of markers of different clusters that have positives in the training
+        counts. A pair without positives in the prediction counts as no double positives. 0 is
+        no change, 1 removes all double positives, negative adds them (e.g. by smoothing over
+        neighbours of other clusters). Removing a marker everywhere also scores high, so read it
+        with `marker_positive_retention_rel`.
+      references:
+        doi: 10.1038/s41592-026-03212-9
+      maximize: true
+      min: "-.inf"
+      max: 1
+    - name: marker_positive_retention_rel
+      label: Marker-positive retention
+      summary: Change in the fraction of each cluster's observations that are positive for its own markers, relative to no denoising.
+      description: |
+        mean marker-positive rate in the marker's own cluster (prediction) / the same for the
+        training counts - 1, averaged over markers. 0 is no change, positive finds a cluster's
+        markers in more of its observations, negative in fewer (e.g. by removing them). A control
+        for `double_positive_rel`.
+      references:
+        doi: 10.1038/s41592-026-03212-9
+      maximize: true
+      min: -1
+      max: "+.inf"
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]
