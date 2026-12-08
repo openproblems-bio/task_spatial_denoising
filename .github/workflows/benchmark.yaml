@@ -62,11 +62,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: resources_test
-          key: resources-test-${{ hashFiles('_viash.yaml') }}
+          key: resources-test-${{ hashFiles('_viash.yaml', 'scripts/create_test_resources/crop_*') }}
 
       - name: Download test resources
         run: |
           if [ ! -d resources_test/common ]; then scripts/sync_resources.sh; fi
+
+      # OpenProblems hosts CosMx data only as a large dataset: crop it remotely, without uploading
+      - name: Crop a CosMx test dataset
+        continue-on-error: true
+        run: scripts/create_test_resources/crop_cosmx.sh
 
       - name: Build components and images
         run: viash ns build --parallel --setup cachedbuild
