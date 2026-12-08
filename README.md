@@ -75,14 +75,20 @@ All test data is hosted by OpenProblems, and listed in `info.test_resources` of 
 | Slide-tags | human cortex, ~600 nuclei | LaminDB |
 | MERFISH | mouse brain, 3,400 cells | LaminDB |
 | Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
+| CosMx | human colorectal cancer, 1,500 cells | LaminDB, cropped in CI¹ |
 
-Every component's test (`src/utils/test_component.py`) runs it on all six, so a component that
-breaks on one assay fails in GitHub Actions.
+¹ OpenProblems hosts CosMx data only as a large dataset. The Benchmark workflow crops 1,500
+neighbouring cells from it, reading only those rows from LaminDB
+(`scripts/create_test_resources/crop_cosmx.sh`), so no smaller copy has to be uploaded. It is not
+yet part of the component tests.
+
+Every component's test (`src/utils/test_component.py`) runs it on the first six, so a component
+that breaks on one assay fails in GitHub Actions.
 
 ## Results in GitHub Actions
 
 You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
-metric on the six test datasets whenever a pull request or a push to `main` changes a component,
+metric on the seven test datasets whenever a pull request or a push to `main` changes a component,
 and you can start it by hand under Actions > Benchmark > Run workflow. The run page shows a table
 of the scores, and the full results can be downloaded as the `benchmark-results` artifact.
 
@@ -95,4 +101,7 @@ To run the same thing locally, use `scripts/run_benchmark/run_test_local.sh`.
   per dataset and per k.
 - **Overdispersion.** The standard split assumes Poisson counts. A negative binomial split is
   available (`--split_method negative_binomial`), but how much this matters per assay is open.
-- **Assays.** OpenProblems also hosts CosMx data, but no small test subset of it yet.
+- **CosMx in the component tests.** The CosMx crop is made in the Benchmark workflow only: the
+  shared test workflow downloads the files listed in `_viash.yaml` and has no step to crop one.
+- **Metrics.** Candidates to add next to molecular cross-validation: the metrics used in the
+  resolVI paper and in "spatial information matters". To discuss with the maintainers.
