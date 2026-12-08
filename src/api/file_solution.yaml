@@ -68,3 +68,9 @@ info:
         name: train_frac
         description: The expected fraction of molecules assigned to the training data.
         required: true
+      - type: double
+        name: spillover_frac
+        description: |
+          Fraction of the training molecules moved to spatial neighbours to simulate spillover
+          (0 if none). The held-out counts are never changed.
+        required: false

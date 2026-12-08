@@ -109,10 +109,16 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
 metric on all test datasets whenever a pull request or a push to `main` changes a component, and
 you can start it by hand under Actions > Benchmark > Run workflow. It crops the datasets once,
-splits them over eight jobs that run in parallel, and combines their scores into one table on the
+splits them over twelve jobs that run in parallel, and combines their scores into one table on the
 run page; the full results can be downloaded as the `benchmark-results` artifact. To keep it
 within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most counts there
 (`scripts/run_benchmark/ci_paramsets.yaml`).
+
+Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
+are moved to its 6 nearest neighbours, and the held-out molecules are left as they are
+(`--spillover_frac` in `process_dataset`). Molecular cross-validation cannot see real spillover,
+because it is in both halves of the split; it can see this added spillover, because it is in the
+training half only. The run page compares each method's scores with and without it.
 
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
@@ -133,7 +139,8 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
   scores how well one half predicts the other, so it measures counting noise only. Molecules that
   belong to a neighbouring cell (segmentation errors, spillover) or to cells above or below the
   section land in both halves and look like signal. A method that removes them is penalised, which
-  may explain why DenoIST and resolVI score below scVI and MAGIC.
+  may explain why DenoIST and resolVI score below scVI and MAGIC. The simulated spillover above is
+  a first way around this; how realistic it is (fraction, which neighbours) is open.
 - **Matched single-cell references.** scRNA-seq has no spillover from neighbouring cells, so a
   matched reference could score how close each denoised cell is to its cell type's profile (as in
   the resolVI paper). This needs datasets with a matched reference and shared cell type labels.

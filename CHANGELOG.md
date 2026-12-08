@@ -2,6 +2,12 @@
 
 ## NEW FUNCTIONALITY
 
+* Simulated spillover: `process_dataset --spillover_frac` moves a fraction of each observation's
+  training molecules to its `--spillover_k` nearest neighbours (held-out molecules unchanged), so
+  molecular cross-validation can score how well methods remove molecules from the wrong cell. The
+  Benchmark workflow also runs every dataset with 20% spillover (`<id>_spillover20`, twelve jobs),
+  and the summary compares each method with and without it.
+
 * Initial task structure, based on `task_template` (viash 0.9.7, AnnData zarr files, json scores).
 
 * `data_processors/process_dataset`: Poisson (binomial thinning) and negative binomial (beta-binomial)
