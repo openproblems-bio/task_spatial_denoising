@@ -1,0 +1,22 @@
+# Spatial transcriptomics datasets in the OpenProblems LaminDB instance that the Benchmark workflow
+# crops into test datasets (scripts/create_test_resources/crop_datasets.py): one crop of `n_obs`
+# neighbouring cells per section, so the benchmark stays fast while covering more assays and tissues.
+#
+# Every entry needs raw counts in `layers['counts']`, coordinates in `obsm['spatial']` and, when it has
+# several sections, a column with the section of each cell.
+
+n_obs: 2500
+
+datasets:
+  - id: cosmx_colorectal_cancer
+    uid: 4KawUGShluIXdEDl0000  # hackathon/spatial_perturbation/colorectal_cancer_atlas, 6 sections
+    assay: CosMx
+    section_column: section_id
+  - id: xenium_ovarian_cancer
+    uid: KRRiK6AmEOORuJVW0000  # hackathon/spatial_perturbation/ovarian_cancer_xenium, 1 section
+    assay: Xenium Prime 5K
+    section_column: section_id
+  - id: merfish_mouse_brain
+    uid: wbmorNzHvsq3yUDQ0000  # hackathon/spatial_perturbation/whole_brain_atlas, 3 sections
+    assay: MERFISH
+    section_column: section_id

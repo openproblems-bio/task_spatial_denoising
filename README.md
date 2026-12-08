@@ -65,7 +65,11 @@ GitHub Actions test it (see below). R methods can read the input and write the o
 
 ## Test data
 
-All test data is hosted by OpenProblems, and listed in `info.test_resources` of `_viash.yaml`:
+There are two sets of test data, both from OpenProblems.
+
+**Component tests** use six small datasets hosted by OpenProblems, listed in
+`info.test_resources` of `_viash.yaml`. Every component's test (`src/utils/test_component.py`)
+runs it on all six, so a component that breaks on one assay fails in GitHub Actions.
 
 | Assay | Dataset | Source |
 |---|---|---|
@@ -75,15 +79,20 @@ All test data is hosted by OpenProblems, and listed in `info.test_resources` of 
 | Slide-tags | human cortex, ~600 nuclei | LaminDB |
 | MERFISH | mouse brain, 3,400 cells | LaminDB |
 | Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
-| CosMx | human colorectal cancer, 1,500 cells | LaminDB, cropped in CI¹ |
 
-¹ OpenProblems hosts CosMx data only as a large dataset. The Benchmark workflow crops 1,500
-neighbouring cells from it, reading only those rows from LaminDB
-(`scripts/create_test_resources/crop_cosmx.sh`), so no smaller copy has to be uploaded. It is not
-yet part of the component tests.
+**The benchmark** uses those six plus crops of larger OpenProblems datasets in LaminDB: one crop
+of 2,500 neighbouring cells per tissue section. The datasets to crop are listed in
+`scripts/create_test_resources/crop_datasets.yaml`, and `crop_datasets.py` reads only the cells
+it keeps, so no smaller copies have to be uploaded.
 
-Every component's test (`src/utils/test_component.py`) runs it on the first six, so a component
-that breaks on one assay fails in GitHub Actions.
+| Assay | Dataset | Crops |
+|---|---|---|
+| CosMx | human colorectal cancer (5 patients) | 6 sections |
+| MERFISH | mouse brain | 3 sections |
+| Xenium Prime 5K | human ovarian cancer | 1 section |
+
+To add a dataset, add it to `crop_datasets.yaml`: it needs raw counts in `layers['counts']`,
+coordinates in `obsm['spatial']` and, with several sections, a column with the section of each cell.
 
 **Uploading a test dataset.** `scripts/upload_dataset.py` checks a small dataset (a SpatialData or
 AnnData zarr store) against `src/api/file_common_dataset.yaml`: raw integer counts of a plausible
@@ -98,11 +107,15 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 ## Results in GitHub Actions
 
 You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
-metric on the seven test datasets whenever a pull request or a push to `main` changes a component,
-and you can start it by hand under Actions > Benchmark > Run workflow. The run page shows a table
-of the scores, and the full results can be downloaded as the `benchmark-results` artifact.
+metric on all test datasets whenever a pull request or a push to `main` changes a component, and
+you can start it by hand under Actions > Benchmark > Run workflow. It crops the datasets once,
+splits them over eight jobs that run in parallel, and combines their scores into one table on the
+run page; the full results can be downloaded as the `benchmark-results` artifact. To keep it
+within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most counts there
+(`scripts/run_benchmark/ci_paramsets.yaml`).
 
-To run the same thing locally, use `scripts/run_benchmark/run_test_local.sh`.
+To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
+`scripts/run_benchmark/run_test_local.sh`.
 
 ## Open questions
 
@@ -111,7 +124,10 @@ To run the same thing locally, use `scripts/run_benchmark/run_test_local.sh`.
   per dataset and per k.
 - **Overdispersion.** The standard split assumes Poisson counts. A negative binomial split is
   available (`--split_method negative_binomial`), but how much this matters per assay is open.
-- **CosMx in the component tests.** The CosMx crop is made in the Benchmark workflow only: the
-  shared test workflow downloads the files listed in `_viash.yaml` and has no step to crop one.
+- **More datasets.** OpenProblems is building its 55 spatial datasets (Visium, Slide-tags,
+  Slide-seqV2, Stereo-seq, DBiT-seq, MERFISH, seqFISH, Xenium) into LaminDB
+  (openproblems-bio/datasets#35). Once they are there, they can be added to `crop_datasets.yaml`.
+- **Crops in the component tests.** The crops are made in the Benchmark workflow only: the shared
+  test workflow downloads the files listed in `_viash.yaml` and has no step to crop one.
 - **Metrics.** Candidates to add next to molecular cross-validation: the metrics used in the
   resolVI paper and in "spatial information matters". To discuss with the maintainers.
