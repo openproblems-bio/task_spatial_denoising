@@ -18,7 +18,8 @@ methods = [
   magic,
   alra,
   saver,
-  scvi
+  scvi,
+  resolvi
 ]
 
 // construct list of metrics
