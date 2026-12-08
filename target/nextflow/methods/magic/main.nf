@@ -3220,7 +3220,7 @@ meta = [
   ],
   "label" : "MAGIC",
   "summary" : "Diffuse expression over a cell-cell affinity graph built in expression space.",
-  "description" : "MAGIC (Markov Affinity-based Graph Imputation of Cells) builds an adaptive Gaussian kernel\nbetween cells from their normalised expression, powers the resulting Markov matrix t times\nand applies it to the data, so each cell becomes a weighted average of similar cells.\n\nHere the training counts are library-size normalised and transformed (log1p or sqrt), MAGIC\nis run on all genes, and the result is transformed back and multiplied by each observation's\nown library size. Spatial coordinates are not used.\n",
+  "description" : "MAGIC (Markov Affinity-based Graph Imputation of Cells) builds an adaptive Gaussian kernel\nbetween cells from their normalised expression, powers the resulting Markov matrix t times\nand applies it to the data, so each cell becomes a weighted average of similar cells.\n\nHere the training counts are normalised to counts per 10,000 and transformed (log1p or sqrt), MAGIC\nis run on all genes, and the result is transformed back and multiplied by each observation's\nown library size. Spatial coordinates are not used.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3391,7 +3391,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/magic",
     "viash_version" : "0.9.7",
-    "git_commit" : "b03ec31a042d79a73334362ec240473f17dfed34",
+    "git_commit" : "29c089d714d5ba94cc28263dd4854a4abf75cac6",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3545,7 +3545,8 @@ else:
 
 print(">> Normalise", flush=True)
 lib = counts.sum(axis=1, keepdims=True)
-X = norm_fn(counts / np.maximum(lib, 1))
+# counts per 10,000 (the log of proportions would be nearly linear)
+X = norm_fn(1e4 * counts / np.maximum(lib, 1))
 
 print(f">> Run MAGIC ({par['solver']} solver)", flush=True)
 magic = MAGIC(
@@ -3562,7 +3563,7 @@ X = magic.fit_transform(X, genes="all_genes")
 
 print(">> Back to the scale of the training counts", flush=True)
 # the approximate solver can give small negative values
-denoised = np.clip(denorm_fn(np.clip(np.asarray(X), 0, None)), 0, None) * lib
+denoised = np.clip(denorm_fn(np.clip(np.asarray(X), 0, None)), 0, None) / 1e4 * lib
 
 print(">> Write output", flush=True)
 output = ad.AnnData(

@@ -3190,6 +3190,18 @@ meta = [
         },
         {
           "type" : "integer",
+          "name" : "--max_genes",
+          "description" : "Number of genes (with the most counts) that are modelled; the other genes keep their\nobserved counts. resolVI is designed for imaging gene panels, and runs out of memory on\nwhole-transcriptome data.\n",
+          "default" : [
+            2000
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "integer",
           "name" : "--max_epochs",
           "description" : "Number of training epochs.",
           "default" : [
@@ -3224,7 +3236,7 @@ meta = [
   ],
   "label" : "resolVI",
   "summary" : "Spatially aware variational model that separates a cell's own expression from molecules of its neighbours and background.",
-  "description" : "resolVI models the observed counts of each cell as the sum of its own expression, molecules\ndiffused from its spatial neighbours (as with segmentation errors) and background. It is fitted\nwith variational inference, and the denoised value of a gene in a cell or spot is the corrected\n(cell-intrinsic) normalised expression, averaged over posterior samples and multiplied by the\nobservation's own training library size.\n\nIt runs unsupervised here, as the task gives no cell type labels. It is designed for imaging\ndata with a cell segmentation, but runs on any data with coordinates.\n",
+  "description" : "resolVI models the observed counts of each cell as the sum of its own expression, molecules\ndiffused from its spatial neighbours (as with segmentation errors) and background. It is fitted\nwith variational inference, and the denoised value of a gene in a cell or spot is the corrected\n(cell-intrinsic) normalised expression, averaged over posterior samples and multiplied by the\nobservation's own training library size.\n\nIt runs unsupervised here, as the task gives no cell type labels. Only the genes with the most\ncounts are modelled (`--max_genes`); the others keep their observed counts. It is designed for imaging\ndata with a cell segmentation, but runs on any data with coordinates.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3384,7 +3396,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/resolvi",
     "viash_version" : "0.9.7",
-    "git_commit" : "b03ec31a042d79a73334362ec240473f17dfed34",
+    "git_commit" : "29c089d714d5ba94cc28263dd4854a4abf75cac6",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3499,6 +3511,7 @@ par = {
   'n_hidden': $( if [ ! -z ${VIASH_PAR_N_HIDDEN+x} ]; then echo "int(r'${VIASH_PAR_N_HIDDEN//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'n_latent': $( if [ ! -z ${VIASH_PAR_N_LATENT+x} ]; then echo "int(r'${VIASH_PAR_N_LATENT//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'downsample_counts': $( if [ ! -z ${VIASH_PAR_DOWNSAMPLE_COUNTS+x} ]; then echo "r'${VIASH_PAR_DOWNSAMPLE_COUNTS//\\'/\\'\\"\\'\\"r\\'}'.lower() == 'true'"; else echo None; fi ),
+  'max_genes': $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo "int(r'${VIASH_PAR_MAX_GENES//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'max_epochs': $( if [ ! -z ${VIASH_PAR_MAX_EPOCHS+x} ]; then echo "int(r'${VIASH_PAR_MAX_EPOCHS//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'n_samples': $( if [ ! -z ${VIASH_PAR_N_SAMPLES+x} ]; then echo "int(r'${VIASH_PAR_N_SAMPLES//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi )
 }
@@ -3537,7 +3550,12 @@ lib = np.asarray(counts.sum(axis=1)).ravel()
 
 # observations and genes without training counts cannot be fitted and are left at 0
 keep_obs = lib > 0
-keep_var = np.asarray(counts.sum(axis=0)).ravel() > 0
+gene_sums = np.asarray(counts.sum(axis=0)).ravel()
+keep_var = gene_sums > 0
+# only the genes with the most counts are modelled; the others keep their observed counts
+if par["max_genes"] is not None and keep_var.sum() > par["max_genes"]:
+  keep_var = np.zeros_like(keep_var)
+  keep_var[np.argsort(-gene_sums)[: par["max_genes"]]] = True
 adata = ad.AnnData(X=counts[keep_obs][:, keep_var])
 # resolVI finds the spatial neighbours of each observation in obsm['X_spatial']
 adata.obsm["X_spatial"] = np.asarray(train.obsm["spatial"], dtype=np.float64)[keep_obs, :2]
@@ -3559,8 +3577,8 @@ profiles = model.get_normalized_expression(
 )
 profiles = np.asarray(profiles, dtype=np.float64)
 profiles /= np.maximum(profiles.sum(axis=1, keepdims=True), 1e-12)
-denoised = np.zeros(counts.shape, dtype=np.float64)
-denoised[np.ix_(keep_obs, keep_var)] = profiles * lib[keep_obs, None]
+denoised = counts.toarray().astype(np.float64)
+denoised[np.ix_(keep_obs, keep_var)] = profiles * np.asarray(adata.X.sum(axis=1)).reshape(-1, 1)
 
 print(">> Write output", flush=True)
 output = ad.AnnData(

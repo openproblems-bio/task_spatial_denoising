@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods resolvi"
-LABEL org.opencontainers.image.created="2026-12-08T01:35:34Z"
+LABEL org.opencontainers.image.created="2026-12-08T01:43:01Z"
 LABEL org.opencontainers.image.source="https://github.com/scverse/scvi-tools"
-LABEL org.opencontainers.image.revision="b03ec31a042d79a73334362ec240473f17dfed34"
+LABEL org.opencontainers.image.revision="29c089d714d5ba94cc28263dd4854a4abf75cac6"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -586,8 +586,10 @@ function ViashHelp {
   echo "multiplied by the"
   echo "observation's own training library size."
   echo ""
-  echo "It runs unsupervised here, as the task gives no cell type labels. It is designed"
-  echo "for imaging"
+  echo "It runs unsupervised here, as the task gives no cell type labels. Only the genes"
+  echo "with the most"
+  echo "counts are modelled (\`--max_genes\`); the others keep their observed counts. It"
+  echo "is designed for imaging"
   echo "data with a cell segmentation, but runs on any data with coordinates."
   echo ""
   echo "Arguments:"
@@ -623,6 +625,15 @@ function ViashHelp {
   echo "        default: true"
   echo "        Whether resolVI downsamples the counts of observations with many"
   echo "        molecules during training."
+  echo ""
+  echo "    --max_genes"
+  echo "        type: integer"
+  echo "        default: 2000"
+  echo "        Number of genes (with the most counts) that are modelled; the other"
+  echo "        genes keep their"
+  echo "        observed counts. resolVI is designed for imaging gene panels, and runs"
+  echo "        out of memory on"
+  echo "        whole-transcriptome data."
   echo ""
   echo "    --max_epochs"
   echo "        type: integer"
@@ -737,6 +748,17 @@ while [[ $# -gt 0 ]]; do
         --downsample_counts=*)
             [ -n "$VIASH_PAR_DOWNSAMPLE_COUNTS" ] && ViashError Bad arguments for option \'--downsample_counts=*\': \'$VIASH_PAR_DOWNSAMPLE_COUNTS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_DOWNSAMPLE_COUNTS=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --max_genes)
+            [ -n "$VIASH_PAR_MAX_GENES" ] && ViashError Bad arguments for option \'--max_genes\': \'$VIASH_PAR_MAX_GENES\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_MAX_GENES="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --max_genes. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --max_genes=*)
+            [ -n "$VIASH_PAR_MAX_GENES" ] && ViashError Bad arguments for option \'--max_genes=*\': \'$VIASH_PAR_MAX_GENES\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_MAX_GENES=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --max_epochs)
@@ -974,6 +996,9 @@ fi
 if [ -z ${VIASH_PAR_DOWNSAMPLE_COUNTS+x} ]; then
   VIASH_PAR_DOWNSAMPLE_COUNTS="true"
 fi
+if [ -z ${VIASH_PAR_MAX_GENES+x} ]; then
+  VIASH_PAR_MAX_GENES="2000"
+fi
 if [ -z ${VIASH_PAR_MAX_EPOCHS+x} ]; then
   VIASH_PAR_MAX_EPOCHS="100"
 fi
@@ -1003,6 +1028,12 @@ fi
 if [[ -n "$VIASH_PAR_DOWNSAMPLE_COUNTS" ]]; then
   if ! [[ "$VIASH_PAR_DOWNSAMPLE_COUNTS" =~ ^(true|True|TRUE|false|False|FALSE|yes|Yes|YES|no|No|NO)$ ]]; then
     ViashError '--downsample_counts' has to be a boolean. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+fi
+if [[ -n "$VIASH_PAR_MAX_GENES" ]]; then
+  if ! [[ "$VIASH_PAR_MAX_GENES" =~ ^[-+]?[0-9]+$ ]]; then
+    ViashError '--max_genes' has to be an integer. Use "--help" to get more information on the parameters.
     exit 1
   fi
 fi
@@ -1188,6 +1219,7 @@ par = {
   'n_hidden': $( if [ ! -z ${VIASH_PAR_N_HIDDEN+x} ]; then echo "int(r'${VIASH_PAR_N_HIDDEN//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'n_latent': $( if [ ! -z ${VIASH_PAR_N_LATENT+x} ]; then echo "int(r'${VIASH_PAR_N_LATENT//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'downsample_counts': $( if [ ! -z ${VIASH_PAR_DOWNSAMPLE_COUNTS+x} ]; then echo "r'${VIASH_PAR_DOWNSAMPLE_COUNTS//\'/\'\"\'\"r\'}'.lower() == 'true'"; else echo None; fi ),
+  'max_genes': $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo "int(r'${VIASH_PAR_MAX_GENES//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'max_epochs': $( if [ ! -z ${VIASH_PAR_MAX_EPOCHS+x} ]; then echo "int(r'${VIASH_PAR_MAX_EPOCHS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'n_samples': $( if [ ! -z ${VIASH_PAR_N_SAMPLES+x} ]; then echo "int(r'${VIASH_PAR_N_SAMPLES//\'/\'\"\'\"r\'}')"; else echo None; fi )
 }
@@ -1226,7 +1258,12 @@ lib = np.asarray(counts.sum(axis=1)).ravel()
 
 # observations and genes without training counts cannot be fitted and are left at 0
 keep_obs = lib > 0
-keep_var = np.asarray(counts.sum(axis=0)).ravel() > 0
+gene_sums = np.asarray(counts.sum(axis=0)).ravel()
+keep_var = gene_sums > 0
+# only the genes with the most counts are modelled; the others keep their observed counts
+if par["max_genes"] is not None and keep_var.sum() > par["max_genes"]:
+  keep_var = np.zeros_like(keep_var)
+  keep_var[np.argsort(-gene_sums)[: par["max_genes"]]] = True
 adata = ad.AnnData(X=counts[keep_obs][:, keep_var])
 # resolVI finds the spatial neighbours of each observation in obsm['X_spatial']
 adata.obsm["X_spatial"] = np.asarray(train.obsm["spatial"], dtype=np.float64)[keep_obs, :2]
@@ -1248,8 +1285,8 @@ profiles = model.get_normalized_expression(
 )
 profiles = np.asarray(profiles, dtype=np.float64)
 profiles /= np.maximum(profiles.sum(axis=1, keepdims=True), 1e-12)
-denoised = np.zeros(counts.shape, dtype=np.float64)
-denoised[np.ix_(keep_obs, keep_var)] = profiles * lib[keep_obs, None]
+denoised = counts.toarray().astype(np.float64)
+denoised[np.ix_(keep_obs, keep_var)] = profiles * np.asarray(adata.X.sum(axis=1)).reshape(-1, 1)
 
 print(">> Write output", flush=True)
 output = ad.AnnData(
