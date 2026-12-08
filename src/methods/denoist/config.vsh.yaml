@@ -1,0 +1,68 @@
+__merge__: ../../api/comp_method.yaml
+name: denoist
+label: DenoIST
+summary: "Removes counts that are likely contamination from neighbouring cells or background in imaging-based data."
+description: |
+  DenoIST fits, for each cell, a Poisson mixture over genes in which a gene's count comes either
+  from the cell itself or from contamination. The expected contamination is the summed counts of
+  the cell's neighbours within a given distance plus a per-gene background density. Counts of
+  genes assigned to contamination are set to 0; the rest are kept as observed.
+
+  DenoIST estimates the background from the positions of individual transcripts. The task files
+  only have counts per cell, so every molecule of a cell is placed at the cell's centroid, which
+  makes the background the density of molecules in areas without cells. DenoIST is designed for
+  imaging-based assays (Xenium, CosMx, MERFISH), but runs on any data with coordinates.
+references:
+  doi: 10.1101/2025.11.13.688387
+links:
+  documentation: https://github.com/aaronkwc/DenoIST#readme
+  repository: https://github.com/aaronkwc/DenoIST
+info:
+  preferred_normalization: counts
+  # the test runs on six datasets within the time limit of the CI
+  test_arguments:
+    n_inits: 2
+    max_genes: 500
+arguments:
+  - name: "--distance"
+    type: double
+    description: |
+      Radius of the neighbourhood that can contaminate a cell, in the units of the coordinates
+      (50 µm in the DenoIST paper). By default, 5 times the median distance between an
+      observation and its nearest neighbour, so that it adapts to the assay and the units.
+  - name: "--nbins"
+    type: integer
+    default: 200
+    description: Number of hexagonal bins along x used to estimate the background.
+  - name: "--max_genes"
+    type: integer
+    description: |
+      Only use the genes with the most counts; the other genes keep their observed counts.
+      DenoIST is designed for imaging gene panels of a few hundred genes. By default, all genes
+      are used.
+  - name: "--n_inits"
+    type: integer
+    default: 10
+    description: Number of random initialisations of the Poisson mixture of each cell.
+  - name: "--posterior_cutoff"
+    type: double
+    default: 0.6
+    description: Posterior probability of contamination above which a gene's counts are removed.
+resources:
+  - type: r_script
+    path: script.R
+  - path: /src/utils/prediction_io.R
+engines:
+  - type: docker
+    image: openproblems/base_r:1
+    setup:
+      - type: r
+        bioc: [SpatialExperiment, SummarizedExperiment, sparseMatrixStats]
+        cran: [flexmix, hexbin, pbapply, dbscan, Matrix]
+        # an archive url rather than `github:`, which uses the GitHub API and is rate limited on CI
+        url: https://github.com/aaronkwc/DenoIST/archive/refs/heads/master.tar.gz
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

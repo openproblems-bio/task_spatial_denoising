@@ -9,6 +9,7 @@ read_train_counts <- function(path) {
     counts = as.matrix(train$layers[["counts"]]),
     obs_names = train$obs_names,
     var_names = train$var_names,
+    spatial = as.matrix(train$obsm[["spatial"]])[, 1:2, drop = FALSE],
     dataset_id = train$uns[["dataset_id"]],
     normalization_id = train$uns[["normalization_id"]]
   )
