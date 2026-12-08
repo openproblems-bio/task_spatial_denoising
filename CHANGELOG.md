@@ -2,6 +2,9 @@
 
 ## NEW FUNCTIONALITY
 
+* Method: `celltype_spatial_smoothing`, spatial smoothing over nearby observations of the same
+  k-means cluster of the training counts, so that smoothing does not mix cell types.
+
 * Initial task structure, based on `task_template` (viash 0.9.7, AnnData zarr files, json scores).
 
 * `data_processors/process_dataset`: Poisson (binomial thinning) and negative binomial (beta-binomial)

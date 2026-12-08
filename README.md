@@ -22,7 +22,7 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | Folder | Contents |
 |---|---|
 | `src/data_processors` | `process_dataset`: makes the training/held-out split |
-| `src/methods` | denoising methods: MAGIC, ALRA, SAVER, scVI, resolVI, DenoIST, biPCA, MIST and two kNN smoothing baselines (in space and in expression space) |
+| `src/methods` | denoising methods: MAGIC, ALRA, SAVER, scVI, resolVI, DenoIST, biPCA, MIST and three kNN smoothing baselines (in space, in space within a cell type cluster, and in expression space) |
 | `src/control_methods` | reference points for the metrics: the held-out data itself, all observed data, no denoising, and shuffled data |
 | `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?) |
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |

@@ -14,6 +14,7 @@ methods = [
   no_denoising,
   shuffled_denoising,
   spatial_knn_smoothing,
+  celltype_spatial_smoothing,
   expression_knn_smoothing,
   magic,
   alra,
