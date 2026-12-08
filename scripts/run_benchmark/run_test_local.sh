@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# Run the benchmark on the spatial test datasets hosted by OpenProblems.
+# Run the benchmark on the spatial test datasets hosted by OpenProblems, and on the crops of larger
+# OpenProblems datasets made by scripts/create_test_resources/crop_datasets.py.
 # Needs Docker, Viash and Nextflow. First run:
 #   scripts/sync_resources.sh                        # download the test datasets
 #   scripts/project/build_all_docker_containers.sh   # build the components and their images
@@ -22,13 +23,20 @@ whole_brain_atlas_test resources_test/common/whole_brain_atlas_test/dataset.annd
 spatialsimbench_mobnew resources_test/common/spatialsimbench_mobnew/dataset_sp.h5ad
 "
 
-# CosMx: a crop of a large OpenProblems dataset, made by scripts/create_test_resources/crop_cosmx.sh
-cosmx="resources_test/common/cosmx_colorectal_cancer_crop/dataset.h5ad"
-if [ -f "$cosmx" ]; then
+# crops of larger OpenProblems datasets, made by scripts/create_test_resources/crop_datasets.py
+for crop in resources_test/common/cropped/*/dataset.h5ad; do
+  [ -f "$crop" ] || continue
   DATASETS="$DATASETS
-cosmx_colorectal_cancer_crop $cosmx
-"
-fi
+$(basename "$(dirname "$crop")") $crop"
+done
+
+# with SHARD_COUNT > 1, only every SHARD_COUNT-th dataset from SHARD_INDEX (0-based) on is run, so
+# that several jobs can share the datasets
+SHARD_INDEX="${SHARD_INDEX:-0}"
+SHARD_COUNT="${SHARD_COUNT:-1}"
+DATASETS="$(echo "$DATASETS" | grep -v '^$' | awk -v i="$SHARD_INDEX" -v n="$SHARD_COUNT" '(NR - 1) % n == i')"
+echo "Datasets (shard $SHARD_INDEX of $SHARD_COUNT):"
+echo "$DATASETS"
 
 # split every dataset into train and solution
 params="$data_dir/params.yaml"

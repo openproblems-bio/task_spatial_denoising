@@ -6,6 +6,9 @@
 
     uv run scripts/run_benchmark/summarize_results.py <publish_dir> [scores.tsv] > summary.md
 
+`publish_dir` can hold the results of several runs (e.g. one per shard of the datasets): their
+scores and runs are combined.
+
 The markdown has one table with the mean of each metric over the datasets, one table per
 headline metric with the score on each dataset, and the runs that failed.
 """
@@ -23,8 +26,11 @@ HEADLINE = ["mcv_knn5_poisson_rel", "mcv_knn5_sqrt_mse_rel", "spatial_contrast_p
 
 
 def find(name):
-  hits = sorted(publish_dir.rglob(name))
-  return yaml.safe_load(hits[0].read_text()) if hits else []
+  """All entries of every `name` under publish_dir, e.g. from the benchmark jobs of each shard."""
+  entries = []
+  for hit in sorted(publish_dir.rglob(name)):
+    entries += yaml.safe_load(hit.read_text()) or []
+  return entries
 
 
 def method_name(entry):

@@ -46,4 +46,8 @@
   Slide-tags, MERFISH) from LaminDB and S3. Every component is tested on all of them
   (`src/utils/test_component.py`). `scripts/sync_resources.sh` downloads them locally.
 
+* Benchmark test datasets: crops of 2,500 cells per section of larger OpenProblems datasets in
+  LaminDB (CosMx, MERFISH, Xenium Prime 5K; `scripts/create_test_resources/crop_datasets.yaml`),
+  made in the Benchmark workflow, which runs them in four parallel jobs.
+
 * `process_dataset` reads SpatialData stores (table and dataset metadata), AnnData zarr and h5ad.
