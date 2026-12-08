@@ -36,6 +36,9 @@
 
 * Method: `bipca` (biwhitened PCA with optimal singular value shrinkage).
 
+* Method: `mist` (region-specific rank-minimisation imputation of zeros; source downloaded at a
+  fixed commit, with neighbours by distance rather than the Visium grid).
+
 * `Benchmark` GitHub Actions workflow: runs the full benchmark on the test datasets and shows the
   scores on the run page (`scripts/run_benchmark/summarize_results.py`).
 
