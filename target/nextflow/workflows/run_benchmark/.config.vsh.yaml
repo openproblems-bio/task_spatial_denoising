@@ -312,6 +312,12 @@ dependencies:
 - name: "methods/resolvi"
   repository:
     type: "local"
+- name: "methods/denoist"
+  repository:
+    type: "local"
+- name: "methods/bipca"
+  repository:
+    type: "local"
 - name: "metrics/mcv"
   repository:
     type: "local"
@@ -361,7 +367,7 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "2275470bfab78c1ed339a6a612819c267ea45b64"
+  git_commit: "38d3d2a5286b8ae9ff135046291b8fdd399316cd"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata"
@@ -377,6 +383,8 @@ build_info:
   - "target/nextflow/methods/saver"
   - "target/nextflow/methods/scvi"
   - "target/nextflow/methods/resolvi"
+  - "target/nextflow/methods/denoist"
+  - "target/nextflow/methods/bipca"
   - "target/nextflow/metrics/mcv"
   - "target/nextflow/metrics/mcv_spatial_knn"
   - "target/nextflow/metrics/spatial_contrast"

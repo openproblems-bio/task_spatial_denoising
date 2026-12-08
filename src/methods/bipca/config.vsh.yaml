@@ -1,0 +1,42 @@
+__merge__: ../../api/comp_method.yaml
+name: bipca
+label: biPCA
+summary: "Biwhitened PCA: rescales counts so the noise is homoscedastic, then shrinks the singular values."
+description: |
+  biPCA scales the rows and columns of the count matrix (Sinkhorn biwhitening) so that the noise
+  variance is approximately the same everywhere. The rank of the signal is then read off the
+  Marchenko-Pastur distribution of the singular values, which are shrunk optimally to recover
+  the signal. The result is unscaled back to counts and rescaled to each observation's own
+  training library size. Spatial coordinates are not used.
+
+  Biwhitening does not converge on observations or genes with very few non-zero counts, so
+  these are left out iteratively (at least 5, 10 or 20 non-zero values, the first that
+  converges). Left-out entries are predicted as the observation's library size times the gene's
+  share of all counts.
+references:
+  doi: 10.1101/2025.02.03.636129
+links:
+  documentation: https://github.com/KlugerLab/bipca#readme
+  repository: https://github.com/KlugerLab/bipca
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--shrinker"
+    type: string
+    choices: [frobenius, operator, nuclear, hard, soft]
+    default: frobenius
+    description: Singular value shrinker.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_pytorch_nvidia:1
+    setup:
+      - type: python
+        pypi: [biPCA]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]

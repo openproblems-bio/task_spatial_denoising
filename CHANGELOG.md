@@ -31,6 +31,11 @@
 * Method: `resolvi` (unsupervised; corrected cell-intrinsic expression, rescaled to each
   observation's training library size).
 
+* Method: `denoist` (removes counts likely to come from neighbouring cells or background; the
+  transcript positions it needs are approximated by the cell centroids).
+
+* Method: `bipca` (biwhitened PCA with optimal singular value shrinkage).
+
 * `Benchmark` GitHub Actions workflow: runs the full benchmark on the test datasets and shows the
   scores on the run page (`scripts/run_benchmark/summarize_results.py`).
 
