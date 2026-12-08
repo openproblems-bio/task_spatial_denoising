@@ -26,8 +26,7 @@ else:
 
 print(">> Normalise", flush=True)
 lib = counts.sum(axis=1, keepdims=True)
-# counts per 10,000 (the log of proportions would be nearly linear)
-X = norm_fn(1e4 * counts / np.maximum(lib, 1))
+X = norm_fn(counts / np.maximum(lib, 1))
 
 print(f">> Run MAGIC ({par['solver']} solver)", flush=True)
 magic = MAGIC(
@@ -44,7 +43,7 @@ X = magic.fit_transform(X, genes="all_genes")
 
 print(">> Back to the scale of the training counts", flush=True)
 # the approximate solver can give small negative values
-denoised = np.clip(denorm_fn(np.clip(np.asarray(X), 0, None)), 0, None) / 1e4 * lib
+denoised = np.clip(denorm_fn(np.clip(np.asarray(X), 0, None)), 0, None) * lib
 
 print(">> Write output", flush=True)
 output = ad.AnnData(
