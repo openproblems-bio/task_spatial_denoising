@@ -1,0 +1,24 @@
+# Parameter sets for the benchmark on the test datasets in GitHub Actions (see run_test_local.sh).
+# A --paramsets file replaces the `info.variants` of the methods it lists, so the methods with
+# variants are listed with their variants. DenoIST and MIST take one to two hours per test dataset
+# with their defaults, so here they use the 500 genes with the most counts; the names say so.
+spatial_knn_smoothing:
+  spatial_knn_smoothing_k5:
+    k: 5
+  spatial_knn_smoothing_k10:
+    k: 10
+  spatial_knn_smoothing_k15:
+    k: 15
+magic:
+  magic:
+    solver: exact
+  magic_approx:
+    solver: approximate
+denoist:
+  denoist_500_genes:
+    max_genes: 500
+    n_inits: 3
+mist:
+  mist_500_genes:
+    max_genes: 500
+    n_experts: 3
