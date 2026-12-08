@@ -85,6 +85,16 @@ yet part of the component tests.
 Every component's test (`src/utils/test_component.py`) runs it on the first six, so a component
 that breaks on one assay fails in GitHub Actions.
 
+**Uploading a test dataset.** `scripts/upload_dataset.py` checks a small dataset (a SpatialData or
+AnnData zarr store) against `src/api/file_common_dataset.yaml`: raw integer counts of a plausible
+size, finite coordinates, the dataset metadata, at most 5,000 observations. It then stores it in
+LaminDB. Storing needs write access to the instance; `--dry-run` only runs the checks:
+
+```bash
+uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
+  --key hackathon/spatial_denoising/my_dataset.spatialdata.zarr --dry-run
+```
+
 ## Results in GitHub Actions
 
 You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
