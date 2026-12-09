@@ -2,6 +2,8 @@
 
 ## NEW FUNCTIONALITY
 
+* The Benchmark workflow no longer runs on pull requests (only on `main` and by hand);
+  `scripts/run_benchmark/cloud/` benchmarks a branch on a cloud machine instead.
 * `results/latest/`: a leaderboard of the latest benchmark run in the style of the OpenProblems
   website (`scripts/run_benchmark/plot_leaderboard.py`), linked from the README.
 
