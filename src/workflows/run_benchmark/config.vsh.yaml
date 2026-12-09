@@ -155,6 +155,7 @@ dependencies:
   - name: metrics/mcv
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast
+  - name: metrics/spatial_contrast_within_type
   - name: metrics/marker_leakage
 
 runners:

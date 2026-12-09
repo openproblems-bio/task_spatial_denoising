@@ -24,7 +24,7 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | `src/data_processors` | `process_dataset`: makes the training/held-out split |
 | `src/methods` | denoising methods and baselines (see [Methods](#methods)) |
 | `src/control_methods` | reference points for the metrics: the held-out data itself, all observed data, no denoising, and shuffled data |
-| `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?), `marker_leakage` (does it remove other cell types' markers from cells at a boundary, and keep their own?) |
+| `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?), `spatial_contrast_within_type` (the same, between neighbours of the same cell type), `marker_leakage` (does it remove other cell types' markers from cells at a boundary, and keep their own?) |
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |
 | `src/api` | the file formats and interfaces every component has to follow |
 

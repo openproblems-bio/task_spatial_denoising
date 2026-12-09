@@ -31,6 +31,7 @@ metrics = [
   mcv,
   mcv_spatial_knn,
   spatial_contrast,
+  spatial_contrast_within_type,
   marker_leakage
 ]
 

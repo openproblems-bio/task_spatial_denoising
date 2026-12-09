@@ -1,0 +1,61 @@
+__merge__: ../../api/comp_metric.yaml
+name: spatial_contrast_within_type
+description: |
+  Whether a method keeps the real differences between nearby cells of the same type, rather than
+  smoothing them away. `spatial_contrast` compares each observation with all its neighbours, so
+  much of its signal is the difference between cell types; here only same-type neighbours count,
+  so it measures variation within a cell type across neighbourhoods (niches, gradients), which is
+  where over-smoothing is hardest to see.
+
+  For each observation, the local contrast is its expression minus the mean of up to 10
+  neighbours of the same cell type (`obs['cell_type']` of the solution) among its 30 nearest
+  neighbours. Observations without such a neighbour are not scored. Otherwise it is computed as
+  `spatial_contrast`: in count space, against the held-out counts, with the held-out Poisson
+  noise subtracted (unbiased under Poisson), each gene scaled by its mean held-out count, and the
+  positive controls clipped to the declared range.
+info:
+  metrics:
+    - name: within_type_contrast_mse_rel
+      label: Within-type contrast error gain
+      summary: Fraction of the no-denoising error in the contrast with same-type neighbours removed by the method, after correcting for held-out noise.
+      description: |
+        The noise-corrected mean squared error between the local contrast of the prediction and
+        the true local contrast (estimated from the held-out counts), relative to that of the
+        training counts at the same dataset: 1 - error(method) / error(no denoising). 0 is no
+        better than no denoising, 1 recovers the true local contrast exactly, negative is worse
+        than no denoising. Methods that smooth away real local differences, or that keep the
+        training noise, score low.
+      references:
+        doi: 10.1101/786269
+      maximize: true
+      min: "-.inf"
+      max: 1
+    - name: within_type_contrast_pearson
+      label: Within-type contrast correlation
+      summary: Noise-corrected Pearson correlation between the prediction's contrast with same-type neighbours and the true one.
+      description: |
+        The covariance between the local contrast of the prediction and that of the held-out
+        counts, divided by the standard deviation of the prediction's contrast and by the
+        noise-corrected standard deviation of the held-out contrast. This estimates the
+        correlation with the true local contrast, rather than with its noisy held-out estimate.
+        Methods that remove local contrast score close to 0.
+      references:
+        doi: 10.1101/786269
+      maximize: true
+      min: -1
+      max: 1
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]
