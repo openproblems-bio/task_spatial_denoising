@@ -37,5 +37,6 @@ PARAMSETS="${PARAMSETS:-scripts/run_benchmark/ci_paramsets.yaml}"
 echo ">> Benchmark into $RUN"
 PUBLISH_DIR="$RUN" PARAMSETS="$PARAMSETS" scripts/run_benchmark/run_test_local.sh
 uv run -q scripts/run_benchmark/summarize_results.py "$RUN" "$RUN/scores.tsv" > "$RUN/summary.md"
-rm -rf work .nextflow temp/test_benchmark
+# containers write some files as root
+rm -rf work .nextflow temp/test_benchmark 2>/dev/null || sudo rm -rf work .nextflow temp/test_benchmark
 echo ">> Done: $RUN/summary.md"
