@@ -3511,7 +3511,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/mcv_spatial_knn",
     "viash_version" : "0.9.7",
-    "git_commit" : "92f8ae8d32616530dde2b86ac94ded7c31b81aaa",
+    "git_commit" : "adf2e65210e193977b0b946460844dea3cea9772",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

@@ -3415,6 +3415,12 @@ meta = [
       }
     },
     {
+      "name" : "methods/celltype_spatial_smoothing",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "methods/expression_knn_smoothing",
       "repository" : {
         "type" : "local"
@@ -3493,6 +3499,12 @@ meta = [
       }
     },
     {
+      "name" : "metrics/spatial_contrast_within_type",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "metrics/marker_leakage",
       "repository" : {
         "type" : "local"
@@ -3555,7 +3567,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "92f8ae8d32616530dde2b86ac94ded7c31b81aaa",
+    "git_commit" : "adf2e65210e193977b0b946460844dea3cea9772",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3657,6 +3669,7 @@ include { observed_counts } from "${meta.resources_dir}/../../../nextflow/contro
 include { no_denoising } from "${meta.resources_dir}/../../../nextflow/control_methods/no_denoising/main.nf"
 include { shuffled_denoising } from "${meta.resources_dir}/../../../nextflow/control_methods/shuffled_denoising/main.nf"
 include { spatial_knn_smoothing } from "${meta.resources_dir}/../../../nextflow/methods/spatial_knn_smoothing/main.nf"
+include { celltype_spatial_smoothing } from "${meta.resources_dir}/../../../nextflow/methods/celltype_spatial_smoothing/main.nf"
 include { expression_knn_smoothing } from "${meta.resources_dir}/../../../nextflow/methods/expression_knn_smoothing/main.nf"
 include { magic } from "${meta.resources_dir}/../../../nextflow/methods/magic/main.nf"
 include { alra } from "${meta.resources_dir}/../../../nextflow/methods/alra/main.nf"
@@ -3670,6 +3683,7 @@ include { mist } from "${meta.resources_dir}/../../../nextflow/methods/mist/main
 include { mcv } from "${meta.resources_dir}/../../../nextflow/metrics/mcv/main.nf"
 include { mcv_spatial_knn } from "${meta.resources_dir}/../../../nextflow/metrics/mcv_spatial_knn/main.nf"
 include { spatial_contrast } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast/main.nf"
+include { spatial_contrast_within_type } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast_within_type/main.nf"
 include { marker_leakage } from "${meta.resources_dir}/../../../nextflow/metrics/marker_leakage/main.nf"
 
 // inner workflow
@@ -3690,6 +3704,7 @@ methods = [
   no_denoising,
   shuffled_denoising,
   spatial_knn_smoothing,
+  celltype_spatial_smoothing,
   expression_knn_smoothing,
   magic,
   alra,
@@ -3707,6 +3722,7 @@ metrics = [
   mcv,
   mcv_spatial_knn,
   spatial_contrast,
+  spatial_contrast_within_type,
   marker_leakage
 ]
 

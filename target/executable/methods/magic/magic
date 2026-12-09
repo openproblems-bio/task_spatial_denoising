@@ -455,9 +455,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods magic"
-LABEL org.opencontainers.image.created="2026-12-09T06:46:47Z"
+LABEL org.opencontainers.image.created="2026-12-09T06:49:29Z"
 LABEL org.opencontainers.image.source="https://github.com/KrishnaswamyLab/MAGIC"
-LABEL org.opencontainers.image.revision="92f8ae8d32616530dde2b86ac94ded7c31b81aaa"
+LABEL org.opencontainers.image.revision="adf2e65210e193977b0b946460844dea3cea9772"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
