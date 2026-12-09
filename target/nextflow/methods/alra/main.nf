@@ -3167,6 +3167,18 @@ meta = [
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
+        },
+        {
+          "type" : "boolean",
+          "name" : "--rescale",
+          "description" : "Use ALRA's rescaled output (`A_norm_rank_k_cor_sc`). If false, use the thresholded matrix\n(`A_norm_rank_k_cor`) with the observed values that the threshold set to zero put back.\n",
+          "default" : [
+            true
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
         }
       ]
     }
@@ -3184,7 +3196,7 @@ meta = [
   ],
   "label" : "ALRA",
   "summary" : "Zero-preserving low-rank approximation of the normalised expression matrix.",
-  "description" : "Adaptively-thresholded Low Rank Approximation (ALRA) computes a rank-k approximation of the\nnormalised expression matrix with randomised SVD, thresholds each gene at the magnitude of its\nmost negative value (so likely biological zeros stay zero) and rescales the result.\n\nHere the training counts are library-size normalised (to proportions, as in task_denoising;\ncounts per 10,000 scored worse on the test benchmark) and transformed (log1p or sqrt), ALRA is\nrun, and the result is transformed back and multiplied by each observation's own library size.\nSpatial coordinates are not used.\n",
+  "description" : "Adaptively-thresholded Low Rank Approximation (ALRA) computes a rank-k approximation of the\nnormalised expression matrix with randomised SVD, thresholds each gene at the magnitude of its\nmost negative value (so likely biological zeros stay zero) and rescales the result.\n\nHere the training counts are library-size normalised (to proportions, as in task_denoising;\ncounts per 10,000 scored worse on the test benchmark) and transformed (log1p or sqrt), ALRA is\nrun, and the result is transformed back and multiplied by each observation's own library size.\nSpatial coordinates are not used.\n\nALRA's last step rescales each gene's non-zero values to the mean and standard deviation of its\nobserved non-zero values. On the test datasets this inflated the values and scored worse than no\ndenoising on the squared-error metrics, so the `alra_no_rescale` variant leaves it out: it keeps\nthe thresholded matrix (`A_norm_rank_k_cor`) and, as ALRA does after rescaling, puts back the\nobserved values that the threshold set to zero.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3233,6 +3245,14 @@ meta = [
   ],
   "info" : {
     "preferred_normalization" : "counts",
+    "variants" : {
+      "alra" : {
+        "rescale" : true
+      },
+      "alra_no_rescale" : {
+        "rescale" : false
+      }
+    },
     "type" : "method",
     "type_info" : {
       "label" : "Method",
@@ -3353,7 +3373,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/alra",
     "viash_version" : "0.9.7",
-    "git_commit" : "3dcc03107d0518a3cbe4586ae6335eb8ec2e1a9f",
+    "git_commit" : "41715e6219fe29c306616d7e4f192537b08f6b8f",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3465,7 +3485,8 @@ library(ALRA, warn.conflicts = FALSE)
 par <- list(
   "input_train" = $( if [ ! -z ${VIASH_PAR_INPUT_TRAIN+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_INPUT_TRAIN" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
   "output" = $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_OUTPUT" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
-  "norm" = $( if [ ! -z ${VIASH_PAR_NORM+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_NORM" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi )
+  "norm" = $( if [ ! -z ${VIASH_PAR_NORM+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_NORM" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
+  "rescale" = $( if [ ! -z ${VIASH_PAR_RESCALE+x} ]; then echo -n "as.logical(toupper('"; echo -n "$VIASH_PAR_RESCALE" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'))"; else echo NULL; fi )
 )
 meta <- list(
   "name" = $( if [ ! -z ${VIASH_META_NAME+x} ]; then echo -n "'"; echo -n "$VIASH_META_NAME" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
@@ -3520,7 +3541,17 @@ set.seed(0)
 # ALRA picks the rank itself, but needs at least a few more genes and cells than that rank
 K <- min(100, nrow(data) - 1, ncol(data) - 1)
 k <- choose_k(data, K = K, noise_start = floor(0.8 * K))\\$k
-data <- alra(data, k = k)\\$A_norm_rank_k_cor_sc
+result <- alra(data, k = k)
+if (isTRUE(par\\$rescale)) {
+  data <- result\\$A_norm_rank_k_cor_sc
+} else {
+  # the thresholded matrix, with the observed values that the threshold set to zero put back
+  # (as ALRA does after rescaling)
+  restored <- result\\$A_norm_rank_k_cor
+  back <- data > 0 & restored == 0
+  restored[back] <- data[back]
+  data <- restored
+}
 
 cat(">> Back to the scale of the training counts\\\\n")
 denoised <- sweep(pmax(denorm_fn(data), 0), 1, lib, "*")

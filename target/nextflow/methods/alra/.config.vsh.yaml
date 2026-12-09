@@ -94,6 +94,18 @@ argument_groups:
     direction: "input"
     multiple: false
     multiple_sep: ";"
+  - type: "boolean"
+    name: "--rescale"
+    description: "Use ALRA's rescaled output (`A_norm_rank_k_cor_sc`). If false, use\
+      \ the thresholded matrix\n(`A_norm_rank_k_cor`) with the observed values that\
+      \ the threshold set to zero put back.\n"
+    info: null
+    default:
+    - true
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
 resources:
 - type: "r_script"
   path: "script.R"
@@ -109,7 +121,12 @@ description: "Adaptively-thresholded Low Rank Approximation (ALRA) computes a ra
   \ normalised (to proportions, as in task_denoising;\ncounts per 10,000 scored worse\
   \ on the test benchmark) and transformed (log1p or sqrt), ALRA is\nrun, and the\
   \ result is transformed back and multiplied by each observation's own library size.\n\
-  Spatial coordinates are not used.\n"
+  Spatial coordinates are not used.\n\nALRA's last step rescales each gene's non-zero\
+  \ values to the mean and standard deviation of its\nobserved non-zero values. On\
+  \ the test datasets this inflated the values and scored worse than no\ndenoising\
+  \ on the squared-error metrics, so the `alra_no_rescale` variant leaves it out:\
+  \ it keeps\nthe thresholded matrix (`A_norm_rank_k_cor`) and, as ALRA does after\
+  \ rescaling, puts back the\nobserved values that the threshold set to zero.\n"
 test_resources:
 - type: "python_script"
   path: "test_component.py"
@@ -139,6 +156,11 @@ test_resources:
   dest: "resources_test/common/spatialsimbench_mobnew"
 info:
   preferred_normalization: "counts"
+  variants:
+    alra:
+      rescale: true
+    alra_no_rescale:
+      rescale: false
   type: "method"
   type_info:
     label: "Method"
@@ -230,7 +252,7 @@ build_info:
   output: "target/nextflow/methods/alra"
   executable: "target/nextflow/methods/alra/main.nf"
   viash_version: "0.9.7"
-  git_commit: "3dcc03107d0518a3cbe4586ae6335eb8ec2e1a9f"
+  git_commit: "41715e6219fe29c306616d7e4f192537b08f6b8f"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
 package_config:
   name: "task_spatial_denoising"

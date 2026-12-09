@@ -303,6 +303,9 @@ dependencies:
 - name: "methods/alra"
   repository:
     type: "local"
+- name: "methods/truncated_svd"
+  repository:
+    type: "local"
 - name: "methods/saver"
   repository:
     type: "local"
@@ -370,7 +373,7 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "3dcc03107d0518a3cbe4586ae6335eb8ec2e1a9f"
+  git_commit: "41715e6219fe29c306616d7e4f192537b08f6b8f"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata"
@@ -383,6 +386,7 @@ build_info:
   - "target/nextflow/methods/expression_knn_smoothing"
   - "target/nextflow/methods/magic"
   - "target/nextflow/methods/alra"
+  - "target/nextflow/methods/truncated_svd"
   - "target/nextflow/methods/saver"
   - "target/nextflow/methods/scvi"
   - "target/nextflow/methods/resolvi"

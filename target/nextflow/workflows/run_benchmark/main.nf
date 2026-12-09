@@ -3421,6 +3421,12 @@ meta = [
       }
     },
     {
+      "name" : "methods/truncated_svd",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "methods/saver",
       "repository" : {
         "type" : "local"
@@ -3531,7 +3537,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "3dcc03107d0518a3cbe4586ae6335eb8ec2e1a9f",
+    "git_commit" : "41715e6219fe29c306616d7e4f192537b08f6b8f",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3636,6 +3642,7 @@ include { spatial_knn_smoothing } from "${meta.resources_dir}/../../../nextflow/
 include { expression_knn_smoothing } from "${meta.resources_dir}/../../../nextflow/methods/expression_knn_smoothing/main.nf"
 include { magic } from "${meta.resources_dir}/../../../nextflow/methods/magic/main.nf"
 include { alra } from "${meta.resources_dir}/../../../nextflow/methods/alra/main.nf"
+include { truncated_svd } from "${meta.resources_dir}/../../../nextflow/methods/truncated_svd/main.nf"
 include { saver } from "${meta.resources_dir}/../../../nextflow/methods/saver/main.nf"
 include { scvi } from "${meta.resources_dir}/../../../nextflow/methods/scvi/main.nf"
 include { resolvi } from "${meta.resources_dir}/../../../nextflow/methods/resolvi/main.nf"
@@ -3667,6 +3674,7 @@ methods = [
   expression_knn_smoothing,
   magic,
   alra,
+  truncated_svd,
   saver,
   scvi,
   resolvi,
