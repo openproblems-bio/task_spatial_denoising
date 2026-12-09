@@ -2,8 +2,10 @@
 # crops into test datasets (scripts/create_test_resources/crop_datasets.py): one crop of `n_obs`
 # neighbouring cells per section, so the benchmark stays fast while covering more assays and tissues.
 #
-# Every entry needs raw counts in `layers['counts']`, coordinates in `obsm['spatial']` and, when it has
-# several sections, a column with the section of each cell.
+# Every entry needs raw counts (`layer`, default `counts`), coordinates in `obsm['spatial']` and, when
+# it has several sections, a column with the section of each cell (`section_column`). `label_column`
+# (default `cell_type`) names cell type labels, kept as `obs['cell_type']`. AnnData and SpatialData
+# artifacts both work (for SpatialData, the table named `table`).
 
 n_obs: 2500
 

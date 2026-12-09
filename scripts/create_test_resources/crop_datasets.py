@@ -48,16 +48,19 @@ def as_str(values):
 
 
 def read_spatialdata_table(artifact, table):
-  """The table of a SpatialData artifact (in memory) and the dataset metadata of the store."""
+  """The table of a SpatialData artifact (downloaded, in memory) and the dataset metadata of the store."""
   import json
-  import zarr
-  from anndata.io import read_elem
+  import tempfile
 
-  store = zarr.storage.FsspecStore(artifact.path.fs, path=artifact.path.path, read_only=True)
-  root = zarr.open_group(store, mode="r")
-  adata = read_elem(root["tables"][table])
-  attrs = dict(root.attrs)
-  attrs = attrs.get("attributes", attrs)
+  fs, root = artifact.path.fs, artifact.path.path.rstrip("/")
+  with tempfile.TemporaryDirectory() as tmp:
+    fs.get(f"{root}/tables/{table}", f"{tmp}/table", recursive=True)
+    attrs = {}
+    for meta in ["zarr.json", ".zattrs"]:
+      if fs.exists(f"{root}/{meta}"):
+        found = json.loads(fs.cat_file(f"{root}/{meta}"))
+        attrs.update(found.get("attributes", found))
+    adata = ad.read_zarr(f"{tmp}/table")
   uns = {k: v for k, v in {**attrs, **dict(adata.uns)}.items() if k.startswith("dataset_")}
   return adata, uns
 
