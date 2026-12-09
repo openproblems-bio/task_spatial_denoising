@@ -106,9 +106,11 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Results in GitHub Actions
 
-You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
-metric on all test datasets whenever a pull request or a push to `main` changes a component, and
-you can start it by hand under Actions > Benchmark > Run workflow. It crops the datasets once,
+The **Benchmark** workflow runs every method and metric on all test datasets whenever a change to
+a component reaches `main`, and you can start it by hand on any branch under Actions > Benchmark
+> Run workflow. Pull requests get the component tests; to benchmark a branch before merging, run
+it on a cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which is
+faster than GitHub's runners and uses a GPU. It crops the datasets once,
 splits them over eight jobs that run in parallel, and combines their scores into one table on the
 run page; the full results can be downloaded as the `benchmark-results` artifact. To keep it
 within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most counts there

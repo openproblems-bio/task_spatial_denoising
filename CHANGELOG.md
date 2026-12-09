@@ -2,6 +2,9 @@
 
 ## NEW FUNCTIONALITY
 
+* The Benchmark workflow no longer runs on pull requests (only on `main` and by hand);
+  `scripts/run_benchmark/cloud/` benchmarks a branch on a cloud machine instead.
+
 * Initial task structure, based on `task_template` (viash 0.9.7, AnnData zarr files, json scores).
 
 * `data_processors/process_dataset`: Poisson (binomial thinning) and negative binomial (beta-binomial)
