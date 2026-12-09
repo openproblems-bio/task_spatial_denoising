@@ -2,11 +2,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["lamindb==2.12.2", "pyyaml"]
 # ///
-"""Crop the datasets listed in crop_datasets.yaml into test datasets, without downloading them.
+"""Crop the datasets listed in crop_datasets.yaml into test datasets.
 
 For every section of every dataset, the `n_obs` cells nearest to a point in the inner half of the
-section are kept. Only the coordinates, the section column and those rows of the counts are read
-from LaminDB. Each crop is written to `resources_test/common/cropped/<id>_<section>/dataset.h5ad`;
+section are kept (sections with fewer cells are kept whole). AnnData artifacts are read lazily:
+only the coordinates, the section and label columns and the kept rows of the counts. For
+SpatialData artifacts, the table (`table`, default "table") is read, and the dataset metadata comes
+from the attributes of the store. Per dataset, `layer` (default "counts") names the counts and
+`label_column` (default "cell_type") the cell type labels, if any. Each crop is written to `resources_test/common/cropped/<id>_<section>/dataset.h5ad`;
 crops that exist already are skipped, and a crop that fails is reported but does not stop the others.
 
     uv run scripts/create_test_resources/crop_datasets.py [--only <id> ...]
@@ -44,6 +47,21 @@ def as_str(values):
   return np.asarray(values).astype(str)
 
 
+def read_spatialdata_table(artifact, table):
+  """The table of a SpatialData artifact (in memory) and the dataset metadata of the store."""
+  import json
+  import zarr
+  from anndata.io import read_elem
+
+  store = zarr.storage.FsspecStore(artifact.path.fs, path=artifact.path.path, read_only=True)
+  root = zarr.open_group(store, mode="r")
+  adata = read_elem(root["tables"][table])
+  attrs = dict(root.attrs)
+  attrs = attrs.get("attributes", attrs)
+  uns = {k: v for k, v in {**attrs, **dict(adata.uns)}.items() if k.startswith("dataset_")}
+  return adata, uns
+
+
 db = ln.DB("openproblems-bio/openproblems-staging")
 done, failed = [], []
 for spec in CONFIG["datasets"]:
@@ -52,14 +70,20 @@ for spec in CONFIG["datasets"]:
   n_obs = spec.get("n_obs", CONFIG["n_obs"])
   print(f">> {spec['id']} ({spec['uid']})", flush=True)
   try:
-    acc = db.Artifact.get(spec["uid"]).open()
+    artifact = db.Artifact.get(spec["uid"])
+    if artifact.otype == "SpatialData":
+      acc, uns = read_spatialdata_table(artifact, spec.get("table", "table"))
+    else:
+      acc = artifact.open()
+      uns = {k: acc.uns[k] for k in acc.uns.keys() if k.startswith("dataset_")}
     coords = np.asarray(acc.obsm["spatial"][:], dtype=float)[:, :2]
     column = spec.get("section_column")
     sections = as_str(acc.obs[column][:]) if column and column in acc.obs.keys() else np.full(coords.shape[0], "all")
     var = acc.var if hasattr(acc.var, "columns") else acc.var.to_pandas()
     var_names = [str(x) for x in (var["feature_name"] if "feature_name" in var else var.index)]
-    uns = {k: acc.uns[k] for k in acc.uns.keys() if k.startswith("dataset_")}
-    cell_type = as_str(acc.obs["cell_type"][:]) if "cell_type" in acc.obs.keys() else None
+    label = spec.get("label_column", "cell_type")
+    cell_type = as_str(acc.obs[label][:]) if label in acc.obs.keys() else None
+    layer = acc.layers[spec.get("layer", "counts")]
   except Exception as e:
     failed.append(f"{spec['id']}: {type(e).__name__}: {e}")
     print(f"   FAILED: {e}", flush=True)
@@ -76,7 +100,7 @@ for spec in CONFIG["datasets"]:
     try:
       in_section = np.where(sections == section)[0]
       idx = np.sort(in_section[crop_indices(coords[in_section], n_obs)])
-      counts = acc.layers["counts"][idx]
+      counts = layer[idx]
       obs = {"section_id": sections[idx]}
       if cell_type is not None:
         obs["cell_type"] = cell_type[idx]
@@ -86,7 +110,9 @@ for spec in CONFIG["datasets"]:
       crop.uns.update(uns)
       crop.uns["dataset_id"] = dataset_id
       name = uns.get("dataset_name", spec["id"])
-      crop.uns["dataset_name"] = f"{name}, section {section} (crop of {len(idx)} cells)"
+      where = "" if len(np.unique(sections)) == 1 else f", section {section}"
+      what = f"crop of {len(idx)} cells" if len(idx) < len(in_section) else f"all {len(idx)} cells"
+      crop.uns["dataset_name"] = f"{name}{where} ({what})"
       crop.uns["dataset_assay"] = spec.get("assay", "")
       out.parent.mkdir(parents=True, exist_ok=True)
       crop.write_h5ad(out)
