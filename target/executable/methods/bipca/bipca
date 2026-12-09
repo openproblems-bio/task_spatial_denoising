@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods bipca"
-LABEL org.opencontainers.image.created="2026-12-09T04:16:43Z"
+LABEL org.opencontainers.image.created="2026-12-09T04:25:37Z"
 LABEL org.opencontainers.image.source="https://github.com/KlugerLab/bipca"
-LABEL org.opencontainers.image.revision="9ef3e8cb83bd80838246f850fb5cfe21d40697b1"
+LABEL org.opencontainers.image.revision="10e33340fc3d054d7396b6d5a6429ca6e1a92a98"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
