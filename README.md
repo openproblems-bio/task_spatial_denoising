@@ -204,10 +204,14 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
   separates methods that remove it. Should marker leakage carry more weight in the ranking?
 - **Which metrics to rank on**, without counting one question twice. resolVI's marker metrics
   depend on how sparse a method's output is, so they are diagnostics for now (#20).
-- **Split choices.** A negative binomial split barely changes the rankings (rank correlation 0.97);
-  a 50/50 split is untested.
-- **Datasets.** 43 test datasets across 12 assays are in review (#22), Visium the largest group.
-  Official results should use the curated OpenProblems datasets (openproblems-bio/datasets#35).
+- **Split choices.** A negative binomial split hardly changes the molecular cross-validation
+  rankings (rank correlation 0.99) but reorders spatial contrast (0.73): with the standard split, a
+  cell's own overdispersion lands in both halves and favours methods that keep it. Should it be the
+  default? A negative binomial loss ranks like the Poisson loss (0.99); a 50/50 split is untested.
+- **Datasets.** 43 test datasets across 12 assays, cropped to 2,500 cells per section so a run
+  takes hours and can be iterated on. Methods rank differently on imaging and on spot- or
+  bin-based assays, and the overall score weights each assay by its number of datasets (Stereo-seq
+  has 9): average per assay, or rank the two kinds of data separately?
 - **Spot-based assays.** On Visium, a spot at a domain boundary really holds cells of both domains,
   so foreign markers there are partly real. SpotClean would also need the spots outside the
   tissue, which these datasets leave out.
