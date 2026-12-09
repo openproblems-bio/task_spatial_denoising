@@ -154,9 +154,11 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 - **Split choices.** Do rankings change with a 50/50 or a negative binomial split?
 - **Datasets.** 43 test datasets are in review (#22), most of them Visium. Official results should
   use the curated OpenProblems datasets (openproblems-bio/datasets#35).
-- **Spot-based assays.** A Visium spot holds several cells, so marker metrics may only suit
-  single-cell assays. SpotClean, a Visium decontamination method, estimates contamination from the
-  capture spots that tissue does not cover; the datasets here keep only spots under tissue.
+- **Spot-based assays.** On Visium the marker metrics use spot clusters or tissue domains instead
+  of cell types. A spot at a domain boundary really holds cells of both domains, so its foreign
+  markers are partly real and partly swapped from neighbouring spots; simulated spillover between
+  spots gives the known answer. SpotClean, a Visium decontamination method, estimates contamination
+  from the capture spots that tissue does not cover; the datasets here keep only spots under tissue.
 - **Segmentation.** Distorting it on purpose needs molecule positions; the Xenium kidney crop in
   LaminDB has them.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
