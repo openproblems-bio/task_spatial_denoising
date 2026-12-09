@@ -17,8 +17,11 @@ description: |
 
   Scores are computed on boundary observations, those with at least one neighbour of another type,
   where spillover happens (6 nearest neighbours). For each, the foreign-marker share is the expression of the markers of
-  other types divided by its total expression, and the own-marker share is that of its own type's
-  markers. Both are compared with the training counts (no denoising). If fewer than two types have
+  other types divided by its total expression, and the own-marker amount is the expression of its
+  own type's markers, on the scale of the training counts. Both are compared with the training
+  counts (no denoising). The foreign markers are a share, so that scaling a cell down does not
+  count as removing them; the own markers are an amount, so that removing other genes (which raises
+  every share) does not count as keeping them. If fewer than two types have
   markers (e.g. spots that each mix several cell types), both scores are 0.
 
   Unlike the resolVI paper, which counts double-positive cells, this uses expression shares,
@@ -41,11 +44,12 @@ info:
       max: 1
     - name: own_marker_retention_rel
       label: Own-marker retention
-      summary: Change in the expression share of each boundary cell's own markers, relative to no denoising.
+      summary: Change in the expression of each boundary cell's own markers, relative to no denoising.
       description: |
-        mean own-marker share (prediction) / mean own-marker share (training counts) - 1, over
-        boundary observations. 0 is no change, positive concentrates expression on the cell's own
-        markers, negative removes them. A control for `marker_leakage_rel`.
+        mean own-marker amount (prediction) / mean own-marker amount (training counts) - 1, over
+        boundary observations, with the prediction on the scale of the training counts. 0 keeps the
+        cell's own markers, negative removes them (alone or with everything else), positive adds
+        to them. A control for `marker_leakage_rel`.
       references:
         doi: 10.1038/s41592-026-03212-9
       maximize: true
