@@ -145,6 +145,7 @@ dependencies:
   - name: methods/expression_knn_smoothing
   - name: methods/magic
   - name: methods/alra
+  - name: methods/truncated_svd
   - name: methods/saver
   - name: methods/scvi
   - name: methods/resolvi
@@ -155,6 +156,7 @@ dependencies:
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast
   - name: metrics/spatial_contrast_within_type
+  - name: metrics/marker_leakage
 
 runners:
   - type: nextflow

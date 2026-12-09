@@ -11,6 +11,12 @@ description: |
   counts per 10,000 scored worse on the test benchmark) and transformed (log1p or sqrt), ALRA is
   run, and the result is transformed back and multiplied by each observation's own library size.
   Spatial coordinates are not used.
+
+  ALRA's last step rescales each gene's non-zero values to the mean and standard deviation of its
+  observed non-zero values. On the test datasets this inflated the values and scored worse than no
+  denoising on the squared-error metrics, so the `alra_no_rescale` variant leaves it out: it keeps
+  the thresholded matrix (`A_norm_rank_k_cor`) and, as ALRA does after rescaling, puts back the
+  observed values that the threshold set to zero.
 references:
   doi: 10.1038/s41467-021-27729-z
 links:
@@ -18,12 +24,23 @@ links:
   repository: https://github.com/KlugerLab/ALRA
 info:
   preferred_normalization: counts
+  variants:
+    alra:
+      rescale: true
+    alra_no_rescale:
+      rescale: false
 arguments:
   - name: "--norm"
     type: string
     choices: ["sqrt", "log"]
     default: "log"
     description: Transform applied to the library-size-normalised counts before ALRA.
+  - name: "--rescale"
+    type: boolean
+    default: true
+    description: |
+      Use ALRA's rescaled output (`A_norm_rank_k_cor_sc`). If false, use the thresholded matrix
+      (`A_norm_rank_k_cor`) with the observed values that the threshold set to zero put back.
 resources:
   - type: r_script
     path: script.R
@@ -34,8 +51,14 @@ engines:
     setup:
       - type: r
         cran: [Matrix, rsvd]
-        # an archive url rather than `github:`, which uses the GitHub API and is rate limited on CI
-        url: https://github.com/KlugerLab/ALRA/archive/refs/heads/master.tar.gz
+      # download the archive with curl and install it with R CMD INSTALL: remotes (used by `github:`
+      # and `url:`) calls the GitHub API, which allows 60 requests an hour per address and fails
+      # when several jobs build images at once
+      - type: apt
+        packages: [curl]
+      - type: docker
+        run:
+          - curl -fsSL https://github.com/KlugerLab/ALRA/archive/refs/heads/master.tar.gz -o /tmp/pkg.tar.gz && R CMD INSTALL /tmp/pkg.tar.gz && rm /tmp/pkg.tar.gz
 runners:
   - type: executable
   - type: nextflow

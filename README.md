@@ -22,13 +22,32 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | Folder | Contents |
 |---|---|
 | `src/data_processors` | `process_dataset`: makes the training/held-out split |
-| `src/methods` | denoising methods: MAGIC, ALRA, SAVER, scVI, resolVI, DenoIST, biPCA, MIST and two kNN smoothing baselines (in space and in expression space) |
+| `src/methods` | denoising methods and baselines (see [Methods](#methods)) |
 | `src/control_methods` | reference points for the metrics: the held-out data itself, all observed data, no denoising, and shuffled data |
-| `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?), `spatial_contrast_within_type` (the same, between neighbours of the same cell type) |
+| `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?), `spatial_contrast_within_type` (the same, between neighbours of the same cell type), `marker_leakage` (does it remove other cell types' markers from cells at a boundary, and keep their own?) |
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |
 | `src/api` | the file formats and interfaces every component has to follow |
 
 The metric descriptions in each `config.vsh.yaml` explain how they are computed.
+
+## Methods
+
+| Method | What it does |
+|---|---|
+| MAGIC | diffuses expression over a cell-cell affinity graph in expression space (`magic`, exact; `magic_approx`, on PCA) |
+| ALRA | low-rank approximation that keeps likely biological zeros at zero (`alra`, as published; `alra_no_rescale`, without its final rescaling step) |
+| SAVER | empirical Bayes recovery of expression, using other genes as predictors |
+| scVI | posterior mean expression from a variational autoencoder |
+| resolVI | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
+| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data |
+| biPCA | rescales counts so the noise is homoscedastic, then shrinks the singular values |
+| MIST | region-specific low-rank imputation of zeros |
+| Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
+| Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
+| Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |
+
+Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-out counts),
+`observed_counts` (all counts) and `shuffled_denoising` (profiles assigned to the wrong cells).
 
 ## Getting started
 
@@ -104,11 +123,21 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
   --key hackathon/spatial_denoising/my_dataset.spatialdata.zarr --dry-run
 ```
 
+## Latest results
+
+[![Leaderboard](results/latest/leaderboard.png)](results/latest/README.md)
+
+The leaderboard of the latest benchmark run on `main`, with scores scaled between the controls as
+on the OpenProblems website. See [results/latest](results/latest/README.md) for the run, how to
+read it and the full table of scores.
+
 ## Results in GitHub Actions
 
-You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
-metric on all test datasets whenever a pull request or a push to `main` changes a component, and
-you can start it by hand under Actions > Benchmark > Run workflow. It crops the datasets once,
+The **Benchmark** workflow runs every method and metric on all test datasets whenever a change to
+a component reaches `main`, and you can start it by hand on any branch under Actions > Benchmark
+> Run workflow. Pull requests get the component tests; to benchmark a branch before merging, run
+it on a cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which is
+faster than GitHub's runners and uses a GPU. It crops the datasets once,
 splits them over eight jobs that run in parallel, and combines their scores into one table on the
 run page; the full results can be downloaded as the `benchmark-results` artifact. To keep it
 within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most counts there
@@ -119,27 +148,22 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 
 ## Open questions
 
-- **Spatial scale.** Pooling over larger neighbourhoods removes noise by itself, so all methods
-  look alike at large k. `mcv_spatial_knn` therefore reports each method's gain over no denoising,
-  per dataset and per k.
-- **Overdispersion.** The standard split assumes Poisson counts. A negative binomial split is
-  available (`--split_method negative_binomial`), but how much this matters per assay is open.
-- **More datasets.** OpenProblems is building its 55 spatial datasets (Visium, Slide-tags,
-  Slide-seqV2, Stereo-seq, DBiT-seq, MERFISH, seqFISH, Xenium) into LaminDB
-  (openproblems-bio/datasets#35). Once they are there, they can be added to `crop_datasets.yaml`.
-- **Crops in the component tests.** The crops are made in the Benchmark workflow only: the shared
-  test workflow downloads the files listed in `_viash.yaml` and has no step to crop one.
-- **What molecular cross-validation cannot see.** It splits each cell's molecules at random and
-  scores how well one half predicts the other, so it measures counting noise only. Molecules that
-  belong to a neighbouring cell (segmentation errors, spillover) or to cells above or below the
-  section land in both halves and look like signal. A method that removes them is penalised, which
-  may explain why DenoIST and resolVI score below scVI and MAGIC.
-- **Matched single-cell references.** scRNA-seq has no spillover from neighbouring cells, so a
-  matched reference could score how close each denoised cell is to its cell type's profile (as in
-  the resolVI paper). This needs datasets with a matched reference and shared cell type labels.
-- **Segmentation quality.** Distorting the segmentation on purpose (growing or shrinking cells)
-  would test whether methods recover from it, but needs the molecule positions, not only the
-  cell-by-gene counts. Rating segmentation quality region by region on real data would allow
-  comparing methods where segmentation is good and where it is poor.
-- **Metrics.** Candidates to add next to molecular cross-validation: the metrics used in the
-  resolVI paper and in "spatial information matters". To discuss with the maintainers.
+- **Spillover.** Molecules from the wrong cell are in both halves of the split, so molecular
+  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI). In
+  review: simulated spillover (#13) and a marker leakage metric (#15).
+- **Which metrics to rank on**, without counting one question twice. resolVI's marker metrics
+  depend on how sparse a method's output is, so they are diagnostics for now (#20).
+- **Split choices.** Do rankings change with a 50/50 or a negative binomial split?
+- **Datasets.** 43 test datasets are in review (#22), most of them Visium. Official results should
+  use the curated OpenProblems datasets (openproblems-bio/datasets#35).
+- **Spot-based assays.** On Visium the marker metrics use spot clusters or tissue domains instead
+  of cell types. A spot at a domain boundary really holds cells of both domains, so its foreign
+  markers are partly real and partly swapped from neighbouring spots; simulated spillover between
+  spots gives the known answer. SpotClean, a Visium decontamination method, estimates contamination
+  from the capture spots that tissue does not cover; the datasets here keep only spots under tissue.
+- **Segmentation.** Distorting it on purpose needs molecule positions; the Xenium kidney crop in
+  LaminDB has them.
+- **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
+  datasets with a matched reference.
+- **Component tests** use the six hosted test datasets only, not the cropped datasets that the
+  Benchmark workflow makes from larger LaminDB datasets.
