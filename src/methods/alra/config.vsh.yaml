@@ -34,8 +34,14 @@ engines:
     setup:
       - type: r
         cran: [Matrix, rsvd]
-        # an archive url rather than `github:`, which uses the GitHub API and is rate limited on CI
-        url: https://github.com/KlugerLab/ALRA/archive/refs/heads/master.tar.gz
+      # download the archive with curl and install it with R CMD INSTALL: remotes (used by `github:`
+      # and `url:`) calls the GitHub API, which allows 60 requests an hour per address and fails
+      # when several jobs build images at once
+      - type: apt
+        packages: [curl]
+      - type: docker
+        run:
+          - curl -fsSL https://github.com/KlugerLab/ALRA/archive/refs/heads/master.tar.gz -o /tmp/pkg.tar.gz && R CMD INSTALL /tmp/pkg.tar.gz && rm /tmp/pkg.tar.gz
 runners:
   - type: executable
   - type: nextflow
