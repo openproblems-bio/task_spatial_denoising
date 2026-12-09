@@ -3294,7 +3294,7 @@ meta = [
       "path" : "/src/utils/spatial_mcv.py"
     }
   ],
-  "description" : "Whether a method removes expression of other cell types' marker genes (spillover from\nneighbouring cells), without removing the cell's own markers.\n\nInspired by the double-positive metrics of the resolVI paper, but without a single-cell\nreference: marker genes are chosen from the spatial data itself, by cell type\n(`obs['cell_type']` of the solution: the dataset's labels, or clusters of the counts). A gene is\na marker of a type if its mean expression share (counts / total counts of the observation) in\nthat type is at least 3 times that in every other type, and it is detected in at least 10% of\nthat type's observations. Expression is measured on all observed counts (training plus\nheld-out). Types with fewer than 20 observations are left out. resolVI's cutoffs (detected in\nmore than 5% of one type and less than 1% of every other, in a single-cell reference) find\nalmost no markers in spatial data, where spillover makes markers detectable in neighbouring cells\nand gene panels are small.\n\nScores are computed on boundary observations, those with at least one neighbour of another type,\nwhere spillover happens (6 nearest neighbours). For each, the foreign-marker share is the expression of the markers of\nother types divided by its total expression, and the own-marker share is that of its own type's\nmarkers. Both are compared with the training counts (no denoising). If fewer than two types have\nmarkers (e.g. spots that each mix several cell types), both scores are 0.\n\nUnlike the resolVI paper, which counts double-positive cells, this uses expression shares,\nbecause predictions are continuous and are not zero where a gene is absent.\n",
+  "description" : "Whether a method removes expression of other cell types' marker genes (spillover from\nneighbouring cells), without removing the cell's own markers.\n\nInspired by the double-positive metrics of the resolVI paper, but without a single-cell\nreference: marker genes are chosen from the spatial data itself, by cell type\n(`obs['cell_type']` of the solution: the dataset's labels, or clusters of the counts). A gene is\na marker of a type if its mean expression share (counts / total counts of the observation) in\nthat type is at least 3 times that in every other type, and it is detected in at least 10% of\nthat type's observations. Expression is measured on all observed counts (training plus\nheld-out). Types with fewer than 20 observations are left out. resolVI's cutoffs (detected in\nmore than 5% of one type and less than 1% of every other, in a single-cell reference) find\nalmost no markers in spatial data, where spillover makes markers detectable in neighbouring cells\nand gene panels are small.\n\nScores are computed on boundary observations, those with at least one neighbour of another type,\nwhere spillover happens (6 nearest neighbours). For each, the foreign-marker share is the expression of the markers of\nother types divided by its total expression, and the own-marker amount is the expression of its\nown type's markers, on the scale of the training counts. Both are compared with the training\ncounts (no denoising). The foreign markers are a share, so that scaling a cell down does not\ncount as removing them; the own markers are an amount, so that removing other genes (which raises\nevery share) does not count as keeping them. If fewer than two types have\nmarkers (e.g. spots that each mix several cell types), both scores are 0.\n\nUnlike the resolVI paper, which counts double-positive cells, this uses expression shares,\nbecause predictions are continuous and are not zero where a gene is absent.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3358,8 +3358,8 @@ meta = [
       {
         "name" : "own_marker_retention_rel",
         "label" : "Own-marker retention",
-        "summary" : "Change in the expression share of each boundary cell's own markers, relative to no denoising.",
-        "description" : "mean own-marker share (prediction) / mean own-marker share (training counts) - 1, over\nboundary observations. 0 is no change, positive concentrates expression on the cell's own\nmarkers, negative removes them. A control for `marker_leakage_rel`.\n",
+        "summary" : "Change in the expression of each boundary cell's own markers, relative to no denoising.",
+        "description" : "mean own-marker amount (prediction) / mean own-marker amount (training counts) - 1, over\nboundary observations, with the prediction on the scale of the training counts. 0 keeps the\ncell's own markers, negative removes them (alone or with everything else), positive adds\nto them. A control for `marker_leakage_rel`.\n",
         "references" : {
           "doi" : "10.1038/s41592-026-03212-9"
         },
@@ -3468,7 +3468,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/marker_leakage",
     "viash_version" : "0.9.7",
-    "git_commit" : "d38b0f4a1f9cec8d4b846b154f073004cc6fbb81",
+    "git_commit" : "de1c400592195e3c7d05d2bc80db295017402ecc",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3652,8 +3652,12 @@ for t, m in markers.items():
   print(f"   {t}: {m.sum()} markers", flush=True)
 
 
-def shares(x):
-  """Mean foreign- and own-marker share of the boundary observations whose type has markers."""
+def marker_expression(x):
+  """For the boundary observations whose type has markers: the mean foreign-marker share (the
+  expression of other types' markers divided by the total expression of the observation) and the
+  mean own-marker amount (the expression of the type's own markers, on the scale of the training
+  counts). The share does not change if a method scales an observation down; the amount does, so
+  removing a cell's own markers, or everything, lowers it."""
   lib = np.maximum(x.sum(axis=1), 1e-12)
   all_markers = np.any(list(markers.values()), axis=0)
   foreign, own = [], []
@@ -3661,21 +3665,21 @@ def shares(x):
     cells = boundary & (cell_type == t)
     if not cells.any():
       continue
-    own.append(x[cells][:, m].sum(axis=1) / lib[cells])
+    own.append(x[cells][:, m].sum(axis=1))
     foreign.append(x[cells][:, all_markers & ~m].sum(axis=1) / lib[cells])
   if not own:
     return None
   return np.concatenate(foreign).mean(), np.concatenate(own).mean()
 
 
-s_train = shares(train) if len(markers) >= 2 else None
+s_train = marker_expression(train) if len(markers) >= 2 else None
 if s_train is None or s_train[0] <= 0 or s_train[1] <= 0:
   print(">> Fewer than two cell types with markers on the boundary: the scores are 0", flush=True)
   metric_values = [0.0, 0.0]
 else:
-  s_pred = shares(pred)
+  s_pred = marker_expression(pred)
   print(f">> foreign-marker share {s_pred[0]:.4g} (no denoising {s_train[0]:.4g}), "
-        f"own-marker share {s_pred[1]:.4g} (no denoising {s_train[1]:.4g})", flush=True)
+        f"own-marker amount {s_pred[1]:.4g} (no denoising {s_train[1]:.4g})", flush=True)
   metric_values = [1 - s_pred[0] / s_train[0], s_pred[1] / s_train[1] - 1]
 
 metric_ids = ["marker_leakage_rel", "own_marker_retention_rel"]

@@ -56,8 +56,12 @@ for t, m in markers.items():
   print(f"   {t}: {m.sum()} markers", flush=True)
 
 
-def shares(x):
-  """Mean foreign- and own-marker share of the boundary observations whose type has markers."""
+def marker_expression(x):
+  """For the boundary observations whose type has markers: the mean foreign-marker share (the
+  expression of other types' markers divided by the total expression of the observation) and the
+  mean own-marker amount (the expression of the type's own markers, on the scale of the training
+  counts). The share does not change if a method scales an observation down; the amount does, so
+  removing a cell's own markers, or everything, lowers it."""
   lib = np.maximum(x.sum(axis=1), 1e-12)
   all_markers = np.any(list(markers.values()), axis=0)
   foreign, own = [], []
@@ -65,21 +69,21 @@ def shares(x):
     cells = boundary & (cell_type == t)
     if not cells.any():
       continue
-    own.append(x[cells][:, m].sum(axis=1) / lib[cells])
+    own.append(x[cells][:, m].sum(axis=1))
     foreign.append(x[cells][:, all_markers & ~m].sum(axis=1) / lib[cells])
   if not own:
     return None
   return np.concatenate(foreign).mean(), np.concatenate(own).mean()
 
 
-s_train = shares(train) if len(markers) >= 2 else None
+s_train = marker_expression(train) if len(markers) >= 2 else None
 if s_train is None or s_train[0] <= 0 or s_train[1] <= 0:
   print(">> Fewer than two cell types with markers on the boundary: the scores are 0", flush=True)
   metric_values = [0.0, 0.0]
 else:
-  s_pred = shares(pred)
+  s_pred = marker_expression(pred)
   print(f">> foreign-marker share {s_pred[0]:.4g} (no denoising {s_train[0]:.4g}), "
-        f"own-marker share {s_pred[1]:.4g} (no denoising {s_train[1]:.4g})", flush=True)
+        f"own-marker amount {s_pred[1]:.4g} (no denoising {s_train[1]:.4g})", flush=True)
   metric_values = [1 - s_pred[0] / s_train[0], s_pred[1] / s_train[1] - 1]
 
 metric_ids = ["marker_leakage_rel", "own_marker_retention_rel"]
