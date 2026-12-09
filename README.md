@@ -26,7 +26,7 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | `src/data_processors` | `process_dataset`: makes the training/held-out split |
 | `src/methods` | denoising methods and baselines (see [Methods](#methods)) |
 | `src/control_methods` | reference points for the metrics: the held-out data itself, all observed data, no denoising, and shuffled data |
-| `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?), `spatial_contrast_within_type` (the same, between neighbours of the same cell type), `marker_leakage` (does it remove other cell types' markers from cells at a boundary, and keep their own?) |
+| `src/metrics` | metrics comparing the denoised data with the held-out molecules (see [Metrics](#metrics)) |
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |
 | `src/api` | the file formats and interfaces every component has to follow |
 
@@ -51,6 +51,26 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 
 Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-out counts),
 `observed_counts` (all counts) and `shuffled_denoising` (profiles assigned to the wrong cells).
+
+## Metrics
+
+All metrics compare a method's output with the held-out molecules. Most are relative to no
+denoising: 0 is as good as leaving the training counts alone, 1 is perfect, negative is worse.
+The leaderboard ranks on the metrics marked ✓.
+
+| Metric | What it measures | Ranked |
+|---|---|---|
+| `mcv_poisson`, `mcv_sqrt_mse` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss, and squared error on the sqrt scale), the standard molecular cross-validation | ✓ |
+| `mcv_knn5_poisson_rel`, `mcv_knn15_poisson_rel` | the same after pooling each cell with its 5 or 15 nearest spatial neighbours, relative to no denoising | ✓ |
+| `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 50 neighbours (where all methods look alike), and on the sqrt scale | |
+| `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
+| `spatial_contrast_mse_rel` | the same as an error relative to no denoising | |
+| `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
+| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
+| `own_marker_retention_rel` | whether those cells keep their own markers, a check that `marker_leakage_rel` is not won by removing everything | ✓ |
+
+Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
+`config.vsh.yaml` of each metric describes the computation in full.
 
 ## Getting started
 
