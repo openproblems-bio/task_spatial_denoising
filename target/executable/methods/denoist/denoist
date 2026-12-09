@@ -450,18 +450,22 @@ RUN Rscript -e 'options(warn = 2); if (!requireNamespace("remotes", quietly = TR
   Rscript -e 'options(warn = 2); if (!requireNamespace("SpatialExperiment", quietly = TRUE)) BiocManager::install("SpatialExperiment")' && \
   Rscript -e 'options(warn = 2); if (!requireNamespace("SummarizedExperiment", quietly = TRUE)) BiocManager::install("SummarizedExperiment")' && \
   Rscript -e 'options(warn = 2); if (!requireNamespace("sparseMatrixStats", quietly = TRUE)) BiocManager::install("sparseMatrixStats")' && \
-  Rscript -e 'options(warn = 2); remotes::install_cran(c("flexmix", "hexbin", "pbapply", "dbscan", "Matrix"), repos = "https://cran.rstudio.com")' && \
-  Rscript -e 'options(warn = 2); remotes::install_url(c("https://github.com/aaronkwc/DenoIST/archive/refs/heads/master.tar.gz"), repos = "https://cran.rstudio.com")'
+  Rscript -e 'options(warn = 2); remotes::install_cran(c("flexmix", "hexbin", "pbapply", "dbscan", "Matrix"), repos = "https://cran.rstudio.com")'
 
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y curl && \
+  rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL https://github.com/aaronkwc/DenoIST/archive/refs/heads/master.tar.gz -o /tmp/pkg.tar.gz && R CMD INSTALL /tmp/pkg.tar.gz && rm /tmp/pkg.tar.gz
 ENV ANNDATA_AUTO_SHARD_ZARR_V3=1
 ENV OMP_NUM_THREADS=4
 ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods denoist"
-LABEL org.opencontainers.image.created="2026-12-08T12:40:44Z"
+LABEL org.opencontainers.image.created="2026-12-09T03:13:35Z"
 LABEL org.opencontainers.image.source="https://github.com/aaronkwc/DenoIST"
-LABEL org.opencontainers.image.revision="1368aa86f4831ed8acb1185c6f21d39da62f45ce"
+LABEL org.opencontainers.image.revision="3dcc03107d0518a3cbe4586ae6335eb8ec2e1a9f"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

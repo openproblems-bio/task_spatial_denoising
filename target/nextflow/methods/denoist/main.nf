@@ -3368,11 +3368,21 @@ meta = [
             "SummarizedExperiment",
             "sparseMatrixStats"
           ],
-          "url" : [
-            "https://github.com/aaronkwc/DenoIST/archive/refs/heads/master.tar.gz"
-          ],
           "bioc_force_install" : false,
           "warnings_as_errors" : true
+        },
+        {
+          "type" : "apt",
+          "packages" : [
+            "curl"
+          ],
+          "interactive" : false
+        },
+        {
+          "type" : "docker",
+          "run" : [
+            "curl -fsSL https://github.com/aaronkwc/DenoIST/archive/refs/heads/master.tar.gz -o /tmp/pkg.tar.gz && R CMD INSTALL /tmp/pkg.tar.gz && rm /tmp/pkg.tar.gz"
+          ]
         },
         {
           "type" : "docker",
@@ -3393,7 +3403,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/denoist",
     "viash_version" : "0.9.7",
-    "git_commit" : "1368aa86f4831ed8acb1185c6f21d39da62f45ce",
+    "git_commit" : "3dcc03107d0518a3cbe4586ae6335eb8ec2e1a9f",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
