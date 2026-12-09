@@ -17,6 +17,7 @@ methods = [
   expression_knn_smoothing,
   magic,
   alra,
+  truncated_svd,
   saver,
   scvi,
   resolvi,
