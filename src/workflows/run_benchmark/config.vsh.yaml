@@ -145,6 +145,7 @@ dependencies:
   - name: methods/expression_knn_smoothing
   - name: methods/magic
   - name: methods/alra
+  - name: methods/truncated_svd
   - name: methods/saver
   - name: methods/scvi
   - name: methods/resolvi

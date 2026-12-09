@@ -1,0 +1,48 @@
+__merge__: ../../api/comp_method.yaml
+name: truncated_svd
+label: Truncated SVD
+summary: "Rank-k approximation of the normalised expression matrix (ALRA without its thresholding)."
+description: |
+  A low-rank baseline. The training counts are library-size normalised (to proportions) and
+  square-root transformed, a rank-k approximation is computed with randomised SVD, and the result
+  is squared (negative values set to 0) and multiplied by each observation's own library size.
+
+  It uses ALRA's implementation: `choose_k` picks the rank and the unthresholded rank-k matrix
+  that `alra` returns (`A_norm_rank_k`) is used, so it is ALRA without its thresholding and
+  rescaling steps. Spatial coordinates are not used.
+references:
+  doi: 10.1038/s41467-021-27729-z
+links:
+  documentation: https://github.com/KlugerLab/ALRA/blob/master/README.md
+  repository: https://github.com/KlugerLab/ALRA
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--norm"
+    type: string
+    choices: ["sqrt", "log"]
+    default: "sqrt"
+    description: Transform applied to the library-size-normalised counts before the SVD.
+resources:
+  - type: r_script
+    path: script.R
+  - path: /src/utils/prediction_io.R
+engines:
+  - type: docker
+    image: openproblems/base_r:1
+    setup:
+      - type: r
+        cran: [Matrix, rsvd]
+      # download the archive with curl and install it with R CMD INSTALL: remotes (used by `github:`
+      # and `url:`) calls the GitHub API, which allows 60 requests an hour per address and fails
+      # when several jobs build images at once
+      - type: apt
+        packages: [curl]
+      - type: docker
+        run:
+          - curl -fsSL https://github.com/KlugerLab/ALRA/archive/refs/heads/master.tar.gz -o /tmp/pkg.tar.gz && R CMD INSTALL /tmp/pkg.tar.gz && rm /tmp/pkg.tar.gz
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]
