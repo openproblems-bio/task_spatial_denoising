@@ -2,12 +2,11 @@
 
 ![Leaderboard](leaderboard.png)
 
-**Run:** the Benchmark workflow on `main` at commit de1c400, 9 December 2026
-([run 48254181427](https://github.com/openproblems-bio/task_spatial_denoising/actions/runs/48254181427)):
-16 test datasets (the hosted test datasets plus crops of 2,500 cells), each also run with 20%
-simulated spillover, so 32 in all. DenoIST and MIST are run on the 500 genes with the most counts.
-It does not yet include DenoIST with molecule positions, molecule-level spillover, or the datasets
-under review.
+**Run:** on the team's cloud machine (`scripts/run_benchmark/cloud/bench.sh`), branch
+`more-datasets` at commit 09b188b, 9 December 2026: 43 test datasets across 12 assays (the hosted
+test datasets plus crops of 2,500 neighbouring cells per section, smaller sections whole), with
+no failed runs. DenoIST and MIST are run on the 500 genes with the most counts. It does not include
+DenoIST with molecule positions or molecule-level spillover, nor datasets with simulated spillover.
 
 **How to read it.** As on the OpenProblems website, each score is scaled per dataset and metric
 between the worst and the best control method (0 and 1, clipped), then averaged: per metric over
@@ -15,11 +14,9 @@ datasets, per assay over the metrics and datasets of that assay, and overall ove
 controls are shown below the methods. Only the metrics that rank methods are included; the scores
 of all metrics are in `scores.tsv`.
 
-**Spillover columns (orange).** The same scores on the 16 datasets with 20% of each cell's
-training molecules moved to its neighbours: the overall score, and marker leakage alone. They are
-not part of the overall ranking. The held-out molecules are left unchanged, so a method that removes
-the moved molecules scores higher. Marker leakage shows this; molecular cross-validation barely
-does.
+**Spillover columns (orange).** When a run includes datasets with simulated spillover, a third
+group shows each method's overall score and marker leakage on them, outside the overall ranking.
+This run has none; the previous one (Benchmark run 48254181427, 16 datasets) did.
 
 | File | Contents |
 |---|---|

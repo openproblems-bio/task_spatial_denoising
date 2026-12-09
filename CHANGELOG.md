@@ -2,6 +2,12 @@
 
 ## NEW FUNCTIONALITY
 
+* 21 more test datasets (43 in all): Zenodo sources of the openproblems-bio/datasets loaders
+  (Slide-tags ×3, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH human cortex),
+  uploaded to `hackathon/spatial_denoising/`; the Stereo-seq mouse embryo (8 time points); and the
+  Visium and Xenium RNA tables of the multimodal niche detection task. `crop_datasets.py` reads
+  SpatialData tables and other layer and label names.
+
 * Simulated spillover at the molecule level for datasets with molecule positions: the training
   molecules nearest to another cell are reassigned to it (`uns['spillover_mode']`: `molecules`).
 

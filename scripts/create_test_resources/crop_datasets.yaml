@@ -2,8 +2,10 @@
 # crops into test datasets (scripts/create_test_resources/crop_datasets.py): one crop of `n_obs`
 # neighbouring cells per section, so the benchmark stays fast while covering more assays and tissues.
 #
-# Every entry needs raw counts in `layers['counts']`, coordinates in `obsm['spatial']` and, when it has
-# several sections, a column with the section of each cell.
+# Every entry needs raw counts (`layer`, default `counts`), coordinates in `obsm['spatial']` and, when
+# it has several sections, a column with the section of each cell (`section_column`). `label_column`
+# (default `cell_type`) names cell type labels, kept as `obs['cell_type']`. AnnData and SpatialData
+# artifacts both work (for SpatialData, the table named `table`).
 
 n_obs: 2500
 
@@ -20,3 +22,81 @@ datasets:
     uid: wbmorNzHvsq3yUDQ0000  # hackathon/spatial_perturbation/whole_brain_atlas, 3 sections
     assay: MERFISH
     section_column: section_id
+  # Zenodo 10.5281/zenodo.12785822 (CC BY 4.0), the sources of the openproblems-bio/datasets
+  # zenodo loaders; full sections uploaded to hackathon/spatial_denoising/
+  - id: slideseqv2_mouse_olfactory_bulb
+    uid: W7gJNq8YeWkc8hAE0000
+    assay: Slide-seqV2
+  - id: stereoseq_drosophila_embryo
+    uid: cD8Oagunfi3HUOfG0000
+    assay: Stereo-seq
+  - id: dbitseq_mouse_embryo
+    uid: MsLyKSOTuWJ9vMGl0000
+    assay: DBiT-seq
+  - id: seqfish_mouse_organogenesis
+    uid: omwzVlPP1bNn6ko00000
+    assay: seqFISH
+  - id: merfish_human_cortex
+    uid: c5VLdPK7geTkuIRl0000
+    assay: MERFISH
+  - id: slidetags_human_tonsil
+    uid: WPQ1hb1AQrLYSoh30000
+    assay: Slide-tags
+  - id: slidetags_human_melanoma
+    uid: UCveqDwjyoToa9hV0000
+    assay: Slide-tags
+  - id: slidetags_mouse_embryo
+    uid: sxupA6uECMjUf41N0000
+    assay: Slide-tags
+  # Stereo-seq mouse embryo (spatial trajectory task), one crop per time point
+  - id: stereoseq_mouse_embryo
+    uid: RCzdRraGSJoykk200000
+    assay: Stereo-seq
+    layer: count
+    section_column: timepoint
+    label_column: annotation
+  # multimodal niche detection task (SpatialData; the RNA table)
+  - id: spamosaic_human_tonsil_s1
+    uid: WdPqMdoaiPtqO0gX0002
+    assay: Visium CytAssist
+    label_column: spatial_domain
+  - id: spamosaic_human_tonsil_s2
+    uid: NPi0s29SBVMLA4ui0002
+    assay: Visium CytAssist
+    label_column: spatial_domain
+  - id: spamosaic_human_tonsil_s3
+    uid: NB8NH1URciXsen4Q0002
+    assay: Visium CytAssist
+    label_column: spatial_domain
+  - id: spamosaic_human_lymph_node_s1
+    uid: lgLnmBZwQyOY0pRs0002
+    assay: Visium CytAssist
+    label_column: spatial_domain
+  - id: spamosaic_human_lymph_node_s2
+    uid: 0PdA74YFlJRIgVuF0002
+    assay: Visium CytAssist
+    label_column: spatial_domain
+  - id: spamosaic_human_lymph_node_s3
+    uid: AiObeuwKHmRNC7Zv0002
+    assay: Visium CytAssist
+    label_column: spatial_domain
+  - id: greenwald2024_glioblastoma_zh916t1
+    uid: PnMW7NAyjEUSVrtR0001
+    assay: Visium
+    label_column: spatial_domain
+  - id: greenwald2024_glioblastoma_zh8811bbulk
+    uid: 1lyGqrGnCyfpPgey0001
+    assay: Visium
+    label_column: spatial_domain
+  - id: greenwald2024_glioblastoma_zh1007nec
+    uid: V2jdJjT5qjg7nYSF0002
+    assay: Visium
+    label_column: spatial_domain
+  - id: greenwald2024_glioblastoma_zh1007inf
+    uid: T6l6N9XFcxj3qRa40002
+    assay: Visium
+    label_column: spatial_domain
+  - id: xenium_human_kidney
+    uid: kwJpBI3C7mkxFMhu0001
+    assay: Xenium
+    label_column: cluster_10x_rna
