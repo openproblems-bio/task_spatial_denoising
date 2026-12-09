@@ -1,0 +1,51 @@
+__merge__: ../../api/comp_metric.yaml
+name: marker_cosine
+description: |
+  Whether a method reduces the similarity between the marker expression of different cell types,
+  which in imaging data is mostly spillover from neighbouring cells.
+
+  The cell-type double-positive metric of the resolVI paper: for each pair of cell types, the
+  cosine similarity, across observations, between the summed library-size-normalised expression
+  of each type's markers. resolVI uses markers from a single-cell reference; here they are chosen
+  from the spatial data as in `marker_leakage` (mean expression share at least 3 times that in
+  every other type, detected in at least 10% of the type, types of at least 20 observations, the
+  3 most enriched per type), with the cell types of the solution (`obs['cell_type']`: labels, or
+  clusters of the counts). Unlike the gene-pair double positives, it needs no call of which cells
+  are positive, which made those depend on how continuous or smooth a method's values are.
+
+  Validated on the test datasets with simulated spillover (`process_dataset --spillover_frac`):
+  removing the added spillover scores positive (+0.18 to +0.66), removing half of it scores less
+  (+0.04 to +0.29), and spatial smoothing scores negative. Known limitation: sparser or noisier
+  inputs look less similar, so the held-out counts (`perfect_denoising`, at a tenth of the depth)
+  score +0.5 to +0.9 although they have the same real spillover. The metric is therefore best
+  read as a diagnostic, next to `marker_leakage`, which does not have this problem.
+info:
+  metrics:
+    - name: marker_cosine_rel
+      label: Marker similarity reduction
+      summary: Reduction of the cosine similarity between the marker expression of different cell types, relative to no denoising.
+      description: |
+        1 - mean cosine similarity (prediction) / mean cosine similarity (training counts), over
+        pairs of cell types with markers. 0 is no change, positive separates the cell types'
+        marker expression (e.g. by removing spillover), negative mixes it (e.g. by smoothing over
+        neighbours of other types). 0 if fewer than two cell types have markers.
+      references:
+        doi: 10.1038/s41592-026-03212-9
+      maximize: true
+      min: "-.inf"
+      max: 1
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]

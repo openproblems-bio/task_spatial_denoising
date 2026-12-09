@@ -30,7 +30,8 @@ metrics = [
   mcv,
   mcv_spatial_knn,
   spatial_contrast,
-  marker_leakage
+  marker_leakage,
+  marker_cosine
 ]
 
 // the file names of the outputs that can be stored with --store_steps

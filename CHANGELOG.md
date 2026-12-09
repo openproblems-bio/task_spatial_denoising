@@ -2,6 +2,10 @@
 
 ## NEW FUNCTIONALITY
 
+* Metric: `marker_cosine`, resolVI's cell-type double-positive metric (cosine similarity between
+  the summed marker expression of two cell types), with markers from the spatial data. A diagnostic:
+  sparser inputs (the held-out counts) also score high.
+
 * Metric: `marker_leakage` (foreign-marker removal and own-marker retention on cells bordering
   another cell type, relative to no denoising). Markers come from the spatial data itself
   (3-fold enrichment over every other type, detected in at least 10% of the type), not from a
