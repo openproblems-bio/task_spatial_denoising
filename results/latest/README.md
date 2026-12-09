@@ -2,10 +2,10 @@
 
 ![Leaderboard](leaderboard.png)
 
-**Run:** the Benchmark workflow on `main` at commit 1c7e6f7, 8 December 2026
-([run 48027959149](https://github.com/openproblems-bio/task_spatial_denoising/actions/runs/48027959149)):
+**Run:** the Benchmark workflow on `main` at commit 9ef3e8c, 9 December 2026
+([run 48227213891](https://github.com/openproblems-bio/task_spatial_denoising/actions/runs/48227213891)):
 16 test datasets (the hosted test datasets plus crops of 2,500 cells), DenoIST and MIST on the
-500 genes with the most counts. It predates `alra_no_rescale`, `truncated_svd` and the new
+500 genes with the most counts. It includes `alra_no_rescale` and `truncated_svd`, not yet the
 datasets and metrics under review.
 
 **How to read it.** As on the OpenProblems website, each score is scaled per dataset and metric
