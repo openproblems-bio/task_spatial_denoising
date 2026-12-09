@@ -28,3 +28,11 @@ info:
         type: string
         description: The organism of the sample in the dataset.
         required: false
+      - type: object
+        name: transcripts
+        description: |
+          Positions of the training molecules, for datasets with molecule positions (e.g. Xenium):
+          a data frame with the observation (`cell`, empty outside the observations), the gene
+          (`gene`), the position (`x`, `y`, in the coordinates of `obsm['spatial']`) and the quality
+          value (`qv`). It holds no held-out molecules. Methods may use it or ignore it.
+        required: false

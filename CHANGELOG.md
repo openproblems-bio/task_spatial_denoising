@@ -7,6 +7,22 @@
   uploaded to `hackathon/spatial_denoising/`; the Stereo-seq mouse embryo (8 time points); and the
   Visium and Xenium RNA tables of the multimodal niche detection task. `crop_datasets.py` reads
   SpatialData tables and other layer and label names.
+
+* Simulated spillover at the molecule level for datasets with molecule positions: the training
+  molecules nearest to another cell are reassigned to it (`uns['spillover_mode']`: `molecules`).
+
+* Molecule positions: for SpatialData inputs with `points/transcripts` (Xenium), the training data
+  gets the positions of its molecules (`uns['transcripts']`; held-out molecules never included).
+  DenoIST uses them; the `denoist_centroids` variant places every molecule at its cell's centre.
+
+* `own_marker_retention_rel` compares the amount of a cell's own-marker expression with the
+  training counts, not its share, which rose whenever a method removed other genes.
+
+* Simulated spillover: `process_dataset --spillover_frac` moves a fraction of each observation's
+  training molecules to its nearest neighbours, weighted by distance (held-out molecules unchanged), so
+  molecular cross-validation can score how well methods remove molecules from the wrong cell. The
+  Benchmark workflow also runs every dataset with 20% spillover (`<id>_spillover20`, twelve jobs),
+  and the summary compares each method with and without it.
 * Method: `celltype_spatial_smoothing`, spatial smoothing over nearby observations of the same
   k-means cluster of the training counts, so that smoothing does not mix cell types.
 * Metric: `spatial_contrast_within_type`, as `spatial_contrast` but contrasting each observation

@@ -11,6 +11,8 @@ Scores are scaled as on the OpenProblems website: per dataset and metric, betwee
 best control method (0 and 1), clipped to [0, 1]; metrics that are minimised are flipped first.
 A method's score for a metric is the mean over datasets, its score for an assay the mean over the
 metrics and datasets of that assay, and its overall score the mean over all metrics and datasets.
+Datasets run with simulated spillover (`<id>_spillover20`) are left out of those and shown in a
+group of their own: the overall score and marker leakage on them, scaled the same way.
 Writes leaderboard.png, leaderboard.svg and leaderboard.tsv to the output directory.
 """
 
@@ -77,7 +79,6 @@ def assay_of(dataset_id):
 
 
 scores = pd.read_csv(args.scores, sep="\t")
-scores = scores[~scores["dataset_id"].str.contains(r"_spillover\d+$")]
 metrics = [m for m in RANKED if m in set(scores["metric_id"])]
 scores = scores[scores["metric_id"].isin(metrics)].copy()
 scores["value"] = pd.to_numeric(scores["value"], errors="coerce")
@@ -92,6 +93,8 @@ for (dataset, metric), group in scores.groupby(["dataset_id", "metric_id"]):
   group = group.assign(scaled=((values - controls.min()) / (controls.max() - controls.min())).clip(0, 1))
   scaled.append(group)
 scaled = pd.concat(scaled)
+is_spill = scaled["dataset_id"].str.contains(r"_spillover\d+$")
+spill, scaled = scaled[is_spill], scaled[~is_spill]
 scaled["assay"] = scaled["dataset_id"].map(assay_of)
 n_datasets = scaled["dataset_id"].nunique()
 
@@ -104,15 +107,27 @@ by_assay = by_assay[assay_order]
 methods = [m for m in overall.sort_values(ascending=False).index if m not in CONTROLS]
 controls = [m for m in CONTROLS if m in overall.index]
 rows = methods + controls
-table = pd.concat([overall.rename("overall"), by_metric, by_assay.add_prefix("assay: ")], axis=1).loc[rows]
+# with simulated spillover: the overall score and marker leakage on those datasets
+spill_cols = {}
+if len(spill):
+  spill_cols["spillover: overall"] = spill.groupby("method")["scaled"].mean()
+  leak = spill[spill["metric_id"] == "marker_leakage_rel"]
+  if len(leak):
+    spill_cols["spillover: marker_leakage_rel"] = leak.groupby("method")["scaled"].mean()
+n_spill = spill["dataset_id"].nunique()
+table = pd.concat([overall.rename("overall"), by_metric, by_assay.add_prefix("assay: "),
+                   pd.DataFrame(spill_cols)], axis=1).loc[rows]
 table.round(4).to_csv(out / "leaderboard.tsv", sep="\t")
 
 # --- the figure -----------------------------------------------------------------------------------
 # x in inches, y in rows; circles are drawn with scatter so that they stay round
 ROW_IN = 0.34
-n_value_cols = len(metrics) + len(assay_order)
+value_cols = list(metrics) + [f"assay: {a}" for a in assay_order] + list(spill_cols)
+n_value_cols = len(value_cols)
 name_x, bar_x, bar_w = 0.1, 2.6, 1.1
-col_x = [bar_x + bar_w + 0.75 + 0.55 * i for i in range(n_value_cols)]
+# a small gap between the column groups
+group_of = [0] * len(metrics) + [1] * len(assay_order) + [2] * len(spill_cols)
+col_x = [bar_x + bar_w + 0.75 + 0.55 * i + 0.25 * g for i, g in enumerate(group_of)]
 fig_w = col_x[-1] + 1.4  # room for the last rotated header
 top, bottom = 5.2, 1.6  # rows above the first method (title, headers) and below the last (legend)
 gap = 0.5
@@ -123,7 +138,8 @@ ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, fig_w)
 ax.set_ylim(n_rows + bottom - 0.5, -top - 0.5)
 ax.axis("off")
-metric_cmap, assay_cmap = plt.get_cmap("Blues"), plt.get_cmap("Greens")
+metric_cmap, assay_cmap, spill_cmap = plt.get_cmap("Blues"), plt.get_cmap("Greens"), plt.get_cmap("Oranges")
+cmaps = [metric_cmap, assay_cmap, spill_cmap]
 points_per_row = ROW_IN * 72
 
 for i, method in enumerate(rows):
@@ -137,11 +153,11 @@ for i, method in enumerate(rows):
   ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w, 0.6, color="#e4e4e4", lw=0, zorder=1))
   ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w * value, 0.6, color="#9a9a9a" if is_control else "#4a4a4a", lw=0, zorder=2))
   ax.text(bar_x + bar_w + 0.06, y, f"{value:.2f}", va="center", ha="left", fontsize=7.5, color="#333333")
-  for j, column in enumerate(list(metrics) + [f"assay: {a}" for a in assay_order]):
+  for j, column in enumerate(value_cols):
     value = table.loc[method, column]
     if pd.isna(value):
       continue
-    cmap = metric_cmap if j < len(metrics) else assay_cmap
+    cmap = cmaps[group_of[j]]
     diameter = points_per_row * (0.2 + 0.65 * value)
     ax.scatter([col_x[j]], [y], s=diameter ** 2, color=cmap(0.25 + 0.75 * value), lw=0, zorder=3)
 
@@ -151,16 +167,20 @@ ax.text(name_x, header_y, "Method", fontsize=9, fontweight="bold", va="bottom")
 ax.text(bar_x, header_y, "Overall", fontsize=9, fontweight="bold", va="bottom")
 labels = [SHORT.get(m, metric_info.get(m, {}).get("label", m)) for m in metrics]
 labels += [f"{a} ({scaled.loc[scaled['assay'] == a, 'dataset_id'].nunique()})" for a in assay_order]
+labels += ["Overall" if c == "spillover: overall" else "Marker leakage" for c in spill_cols]
 for j, label in enumerate(labels):
   ax.text(col_x[j] - 0.05, header_y, label, rotation=45, fontsize=8, ha="left", va="bottom", rotation_mode="anchor")
 ax.text(name_x, -top + 0.2, args.title, fontsize=12, fontweight="bold", va="center")
-ax.text(name_x, -top + 0.85, f"{n_datasets} datasets, {len(methods)} methods. Scores are scaled per dataset and metric "
+ax.text(name_x, -top + 0.85, f"{n_datasets} datasets{f' (and {n_spill} with simulated spillover)' if n_spill else ''}, {len(methods)} methods. Scores are scaled per dataset and metric "
         "between the controls (0 to 1) and averaged.", fontsize=8, color="#555555", va="center")
 
 # column groups, below the table
 legend_y = n_rows + 0.2
-for label, first, last, color in [("Metrics", 0, len(metrics) - 1, metric_cmap(0.8)),
-                                  ("Assays (number of datasets)", len(metrics), n_value_cols - 1, assay_cmap(0.8))]:
+groups = [("Metrics", 0, len(metrics) - 1, metric_cmap(0.8)),
+          ("Assays (number of datasets)", len(metrics), len(metrics) + len(assay_order) - 1, assay_cmap(0.8))]
+if spill_cols:
+  groups.append((f"20% simulated spillover ({n_spill})", len(metrics) + len(assay_order), n_value_cols - 1, spill_cmap(0.8)))
+for label, first, last, color in groups:
   ax.plot([col_x[first] - 0.2, col_x[last] + 0.2], [legend_y, legend_y], color=color, lw=3, solid_capstyle="butt")
   ax.text(col_x[first] - 0.2, legend_y + 0.55, label, fontsize=8, color=color, va="center")
 
