@@ -81,18 +81,31 @@ runs it on all six, so a component that breaks on one assay fails in GitHub Acti
 | Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
 
 **The benchmark** uses those six plus crops of larger OpenProblems datasets in LaminDB: one crop
-of 2,500 neighbouring cells per tissue section. The datasets to crop are listed in
-`scripts/create_test_resources/crop_datasets.yaml`, and `crop_datasets.py` reads only the cells
-it keeps, so no smaller copies have to be uploaded.
+of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 43 datasets in
+all. The datasets to crop are listed in `scripts/create_test_resources/crop_datasets.yaml`;
+`crop_datasets.py` reads AnnData artifacts lazily (only the cells it keeps) and downloads only the
+table of SpatialData artifacts.
 
 | Assay | Dataset | Crops |
 |---|---|---|
 | CosMx | human colorectal cancer (5 patients) | 6 sections |
-| MERFISH | mouse brain | 3 sections |
-| Xenium Prime 5K | human ovarian cancer | 1 section |
+| MERFISH | mouse brain; human cortex (MTG) | 3 + 1 |
+| Xenium | human ovarian cancer (Prime 5K); human kidney | 1 + 1 |
+| Slide-tags | human tonsil, human melanoma, mouse embryo | 3 |
+| Slide-seqV2 | mouse olfactory bulb | 1 |
+| Stereo-seq | mouse embryo, E9.5 to E16.5; Drosophila embryo | 8 + 1 |
+| DBiT-seq | mouse embryo E10 | 1 |
+| seqFISH | mouse organogenesis | 1 |
+| Visium CytAssist | human tonsil and lymph node (SpaMosaic) | 6 sections |
+| Visium | human glioblastoma (Greenwald et al. 2024) | 4 sections |
 
-To add a dataset, add it to `crop_datasets.yaml`: it needs raw counts in `layers['counts']`,
-coordinates in `obsm['spatial']` and, with several sections, a column with the section of each cell.
+The Zenodo datasets (Slide-tags, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH
+human cortex) are the sources of the `zenodo` loaders in openproblems-bio/datasets
+(10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/`.
+
+To add a dataset, add it to `crop_datasets.yaml`: it needs raw counts (`layers['counts']`, or name
+the layer), coordinates in `obsm['spatial']` and, with several sections, a column with the section
+of each cell.
 
 **Uploading a test dataset.** `scripts/upload_dataset.py` checks a small dataset (a SpatialData or
 AnnData zarr store) against `src/api/file_common_dataset.yaml`: raw integer counts of a plausible
