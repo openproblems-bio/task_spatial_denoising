@@ -13,7 +13,9 @@ cross-validation** ([Batson et al., 2019](https://www.biorxiv.org/content/10.110
 2. A method denoises the training counts. It also gets the spatial coordinates, if it wants to
    use them.
 3. Metrics measure how well the denoised data predicts the held-out molecules, both per cell or
-   spot and after pooling each one with its spatial neighbours.
+   spot and after pooling each one with its spatial neighbours. Other metrics check that a method
+   keeps real differences between neighbouring cells, and how much of other cell types' marker
+   expression it removes from cells at a boundary (spillover).
 
 A method that removes noise predicts the held-out molecules better than the raw training counts.
 
@@ -116,7 +118,8 @@ coordinates in `obsm['spatial']` and, with several sections, a column with the s
 
 **Uploading a test dataset.** `scripts/upload_dataset.py` checks a small dataset (a SpatialData or
 AnnData zarr store) against `src/api/file_common_dataset.yaml`: raw integer counts of a plausible
-size, finite coordinates, the dataset metadata, at most 5,000 observations. It then stores it in
+size, finite coordinates, the dataset metadata, at most 5,000 observations (`--max_obs` for
+larger, e.g. full sections that the benchmark crops). It then stores it in
 LaminDB. Storing needs write access to the instance; `--dry-run` only runs the checks:
 
 ```bash
@@ -136,13 +139,14 @@ read it and the full table of scores.
 
 The **Benchmark** workflow runs every method and metric on all test datasets whenever a change to
 a component reaches `main`, and you can start it by hand on any branch under Actions > Benchmark
-> Run workflow. Pull requests get the component tests; to benchmark a branch before merging, run
-it on a cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which is
-faster than GitHub's runners and uses a GPU. It crops the datasets once,
-splits them over eight jobs that run in parallel, and combines their scores into one table on the
-run page; the full results can be downloaded as the `benchmark-results` artifact. To keep it
-within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most counts there
-(`scripts/run_benchmark/ci_paramsets.yaml`).
+> Run workflow. It crops the datasets once, splits them over eight jobs that run in parallel, and
+combines their scores into one table on the run page; the full results can be downloaded as the
+`benchmark-results` artifact. To keep it within GitHub's time limits, DenoIST and MIST run on the
+500 genes with the most counts there (`scripts/run_benchmark/ci_paramsets.yaml`).
+
+Pull requests get the component tests. To benchmark a branch before merging, run it on a cloud
+machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which is faster than
+GitHub's runners and uses a GPU.
 
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
@@ -150,20 +154,23 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 ## Open questions
 
 - **Spillover.** Molecules from the wrong cell are in both halves of the split, so molecular
-  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI). In
-  review: simulated spillover (#13) and a marker leakage metric (#15).
+  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI). The
+  marker leakage metric measures it on real data; simulated spillover (#13, in review) gives a
+  known answer, though molecular cross-validation barely registers it.
 - **Which metrics to rank on**, without counting one question twice. resolVI's marker metrics
   depend on how sparse a method's output is, so they are diagnostics for now (#20).
 - **Split choices.** Do rankings change with a 50/50 or a negative binomial split?
-- **Datasets.** 43 test datasets are in review (#22), most of them Visium. Official results should
-  use the curated OpenProblems datasets (openproblems-bio/datasets#35).
+- **Datasets.** 43 test datasets across 12 assays are in review (#22), Visium the largest group.
+  Official results should use the curated OpenProblems datasets (openproblems-bio/datasets#35).
 - **Spot-based assays.** On Visium the marker metrics use spot clusters or tissue domains instead
   of cell types. A spot at a domain boundary really holds cells of both domains, so its foreign
   markers are partly real and partly swapped from neighbouring spots; simulated spillover between
   spots gives the known answer. SpotClean, a Visium decontamination method, estimates contamination
   from the capture spots that tissue does not cover; the datasets here keep only spots under tissue.
-- **Segmentation.** Distorting it on purpose needs molecule positions; the Xenium kidney crop in
-  LaminDB has them.
+- **Molecule positions.** Methods get one position per cell, so DenoIST sees every molecule at its
+  cell's centre. The two hosted Xenium test datasets and the Xenium kidney crop have the positions
+  of the molecules, which would let DenoIST use them and allow distorting the segmentation on
+  purpose.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
 - **Component tests** use the six hosted test datasets only, not the cropped datasets that the
