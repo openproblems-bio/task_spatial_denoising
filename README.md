@@ -54,9 +54,10 @@ Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-ou
 
 ## Metrics
 
-All metrics compare a method's output with the held-out molecules. Most are relative to no
-denoising: 0 is as good as leaving the training counts alone, 1 is perfect, negative is worse.
-The leaderboard ranks on the metrics marked ✓.
+All metrics compare a method's output with the held-out molecules. Those ending in `_rel` are
+relative to no denoising: 0 is no better than leaving the training counts alone, higher is better.
+`mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
+correlations (higher is better). The leaderboard ranks on the metrics marked ✓.
 
 | Metric | What it measures | Ranked |
 |---|---|---|

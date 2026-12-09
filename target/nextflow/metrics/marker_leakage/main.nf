@@ -3463,7 +3463,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/marker_leakage",
     "viash_version" : "0.9.7",
-    "git_commit" : "ee851ddcda6ef805cdcfb5678b5b857181b30859",
+    "git_commit" : "9a145eab72981d5f863f9e8accd01729108cd16d",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
