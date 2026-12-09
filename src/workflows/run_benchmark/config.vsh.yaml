@@ -155,6 +155,7 @@ dependencies:
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast
   - name: metrics/marker_leakage
+  - name: metrics/marker_cosine
 
 runners:
   - type: nextflow
