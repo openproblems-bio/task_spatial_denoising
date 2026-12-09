@@ -1,0 +1,169 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["matplotlib", "pandas", "pyyaml"]
+# ///
+"""Draw a leaderboard of a benchmark run, in the style of the OpenProblems task leaderboards.
+
+    uv run scripts/run_benchmark/plot_leaderboard.py <scores.tsv> <output_dir> [--title ...]
+
+`scores.tsv` is the table written by summarize_results.py (dataset_id, method, metric_id, value).
+Scores are scaled as on the OpenProblems website: per dataset and metric, between the worst and
+best control method (0 and 1), clipped to [0, 1]; metrics that are minimised are flipped first.
+A method's score for a metric is the mean over datasets, its score for an assay the mean over the
+metrics and datasets of that assay, and its overall score the mean over all metrics and datasets.
+Writes leaderboard.png, leaderboard.svg and leaderboard.tsv to the output directory.
+"""
+
+import argparse
+import re
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# the metrics that rank methods (others in the table are left out), in display order
+RANKED = [
+  "mcv_poisson", "mcv_sqrt_mse", "mcv_knn5_poisson_rel", "mcv_knn15_poisson_rel",
+  "spatial_contrast_pearson", "within_type_contrast_pearson",
+  "marker_leakage_rel", "own_marker_retention_rel",
+]
+# short column labels
+SHORT = {
+  "mcv_poisson": "MCV Poisson", "mcv_sqrt_mse": "MCV sqrt MSE", "mcv_knn5_poisson_rel": "MCV, 5 neighbours",
+  "mcv_knn15_poisson_rel": "MCV, 15 neighbours", "spatial_contrast_pearson": "Spatial contrast",
+  "within_type_contrast_pearson": "Within-type contrast", "marker_leakage_rel": "Marker leakage",
+  "own_marker_retention_rel": "Own-marker retention",
+}
+CONTROLS = ["perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
+# assay of the datasets hosted by OpenProblems; crops take theirs from crop_datasets.yaml
+HOSTED = {
+  "mouse_brain_coronal": "Visium", "spatialsimbench_mobnew": "Visium", "mouse_brain_xenium": "Xenium",
+  "vannan2025": "Xenium", "slidetags_human_cortex": "Slide-tags", "whole_brain_atlas_test": "MERFISH",
+}
+
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument("scores")
+parser.add_argument("output_dir")
+parser.add_argument("--title", default="Spatial denoising: test benchmark")
+args = parser.parse_args()
+out = Path(args.output_dir)
+out.mkdir(parents=True, exist_ok=True)
+
+# metric labels and directions from the metric configs
+metric_info = {}
+for cfg in (ROOT / "src" / "metrics").glob("*/config.vsh.yaml"):
+  for m in yaml.safe_load(cfg.read_text()).get("info", {}).get("metrics", []):
+    metric_info[m["name"]] = {"label": m.get("label", m["name"]), "maximize": m.get("maximize", True)}
+
+assays = dict(HOSTED)
+crops = yaml.safe_load((ROOT / "scripts" / "create_test_resources" / "crop_datasets.yaml").read_text())
+for spec in crops["datasets"]:
+  assays[spec["id"]] = spec.get("assay", spec["id"])
+
+
+def assay_of(dataset_id):
+  dataset_id = re.sub(r"_spillover\d+$", "", dataset_id)
+  for prefix in sorted(assays, key=len, reverse=True):
+    if dataset_id == prefix or dataset_id.startswith(prefix):
+      return assays[prefix]
+  return "other"
+
+
+scores = pd.read_csv(args.scores, sep="\t")
+scores = scores[~scores["dataset_id"].str.contains(r"_spillover\d+$")]
+metrics = [m for m in RANKED if m in set(scores["metric_id"])]
+scores = scores[scores["metric_id"].isin(metrics)].copy()
+scores["value"] = pd.to_numeric(scores["value"], errors="coerce")
+
+# scale per dataset and metric between the controls
+scaled = []
+for (dataset, metric), group in scores.groupby(["dataset_id", "metric_id"]):
+  values = group["value"] if metric_info.get(metric, {}).get("maximize", True) else -group["value"]
+  controls = values[group["method"].isin(CONTROLS)].dropna()
+  if len(controls) < 2 or controls.max() == controls.min():
+    continue
+  group = group.assign(scaled=((values - controls.min()) / (controls.max() - controls.min())).clip(0, 1))
+  scaled.append(group)
+scaled = pd.concat(scaled)
+scaled["assay"] = scaled["dataset_id"].map(assay_of)
+n_datasets = scaled["dataset_id"].nunique()
+
+overall = scaled.groupby("method")["scaled"].mean()
+by_metric = scaled.groupby(["method", "metric_id"])["scaled"].mean().unstack()[metrics]
+by_assay = scaled.groupby(["method", "assay"])["scaled"].mean().unstack()
+assay_order = scaled.groupby("assay")["dataset_id"].nunique().sort_values(ascending=False).index.tolist()
+by_assay = by_assay[assay_order]
+
+methods = [m for m in overall.sort_values(ascending=False).index if m not in CONTROLS]
+controls = [m for m in CONTROLS if m in overall.index]
+rows = methods + controls
+table = pd.concat([overall.rename("overall"), by_metric, by_assay.add_prefix("assay: ")], axis=1).loc[rows]
+table.round(4).to_csv(out / "leaderboard.tsv", sep="\t")
+
+# --- the figure -----------------------------------------------------------------------------------
+# x in inches, y in rows; circles are drawn with scatter so that they stay round
+ROW_IN = 0.34
+n_value_cols = len(metrics) + len(assay_order)
+name_x, bar_x, bar_w = 0.1, 2.6, 1.1
+col_x = [bar_x + bar_w + 0.75 + 0.55 * i for i in range(n_value_cols)]
+fig_w = col_x[-1] + 1.4  # room for the last rotated header
+top, bottom = 5.2, 1.6  # rows above the first method (title, headers) and below the last (legend)
+gap = 0.5
+n_rows = len(rows) + gap
+fig_h = ROW_IN * (top + n_rows + bottom)
+fig = plt.figure(figsize=(fig_w, fig_h))
+ax = fig.add_axes([0, 0, 1, 1])
+ax.set_xlim(0, fig_w)
+ax.set_ylim(n_rows + bottom - 0.5, -top - 0.5)
+ax.axis("off")
+metric_cmap, assay_cmap = plt.get_cmap("Blues"), plt.get_cmap("Greens")
+points_per_row = ROW_IN * 72
+
+for i, method in enumerate(rows):
+  is_control = method in controls
+  y = i + (gap if is_control else 0)
+  if i % 2 == 0:
+    ax.add_patch(plt.Rectangle((0, y - 0.5), fig_w, 1, color="#f3f3f3", zorder=0, lw=0))
+  ax.text(name_x, y, method.replace("_", " "), va="center", ha="left", fontsize=9,
+          color="#777777" if is_control else "#111111", style="italic" if is_control else "normal")
+  value = table.loc[method, "overall"]
+  ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w, 0.6, color="#e4e4e4", lw=0, zorder=1))
+  ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w * value, 0.6, color="#9a9a9a" if is_control else "#4a4a4a", lw=0, zorder=2))
+  ax.text(bar_x + bar_w + 0.06, y, f"{value:.2f}", va="center", ha="left", fontsize=7.5, color="#333333")
+  for j, column in enumerate(list(metrics) + [f"assay: {a}" for a in assay_order]):
+    value = table.loc[method, column]
+    if pd.isna(value):
+      continue
+    cmap = metric_cmap if j < len(metrics) else assay_cmap
+    diameter = points_per_row * (0.2 + 0.65 * value)
+    ax.scatter([col_x[j]], [y], s=diameter ** 2, color=cmap(0.25 + 0.75 * value), lw=0, zorder=3)
+
+# column headers
+header_y = -0.75
+ax.text(name_x, header_y, "Method", fontsize=9, fontweight="bold", va="bottom")
+ax.text(bar_x, header_y, "Overall", fontsize=9, fontweight="bold", va="bottom")
+labels = [SHORT.get(m, metric_info.get(m, {}).get("label", m)) for m in metrics]
+labels += [f"{a} ({scaled.loc[scaled['assay'] == a, 'dataset_id'].nunique()})" for a in assay_order]
+for j, label in enumerate(labels):
+  ax.text(col_x[j] - 0.05, header_y, label, rotation=45, fontsize=8, ha="left", va="bottom", rotation_mode="anchor")
+ax.text(name_x, -top + 0.2, args.title, fontsize=12, fontweight="bold", va="center")
+ax.text(name_x, -top + 0.85, f"{n_datasets} datasets, {len(methods)} methods. Scores are scaled per dataset and metric "
+        "between the controls (0 to 1) and averaged.", fontsize=8, color="#555555", va="center")
+
+# column groups, below the table
+legend_y = n_rows + 0.2
+for label, first, last, color in [("Metrics", 0, len(metrics) - 1, metric_cmap(0.8)),
+                                  ("Assays (number of datasets)", len(metrics), n_value_cols - 1, assay_cmap(0.8))]:
+  ax.plot([col_x[first] - 0.2, col_x[last] + 0.2], [legend_y, legend_y], color=color, lw=3, solid_capstyle="butt")
+  ax.text(col_x[first] - 0.2, legend_y + 0.55, label, fontsize=8, color=color, va="center")
+
+fig.savefig(out / "leaderboard.png", dpi=200)
+fig.savefig(out / "leaderboard.svg")
+print(table.round(3).to_string())
