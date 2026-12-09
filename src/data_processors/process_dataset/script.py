@@ -12,6 +12,9 @@ par = {
   "nb_dispersion": "cluster",
   "nb_n_clusters": 10,
   "train_frac": 0.9,
+  "spillover_frac": 0.0,
+  "spillover_k": 18,
+  "spillover_kernel": "gaussian",
   "n_obs_limit": 30000,
   "n_vars_limit": None,
   "min_counts_per_obs": 10,
@@ -28,6 +31,7 @@ meta = {"resources_dir": "src/utils"}
 
 sys.path.append(meta["resources_dir"])
 from spatial_mcv import (
+  add_spillover,
   cluster_observations,
   estimate_nb_overdispersion,
   estimate_nb_overdispersion_clustered,
@@ -88,6 +92,10 @@ else:
   print(f">> NB size parameter b ({par['nb_dispersion']}): median {np.median(b):.3g}, IQR {np.quantile(b, 0.25):.3g} to {np.quantile(b, 0.75):.3g}", flush=True)
   X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng, b=b)
 
+if par["spillover_frac"] and par["spillover_frac"] > 0:
+  print(f">> Moving {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours ({par['spillover_kernel']} weights)", flush=True)
+  X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng, kernel=par["spillover_kernel"])
+
 is_expressed = np.asarray(X_train.sum(axis=0)).ravel() > 0
 print(f">> Removing {(~is_expressed).sum()} genes without training counts", flush=True)
 X_train = X_train[:, is_expressed]
@@ -95,6 +103,8 @@ X_test = X_test[:, is_expressed]
 var = adata.var[[]].iloc[is_expressed]
 
 dataset_id = par["dataset_id"] or adata.uns["dataset_id"]
+if not par["dataset_id"] and par["spillover_frac"] and par["spillover_frac"] > 0:
+  dataset_id += f"_spillover{round(100 * par['spillover_frac'])}"
 meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description", "dataset_organism"]
 
 obs_solution = adata.obs[[]].copy()
@@ -135,6 +145,7 @@ output_solution = ad.AnnData(
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
     "train_sum": int(X_train.sum()),
     "train_frac": float(par["train_frac"]),
+    "spillover_frac": float(par["spillover_frac"] or 0),
     "cell_type_source": cell_type_source,
     "split_method": par["split_method"] + (f"_{par['nb_dispersion']}" if par["split_method"] == "negative_binomial" else ""),
   },

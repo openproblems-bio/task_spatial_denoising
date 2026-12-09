@@ -30,6 +30,16 @@ for crop in resources_test/common/cropped/*/dataset.h5ad; do
 $(basename "$(dirname "$crop")") $crop"
 done
 
+# SPILLOVER_FRACS: optionally a space-separated list of fractions (e.g. "0.2"). Every dataset is then
+# also run with that fraction of its training molecules moved to spatial neighbours (simulated
+# spillover); its dataset id gets the suffix "_spillover20". Each line is "<id> <common dataset> <fraction>".
+DATASETS="$(echo "$DATASETS" | grep -v '^$' | while read -r id input; do
+  echo "$id $input 0"
+  for frac in ${SPILLOVER_FRACS:-}; do
+    echo "${id}_spillover$(awk -v f="$frac" 'BEGIN { printf "%d", f * 100 + 0.5 }') $input $frac"
+  done
+done)"
+
 # PARAMSETS: optionally a --paramsets file for run_benchmark (e.g. scripts/run_benchmark/ci_paramsets.yaml)
 # with SHARD_COUNT > 1, only every SHARD_COUNT-th dataset from SHARD_INDEX (0-based) on is run, so
 # that several jobs can share the datasets
@@ -43,7 +53,7 @@ echo "$DATASETS"
 params="$data_dir/params.yaml"
 mkdir -p "$data_dir"
 echo "param_list:" > "$params"
-echo "$DATASETS" | while read -r id input; do
+echo "$DATASETS" | while read -r id input frac; do
   [ -z "$id" ] && continue
   out="$data_dir/$id"
   rm -rf "$out" && mkdir -p "$out"
@@ -52,6 +62,7 @@ echo "$DATASETS" | while read -r id input; do
     --input "$input" \
     --output_train "$out/train.anndata.zarr" \
     --output_solution "$out/solution.anndata.zarr" \
+    --spillover_frac "$frac" \
     --seed 123; then
     echo "WARNING: process_dataset failed on $id; it is left out of the benchmark" >&2
     continue

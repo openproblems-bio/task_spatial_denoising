@@ -2,6 +2,11 @@
 
 ## NEW FUNCTIONALITY
 
+* Simulated spillover: `process_dataset --spillover_frac` moves a fraction of each observation's
+  training molecules to its nearest neighbours, weighted by distance (held-out molecules unchanged), so
+  molecular cross-validation can score how well methods remove molecules from the wrong cell. The
+  Benchmark workflow also runs every dataset with 20% spillover (`<id>_spillover20`, twelve jobs),
+  and the summary compares each method with and without it.
 * Method: `celltype_spatial_smoothing`, spatial smoothing over nearby observations of the same
   k-means cluster of the training counts, so that smoothing does not mix cell types.
 * Metric: `spatial_contrast_within_type`, as `spatial_contrast` but contrasting each observation
