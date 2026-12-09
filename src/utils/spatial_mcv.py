@@ -140,28 +140,39 @@ def split_poisson(counts, train_frac, random_state):
   return train, test
 
 
-def add_spillover(counts, coords, frac, k, random_state, block=2000):
+def add_spillover(counts, coords, frac, k, random_state, kernel="gaussian", block=2000):
   """Move a random fraction `frac` of each observation's molecules to its `k` nearest neighbours.
 
-  Simulates molecules assigned to the wrong cell (segmentation errors, diffusion): every molecule
-  of observation j leaves it with probability `frac` and goes to one of its k nearest spatial
-  neighbours, chosen uniformly. The total number of molecules does not change. Done in blocks of
-  genes to limit memory.
+  Simulates molecules assigned to the wrong cell or spot (segmentation errors, diffusion, spot
+  swapping in Visium): every molecule of observation j leaves it with probability `frac` and goes
+  to one of its k nearest spatial neighbours. With `kernel="gaussian"`, a neighbour at distance d
+  is chosen with weight exp(-d^2 / (2 s^2)), with s the median distance between nearest
+  neighbours, so most molecules go to the closest neighbours and few further away (as SpotClean
+  models spot swapping); with `kernel="uniform"`, every neighbour is equally likely. The total
+  number of molecules does not change. Done in blocks of genes to limit memory.
   """
   counts = to_csr_int(counts)
   k = int(min(k, counts.shape[0] - 1))
   if frac <= 0 or k < 1:
     return counts
-  _, idx = NearestNeighbors(n_neighbors=k + 1).fit(np.asarray(coords, dtype=float)).kneighbors(coords)
-  idx = idx[:, 1:]
+  dist, idx = NearestNeighbors(n_neighbors=k + 1).fit(np.asarray(coords, dtype=float)).kneighbors(coords)
+  dist, idx = dist[:, 1:], idx[:, 1:]
+  if kernel == "gaussian":
+    scale = max(float(np.median(dist[:, 0])), 1e-12)
+    weight = np.exp(-(dist ** 2) / (2 * scale ** 2))
+  else:
+    weight = np.ones_like(dist)
+  weight = weight / weight.sum(axis=1, keepdims=True)
+  # conditional probabilities, to draw the multinomial over the neighbours as a series of binomials
+  remaining = np.cumsum(weight[:, ::-1], axis=1)[:, ::-1]
+  cond = np.clip(weight / np.maximum(remaining, 1e-300), 0, 1)
   blocks = []
   for start in range(0, counts.shape[1], block):
     x = counts[:, start:start + block].toarray().astype(np.int64)
     moved = random_state.binomial(x, frac)
     out = x - moved
-    # spread the moved molecules uniformly over the k neighbours (a multinomial, drawn as binomials)
     for m in range(k):
-      share = moved if m == k - 1 else random_state.binomial(moved, 1.0 / (k - m))
+      share = moved if m == k - 1 else random_state.binomial(moved, cond[:, [m]])
       np.add.at(out, idx[:, m], share)
       moved = moved - share
     blocks.append(sp.csr_matrix(out))

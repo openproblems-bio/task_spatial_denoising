@@ -115,7 +115,9 @@ within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most
 (`scripts/run_benchmark/ci_paramsets.yaml`).
 
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
-are moved to its 6 nearest neighbours, and the held-out molecules are left as they are
+are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
+the first ring of 6 spots, as in SpotClean's model of spot swapping), and the held-out molecules
+are left as they are
 (`--spillover_frac` in `process_dataset`). Molecular cross-validation cannot see real spillover,
 because it is in both halves of the split; it can see this added spillover, because it is in the
 training half only. The run page compares each method's scores with and without it.

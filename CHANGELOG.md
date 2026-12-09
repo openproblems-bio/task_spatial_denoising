@@ -3,7 +3,7 @@
 ## NEW FUNCTIONALITY
 
 * Simulated spillover: `process_dataset --spillover_frac` moves a fraction of each observation's
-  training molecules to its `--spillover_k` nearest neighbours (held-out molecules unchanged), so
+  training molecules to its nearest neighbours, weighted by distance (held-out molecules unchanged), so
   molecular cross-validation can score how well methods remove molecules from the wrong cell. The
   Benchmark workflow also runs every dataset with 20% spillover (`<id>_spillover20`, twelve jobs),
   and the summary compares each method with and without it.

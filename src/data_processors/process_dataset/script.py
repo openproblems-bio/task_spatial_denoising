@@ -13,7 +13,8 @@ par = {
   "nb_n_clusters": 10,
   "train_frac": 0.9,
   "spillover_frac": 0.0,
-  "spillover_k": 6,
+  "spillover_k": 18,
+  "spillover_kernel": "gaussian",
   "n_obs_limit": 30000,
   "n_vars_limit": None,
   "min_counts_per_obs": 10,
@@ -89,8 +90,8 @@ else:
   X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng, b=b)
 
 if par["spillover_frac"] and par["spillover_frac"] > 0:
-  print(f">> Moving {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours", flush=True)
-  X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng)
+  print(f">> Moving {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours ({par['spillover_kernel']} weights)", flush=True)
+  X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng, kernel=par["spillover_kernel"])
 
 is_expressed = np.asarray(X_train.sum(axis=0)).ravel() > 0
 print(f">> Removing {(~is_expressed).sum()} genes without training counts", flush=True)
