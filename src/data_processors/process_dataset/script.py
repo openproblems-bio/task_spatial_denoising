@@ -39,6 +39,7 @@ from spatial_mcv import (
   read_anndata,
   read_transcripts,
   training_transcripts,
+  move_edge_molecules,
   spatial_coordinates,
   spatial_crop,
   split_negative_binomial,
@@ -97,9 +98,27 @@ else:
   print(f">> NB size parameter b ({par['nb_dispersion']}): median {np.median(b):.3g}, IQR {np.quantile(b, 0.25):.3g} to {np.quantile(b, 0.75):.3g}", flush=True)
   X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng, b=b)
 
+# molecule positions of the training set, for methods that use them (datasets with positions only)
+tx_train = None
+if transcripts is not None:
+  tx_train = training_transcripts(
+    transcripts, X_train, adata.obs_names, adata.var_names, adata.obsm["spatial"][:, :2], par["train_frac"], rng,
+  )
+
+spillover_mode = "none"
 if par["spillover_frac"] and par["spillover_frac"] > 0:
-  print(f">> Moving {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours ({par['spillover_kernel']} weights)", flush=True)
-  X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng, kernel=par["spillover_kernel"])
+  if tx_train is not None:
+    # with molecule positions: the molecules nearest to another cell are assigned to it
+    X_train, tx_train, ratio = move_edge_molecules(
+      tx_train, X_train, adata.obs_names, adata.var_names, adata.obsm["spatial"][:, :2], par["spillover_frac"],
+    )
+    spillover_mode = "molecules"
+    print(f">> Reassigned {par['spillover_frac']:.0%} of the training molecules, those nearest to another cell, "
+          f"to that cell (median distance ratio own / other centre {ratio:.2f})", flush=True)
+  else:
+    X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng, kernel=par["spillover_kernel"])
+    spillover_mode = "counts"
+    print(f">> Moved {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours ({par['spillover_kernel']} weights)", flush=True)
 
 is_expressed = np.asarray(X_train.sum(axis=0)).ravel() > 0
 print(f">> Removing {(~is_expressed).sum()} genes without training counts", flush=True)
@@ -137,17 +156,12 @@ output_train = ad.AnnData(
 if "dataset_organism" in adata.uns:
   output_train.uns["dataset_organism"] = adata.uns["dataset_organism"]
 
-# molecule positions of the training set, for methods that use them (not with simulated spillover,
-# which moves counts, not molecules)
-if transcripts is not None and not par.get("spillover_frac"):
-  tx_train = training_transcripts(
-    transcripts, X_train, output_train.obs_names, output_train.var_names, adata.obsm["spatial"][:, :2],
-    par["train_frac"], rng,
-  )
-  in_cells = (tx_train["cell"] != "").sum()
+if tx_train is not None:
+  tx_out = tx_train[tx_train["gene"].isin(output_train.var_names)].reset_index(drop=True)
+  in_cells = int((tx_out["cell"] != "").sum())
   print(f">> Training molecules with positions: {in_cells} in observations ({in_cells / max(int(X_train.sum()), 1):.0%} "
-        f"of the training counts), {len(tx_train) - in_cells} outside", flush=True)
-  output_train.uns["transcripts"] = tx_train
+        f"of the training counts), {len(tx_out) - in_cells} outside", flush=True)
+  output_train.uns["transcripts"] = tx_out
 
 output_solution = ad.AnnData(
   # the training counts are stored with the solution, so that metrics can compare a prediction
@@ -163,6 +177,7 @@ output_solution = ad.AnnData(
     "train_sum": int(X_train.sum()),
     "train_frac": float(par["train_frac"]),
     "spillover_frac": float(par["spillover_frac"] or 0),
+    "spillover_mode": spillover_mode,
     "cell_type_source": cell_type_source,
     "split_method": par["split_method"] + (f"_{par['nb_dispersion']}" if par["split_method"] == "negative_binomial" else ""),
   },
