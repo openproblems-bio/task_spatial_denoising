@@ -140,6 +140,60 @@ def split_poisson(counts, train_frac, random_state):
   return train, test
 
 
+def add_spillover(counts, coords, frac, k, random_state, kernel="gaussian", block=2000):
+  """Move a random fraction `frac` of each observation's molecules to its `k` nearest neighbours.
+
+  Simulates molecules assigned to the wrong cell or spot (segmentation errors, diffusion, spot
+  swapping in Visium): every molecule of observation j leaves it with probability `frac` and goes
+  to one of its k nearest spatial neighbours. With `kernel="gaussian"`, a neighbour at distance d
+  is chosen with weight exp(-d^2 / (2 s^2)), with s the median distance between nearest
+  neighbours, so most molecules go to the closest neighbours and few further away (as SpotClean
+  models spot swapping); with `kernel="uniform"`, every neighbour is equally likely. The total
+  number of molecules does not change. Done in blocks of genes to limit memory.
+  """
+  counts = to_csr_int(counts)
+  k = int(min(k, counts.shape[0] - 1))
+  if frac <= 0 or k < 1:
+    return counts
+  dist, idx = NearestNeighbors(n_neighbors=k + 1).fit(np.asarray(coords, dtype=float)).kneighbors(coords)
+  dist, idx = dist[:, 1:], idx[:, 1:]
+  if kernel == "gaussian":
+    scale = max(float(np.median(dist[:, 0])), 1e-12)
+    weight = np.exp(-(dist ** 2) / (2 * scale ** 2))
+  else:
+    weight = np.ones_like(dist)
+  weight = weight / weight.sum(axis=1, keepdims=True)
+  # conditional probabilities, to draw the multinomial over the neighbours as a series of binomials
+  remaining = np.cumsum(weight[:, ::-1], axis=1)[:, ::-1]
+  cond = np.clip(weight / np.maximum(remaining, 1e-300), 0, 1)
+  blocks = []
+  for start in range(0, counts.shape[1], block):
+    x = counts[:, start:start + block].toarray().astype(np.int64)
+    moved = random_state.binomial(x, frac)
+    out = x - moved
+    for m in range(k):
+      share = moved if m == k - 1 else random_state.binomial(moved, cond[:, [m]])
+      np.add.at(out, idx[:, m], share)
+      moved = moved - share
+    blocks.append(sp.csr_matrix(out))
+  return to_csr_int(sp.hstack(blocks))
+def cluster_observations(counts, n_clusters=10, n_pcs=30, seed=0):
+  """k-means cluster labels (0 .. n_clusters - 1) of the observations, on PCA of log CP10k."""
+  from sklearn.cluster import KMeans
+  from sklearn.decomposition import TruncatedSVD
+
+  counts = sp.csr_matrix(counts, dtype=np.float64)
+  n_obs, n_vars = counts.shape
+  lib = np.asarray(counts.sum(axis=1)).ravel()
+  norm = sp.diags(1e4 / np.maximum(lib, 1)) @ counts
+  norm.data = np.log1p(norm.data)
+  n_comp = int(min(n_pcs, n_obs - 1, n_vars - 1))
+  emb = TruncatedSVD(n_components=n_comp, random_state=seed).fit_transform(norm)
+  labels = KMeans(n_clusters=int(min(n_clusters, n_obs)), n_init=4, random_state=seed).fit_predict(emb)
+  # renumber, in case a cluster is empty
+  return np.unique(labels, return_inverse=True)[1]
+
+
 def estimate_nb_overdispersion(counts, min_b=1e-2, max_b=1e4):
   """Per-gene NB size parameter b (var = mu + mu^2 / b) by the method of moments.
 
@@ -167,20 +221,11 @@ def estimate_nb_overdispersion_clustered(counts, n_clusters=10, n_pcs=30, seed=0
 
   computed without densifying the count matrix.
   """
-  from sklearn.cluster import KMeans
-  from sklearn.decomposition import TruncatedSVD
-
   counts = sp.csr_matrix(counts, dtype=np.float64)
   n_obs, n_vars = counts.shape
   lib = np.asarray(counts.sum(axis=1)).ravel()
-
-  # cluster on log CP10k
-  norm = sp.diags(1e4 / np.maximum(lib, 1)) @ counts
-  norm.data = np.log1p(norm.data)
-  n_comp = int(min(n_pcs, n_obs - 1, n_vars - 1))
-  emb = TruncatedSVD(n_components=n_comp, random_state=seed).fit_transform(norm)
-  n_clusters = int(min(n_clusters, n_obs))
-  labels = KMeans(n_clusters=n_clusters, n_init=4, random_state=seed).fit_predict(emb)
+  labels = cluster_observations(counts, n_clusters, n_pcs, seed)
+  n_clusters = int(labels.max()) + 1
 
   # cluster indicator (n_clusters x n_obs)
   ind = sp.csr_matrix((np.ones(n_obs), (labels, np.arange(n_obs))), shape=(n_clusters, n_obs))

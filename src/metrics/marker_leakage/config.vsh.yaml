@@ -1,0 +1,68 @@
+__merge__: ../../api/comp_metric.yaml
+name: marker_leakage
+description: |
+  Whether a method removes expression of other cell types' marker genes (spillover from
+  neighbouring cells), without removing the cell's own markers.
+
+  Inspired by the double-positive metrics of the resolVI paper, but without a single-cell
+  reference: marker genes are chosen from the spatial data itself, by cell type
+  (`obs['cell_type']` of the solution: the dataset's labels, or clusters of the counts). A gene is
+  a marker of a type if its mean expression share (counts / total counts of the observation) in
+  that type is at least 3 times that in every other type, and it is detected in at least 10% of
+  that type's observations. Expression is measured on all observed counts (training plus
+  held-out). Types with fewer than 20 observations are left out. resolVI's cutoffs (detected in
+  more than 5% of one type and less than 1% of every other, in a single-cell reference) find
+  almost no markers in spatial data, where spillover makes markers detectable in neighbouring cells
+  and gene panels are small.
+
+  Scores are computed on boundary observations, those with at least one neighbour of another type,
+  where spillover happens (6 nearest neighbours). For each, the foreign-marker share is the expression of the markers of
+  other types divided by its total expression, and the own-marker share is that of its own type's
+  markers. Both are compared with the training counts (no denoising). If fewer than two types have
+  markers (e.g. spots that each mix several cell types), both scores are 0.
+
+  Unlike the resolVI paper, which counts double-positive cells, this uses expression shares,
+  because predictions are continuous and are not zero where a gene is absent.
+info:
+  metrics:
+    - name: marker_leakage_rel
+      label: Foreign-marker removal
+      summary: Fraction of the expression of other cell types' markers removed from boundary cells, relative to no denoising.
+      description: |
+        1 - mean foreign-marker share (prediction) / mean foreign-marker share (training counts),
+        over boundary observations. 0 is no change, 1 removes all foreign-marker expression,
+        negative adds it (e.g. by smoothing over neighbours of other types). Removing genes
+        indiscriminately also scores high, so read it with `own_marker_retention_rel` and the
+        molecular cross-validation metrics.
+      references:
+        doi: 10.1038/s41592-026-03212-9
+      maximize: true
+      min: "-.inf"
+      max: 1
+    - name: own_marker_retention_rel
+      label: Own-marker retention
+      summary: Change in the expression share of each boundary cell's own markers, relative to no denoising.
+      description: |
+        mean own-marker share (prediction) / mean own-marker share (training counts) - 1, over
+        boundary observations. 0 is no change, positive concentrates expression on the cell's own
+        markers, negative removes them. A control for `marker_leakage_rel`.
+      references:
+        doi: 10.1038/s41592-026-03212-9
+      maximize: true
+      min: -1
+      max: "+.inf"
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]

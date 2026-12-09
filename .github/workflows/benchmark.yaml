@@ -2,19 +2,13 @@ name: Benchmark
 
 # Runs every method and metric on the test datasets and shows the scores on the run page (summary)
 # and as a downloadable artifact. The test datasets are those hosted by OpenProblems plus crops of
-# larger OpenProblems datasets (scripts/create_test_resources/crop_datasets.yaml). They are shared
-# by several jobs, which run in parallel. Runs on pull requests that change a component, on main
-# after such a change, and by hand (Actions > Benchmark > Run workflow).
+# larger OpenProblems datasets (scripts/create_test_resources/crop_datasets.yaml), each also with
+# simulated spillover. They are shared by several jobs, which run in parallel. Runs on main after a
+# change to a component, and by hand (Actions > Benchmark > Run workflow). Pull requests are tested
+# by the Test workflow; benchmark them on a cloud machine (scripts/run_benchmark/cloud).
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "src/**"
-      - "_viash.yaml"
-      - "scripts/run_benchmark/**"
-      - "scripts/create_test_resources/**"
-      - ".github/workflows/benchmark.yaml"
   push:
     branches: [main]
     paths:
@@ -71,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - name: Free disk space
         run: |
@@ -109,7 +103,9 @@ jobs:
           PUBLISH_DIR: benchmark_results
           NXF_ANSI_LOG: "false"
           SHARD_INDEX: ${{ matrix.shard }}
-          SHARD_COUNT: 8
+          SHARD_COUNT: 12
+          # every dataset is also run with 20% of its training molecules moved to neighbours
+          SPILLOVER_FRACS: "0.2"
           PARAMSETS: scripts/run_benchmark/ci_paramsets.yaml
         run: scripts/run_benchmark/run_test_local.sh
 

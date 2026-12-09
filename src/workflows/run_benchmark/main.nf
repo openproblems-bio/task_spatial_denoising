@@ -14,6 +14,7 @@ methods = [
   no_denoising,
   shuffled_denoising,
   spatial_knn_smoothing,
+  celltype_spatial_smoothing,
   expression_knn_smoothing,
   magic,
   alra,
@@ -30,7 +31,9 @@ methods = [
 metrics = [
   mcv,
   mcv_spatial_knn,
-  spatial_contrast
+  spatial_contrast,
+  spatial_contrast_within_type,
+  marker_leakage
 ]
 
 // the file names of the outputs that can be stored with --store_steps

@@ -1,0 +1,51 @@
+__merge__: ../../api/comp_method.yaml
+name: celltype_spatial_smoothing
+label: Cell-type-aware spatial smoothing
+summary: "Average the training counts over nearby observations of the same cluster."
+description: |
+  Like `spatial_knn_smoothing`, but each observation is averaged only with nearby observations
+  of the same type, so that smoothing does not mix cell types at their boundaries. Types are
+  k-means clusters of the training counts (on PCA of log CP10k); the method does not see any
+  cell type labels. Each observation is replaced by the mean library-size-normalised profile of
+  itself and up to k - 1 observations of its own cluster among its `--n_search` nearest
+  neighbours, rescaled to its own library size. A baseline for whether spatial smoothing within
+  a cell type helps beyond plain spatial smoothing.
+references:
+  doi: 10.1101/786269
+links:
+  repository: https://github.com/openproblems-bio/task_spatial_denoising
+  documentation: https://github.com/openproblems-bio/task_spatial_denoising
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--k"
+    type: integer
+    default: 10
+    description: Largest number of observations to average, including the observation itself.
+  - name: "--n_search"
+    type: integer
+    default: 30
+    description: Number of nearest spatial neighbours in which observations of the same cluster are looked for.
+  - name: "--n_clusters"
+    type: integer
+    default: 8
+    description: Number of k-means clusters used as cell types.
+  - name: "--seed"
+    type: integer
+    default: 0
+    description: Seed for the clustering.
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

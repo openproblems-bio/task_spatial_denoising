@@ -13,7 +13,9 @@ cross-validation** ([Batson et al., 2019](https://www.biorxiv.org/content/10.110
 2. A method denoises the training counts. It also gets the spatial coordinates, if it wants to
    use them.
 3. Metrics measure how well the denoised data predicts the held-out molecules, both per cell or
-   spot and after pooling each one with its spatial neighbours.
+   spot and after pooling each one with its spatial neighbours. Other metrics check that a method
+   keeps real differences between neighbouring cells, and how much of other cell types' marker
+   expression it removes from cells at a boundary (spillover).
 
 A method that removes noise predicts the held-out molecules better than the raw training counts.
 
@@ -24,7 +26,7 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | `src/data_processors` | `process_dataset`: makes the training/held-out split |
 | `src/methods` | denoising methods and baselines (see [Methods](#methods)) |
 | `src/control_methods` | reference points for the metrics: the held-out data itself, all observed data, no denoising, and shuffled data |
-| `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?) |
+| `src/metrics` | metrics comparing the denoised data with the held-out molecules (see [Metrics](#metrics)) |
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |
 | `src/api` | the file formats and interfaces every component has to follow |
 
@@ -44,10 +46,32 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 | MIST | region-specific low-rank imputation of zeros |
 | Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
 | Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
+| Cell-type-aware spatial smoothing | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
 | Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |
 
 Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-out counts),
 `observed_counts` (all counts) and `shuffled_denoising` (profiles assigned to the wrong cells).
+
+## Metrics
+
+All metrics compare a method's output with the held-out molecules. Those ending in `_rel` are
+relative to no denoising: 0 is no better than leaving the training counts alone, higher is better.
+`mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
+correlations (higher is better). The leaderboard ranks on the metrics marked ✓.
+
+| Metric | What it measures | Ranked |
+|---|---|---|
+| `mcv_poisson`, `mcv_sqrt_mse` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss, and squared error on the sqrt scale), the standard molecular cross-validation | ✓ |
+| `mcv_knn5_poisson_rel`, `mcv_knn15_poisson_rel` | the same after pooling each cell with its 5 or 15 nearest spatial neighbours, relative to no denoising | ✓ |
+| `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 50 neighbours (where all methods look alike), and on the sqrt scale | |
+| `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
+| `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
+| `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
+| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
+| `own_marker_retention_rel` | whether those cells keep their own markers, a check that `marker_leakage_rel` is not won by removing everything | ✓ |
+
+Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
+`config.vsh.yaml` of each metric describes the computation in full.
 
 ## Getting started
 
@@ -115,7 +139,8 @@ coordinates in `obsm['spatial']` and, with several sections, a column with the s
 
 **Uploading a test dataset.** `scripts/upload_dataset.py` checks a small dataset (a SpatialData or
 AnnData zarr store) against `src/api/file_common_dataset.yaml`: raw integer counts of a plausible
-size, finite coordinates, the dataset metadata, at most 5,000 observations. It then stores it in
+size, finite coordinates, the dataset metadata, at most 5,000 observations (`--max_obs` for
+larger, e.g. full sections that the benchmark crops). It then stores it in
 LaminDB. Storing needs write access to the instance; `--dry-run` only runs the checks:
 
 ```bash
@@ -133,13 +158,26 @@ read it and the full table of scores.
 
 ## Results in GitHub Actions
 
-You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and
-metric on all test datasets whenever a pull request or a push to `main` changes a component, and
-you can start it by hand under Actions > Benchmark > Run workflow. It crops the datasets once,
-splits them over eight jobs that run in parallel, and combines their scores into one table on the
-run page; the full results can be downloaded as the `benchmark-results` artifact. To keep it
-within GitHub's time limits, DenoIST and MIST run on the 500 genes with the most counts there
-(`scripts/run_benchmark/ci_paramsets.yaml`).
+The **Benchmark** workflow runs every method and metric on all test datasets whenever a change to
+a component reaches `main`, and you can start it by hand on any branch under Actions > Benchmark
+> Run workflow. It crops the datasets once, splits them over twelve jobs that run in parallel, and
+combines their scores into one table on the run page; the full results can be downloaded as the
+`benchmark-results` artifact. To keep it within GitHub's time limits, DenoIST and MIST run on the
+500 genes with the most counts there (`scripts/run_benchmark/ci_paramsets.yaml`).
+
+Pull requests get the component tests. To benchmark a branch before merging, run it on a cloud
+machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which is faster than
+GitHub's runners and uses a GPU.
+
+Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
+are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
+the first ring of 6 spots, as in SpotClean's model of spot swapping), and the held-out molecules
+are left as they are
+(`--spillover_frac` in `process_dataset`). The run page compares each method's scores with and
+without it. Real spillover is in both halves of the split; this added spillover is in the training
+half only, so a method that removes it should score better. In practice it changes the molecular
+cross-validation scores very little (most neighbours are the same cell type), and the marker
+leakage metric shows it more clearly.
 
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
@@ -147,17 +185,24 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 ## Open questions
 
 - **Spillover.** Molecules from the wrong cell are in both halves of the split, so molecular
-  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI). In
-  review: simulated spillover (#13) and a marker leakage metric (#15).
+  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI). The
+  marker leakage metric measures it on real data; simulated spillover (#13, in review) gives a
+  known answer, though molecular cross-validation barely registers it.
 - **Which metrics to rank on**, without counting one question twice. resolVI's marker metrics
   depend on how sparse a method's output is, so they are diagnostics for now (#20).
 - **Split choices.** Do rankings change with a 50/50 or a negative binomial split?
-- **Datasets.** 43 test datasets are in review (#22), most of them Visium. Official results should
-  use the curated OpenProblems datasets (openproblems-bio/datasets#35).
-- **Spot-based assays.** Marker metrics may only suit single-cell assays. SpotClean (Visium) needs
-  the spots outside the tissue, which these datasets do not keep.
-- **Segmentation.** Distorting it on purpose needs molecule positions; the Xenium kidney crop in
-  LaminDB has them.
+- **Datasets.** 43 test datasets across 12 assays are in review (#22), Visium the largest group.
+  Official results should use the curated OpenProblems datasets (openproblems-bio/datasets#35).
+- **Spot-based assays.** On Visium the marker metrics use spot clusters or tissue domains instead
+  of cell types. A spot at a domain boundary really holds cells of both domains, so its foreign
+  markers are partly real and partly swapped from neighbouring spots; simulated spillover between
+  spots gives the known answer. SpotClean, a Visium decontamination method, estimates contamination
+  from the capture spots that tissue does not cover; the datasets here keep only spots under tissue.
+- **Molecule positions.** Methods get one position per cell, so DenoIST sees every molecule at its
+  cell's centre. The two hosted Xenium test datasets and the Xenium kidney crop have the positions
+  of the molecules, which would let DenoIST use them and allow distorting the segmentation on
+  purpose.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
-- **Component tests** use the six hosted datasets only, not the crops.
+- **Component tests** use the six hosted test datasets only, not the cropped datasets that the
+  Benchmark workflow makes from larger LaminDB datasets.
