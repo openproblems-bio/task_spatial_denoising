@@ -160,7 +160,7 @@ read it and the full table of scores.
 
 The **Benchmark** workflow runs every method and metric on all test datasets whenever a change to
 a component reaches `main`, and you can start it by hand on any branch under Actions > Benchmark
-> Run workflow. It crops the datasets once, splits them over eight jobs that run in parallel, and
+> Run workflow. It crops the datasets once, splits them over twelve jobs that run in parallel, and
 combines their scores into one table on the run page; the full results can be downloaded as the
 `benchmark-results` artifact. To keep it within GitHub's time limits, DenoIST and MIST run on the
 500 genes with the most counts there (`scripts/run_benchmark/ci_paramsets.yaml`).
@@ -168,6 +168,16 @@ combines their scores into one table on the run page; the full results can be do
 Pull requests get the component tests. To benchmark a branch before merging, run it on a cloud
 machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which is faster than
 GitHub's runners and uses a GPU.
+
+Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
+are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
+the first ring of 6 spots, as in SpotClean's model of spot swapping), and the held-out molecules
+are left as they are
+(`--spillover_frac` in `process_dataset`). The run page compares each method's scores with and
+without it. Real spillover is in both halves of the split; this added spillover is in the training
+half only, so a method that removes it should score better. In practice it changes the molecular
+cross-validation scores very little (most neighbours are the same cell type), and the marker
+leakage metric shows it more clearly.
 
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
