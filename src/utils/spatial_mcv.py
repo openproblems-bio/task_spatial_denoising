@@ -64,6 +64,88 @@ def read_anndata(path):
   return adata
 
 
+def read_transcripts(path, adata, min_qv=20):
+  """Molecule positions of a SpatialData store with `points/transcripts` (e.g. Xenium), or None.
+
+  Returns a data frame with the observation (`cell`, an obs name of `adata`, empty for molecules
+  outside the observations), the gene (`gene`, a var name), the position (`x`, `y`, scaled to the
+  coordinates of the table with the scale transformation of the points) and `qv`. Molecules with
+  a quality value below `min_qv` are left out, as Xenium leaves them out of its counts. Duplicate
+  molecules (same `transcript_id`) are dropped.
+  """
+  import json
+
+  import pandas as pd
+
+  points = Path(path) / "points" / "transcripts"
+  if not points.exists():
+    return None
+  tx = pd.read_parquet(points / "points.parquet")
+  if "transcript_id" in tx:
+    tx = tx.drop_duplicates("transcript_id")
+  if "qv" in tx:
+    tx = tx[tx["qv"] >= min_qv]
+  # the positions are scaled to the coordinate system of the table; only a scale is handled
+  scale = 1.0
+  for meta in ["zarr.json", ".zattrs"]:
+    if (points / meta).exists():
+      attrs = json.loads((points / meta).read_text())
+      transforms = attrs.get("attributes", attrs).get("coordinateTransformations", [])
+      if any(tr.get("type") not in ("scale", "identity") for tr in transforms):
+        print(">> Molecule positions have a transformation other than a scale; not used", flush=True)
+        return None
+      for tr in transforms:
+        if tr.get("type") == "scale":
+          scale = float(tr["scale"][0])
+  cell_ids = adata.obs["cell_id"].astype(str).values if "cell_id" in adata.obs else adata.obs_names.astype(str)
+  cell_index = pd.Index(cell_ids)
+  gene_names = adata.var["feature_name"].astype(str).values if "feature_name" in adata.var else adata.var_names.astype(str)
+  gene_index = pd.Index(gene_names)
+  ci = cell_index.get_indexer(tx["cell_id"].astype(str)) if "cell_id" in tx else np.full(len(tx), -1)
+  gi = gene_index.get_indexer(tx["feature_name"].astype(str))
+  keep = gi >= 0
+  obs_names = np.asarray(adata.obs_names.astype(str))
+  out = pd.DataFrame({
+    "cell": np.where(ci[keep] >= 0, obs_names[np.maximum(ci[keep], 0)], ""),
+    "gene": np.asarray(adata.var_names.astype(str))[gi[keep]],
+    "x": tx["x"].to_numpy(float)[keep] * scale,
+    "y": tx["y"].to_numpy(float)[keep] * scale,
+    "qv": tx["qv"].to_numpy(float)[keep] if "qv" in tx else np.full(keep.sum(), 40.0),
+  })
+  return out
+
+
+def training_transcripts(tx, train_counts, obs_names, var_names, coords, train_frac, random_state):
+  """The molecules of the training set, for methods that use molecule positions.
+
+  The counts are split before the molecules, so for each observation and gene, as many of its
+  molecules as it has training counts are chosen at random (molecules of one observation and gene
+  are exchangeable, so this is a random split of the molecules). Held-out molecules are never
+  included. Molecules outside the observations (in no observation's counts) are kept with
+  probability `train_frac`, within the area of the observations. If the table has fewer molecules
+  than the counts (e.g. at the edge of a crop), the rest are missing.
+  """
+  import pandas as pd
+
+  obs_index = pd.Index(np.asarray(obs_names).astype(str))
+  var_index = pd.Index(np.asarray(var_names).astype(str))
+  in_cell = tx["cell"].to_numpy() != ""
+  cells = tx[in_cell]
+  ci, gi = obs_index.get_indexer(cells["cell"]), var_index.get_indexer(cells["gene"])
+  ok = (ci >= 0) & (gi >= 0)
+  cells, ci, gi = cells[ok], ci[ok], gi[ok]
+  k = np.asarray(sp.csr_matrix(train_counts)[ci, gi]).ravel()
+  order = random_state.permutation(len(cells))
+  cells, ci, gi, k = cells.iloc[order], ci[order], gi[order], k[order]
+  rank = pd.Series(np.zeros(len(cells))).groupby([ci, gi]).cumcount().to_numpy()
+  chosen = cells[rank < k]
+  outside = tx[~in_cell & tx["gene"].isin(var_index)]
+  lo, hi = np.min(coords, axis=0), np.max(coords, axis=0)
+  inside = (outside["x"].between(lo[0], hi[0]) & outside["y"].between(lo[1], hi[1])).to_numpy()
+  outside = outside[inside & (random_state.uniform(size=len(outside)) < train_frac)]
+  return pd.concat([chosen, outside], ignore_index=True)
+
+
 def spatial_coordinates(adata, obsm_key="spatial"):
   """The (n_obs, 2) spatial coordinates: `obsm[obsm_key]`, or else a pair of `obs` columns."""
   if obsm_key in adata.obsm:

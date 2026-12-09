@@ -25,6 +25,11 @@ description: |
      cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has
      them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.
      `uns['cell_type_source']` says which (`labels` or `clusters`).
+  If the input is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),
+  the training data also gets the positions of its molecules (`uns['transcripts']`): for each
+  observation and gene, as many of its molecules as it has training counts, chosen at random, and
+  the molecules outside the observations, thinned like the counts. Held-out molecules are never
+  included.
 arguments:
   - name: "--split_method"
     type: string
@@ -99,7 +104,7 @@ engines:
     image: openproblems/base_python:1
     setup:
       - type: python
-        packages: [scikit-learn]
+        packages: [scikit-learn, pyarrow]
 runners:
   - type: executable
   - type: nextflow

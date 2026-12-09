@@ -33,6 +33,8 @@ from spatial_mcv import (
   estimate_nb_overdispersion_clustered,
   fill_dataset_metadata,
   read_anndata,
+  read_transcripts,
+  training_transcripts,
   spatial_coordinates,
   spatial_crop,
   split_negative_binomial,
@@ -44,6 +46,9 @@ rng = np.random.RandomState(par["seed"])
 
 print(">> Load data", flush=True)
 adata = read_anndata(par["input"])
+transcripts = read_transcripts(par["input"], adata)
+if transcripts is not None:
+  print(f">> {len(transcripts)} molecules with positions", flush=True)
 print(adata, flush=True)
 
 counts = adata.X if par["layer_counts"] == "X" else adata.layers[par["layer_counts"]]
@@ -121,6 +126,18 @@ output_train = ad.AnnData(
 )
 if "dataset_organism" in adata.uns:
   output_train.uns["dataset_organism"] = adata.uns["dataset_organism"]
+
+# molecule positions of the training set, for methods that use them (not with simulated spillover,
+# which moves counts, not molecules)
+if transcripts is not None and not (par["spillover_frac"] and par["spillover_frac"] > 0):
+  tx_train = training_transcripts(
+    transcripts, X_train, output_train.obs_names, output_train.var_names, adata.obsm["spatial"][:, :2],
+    par["train_frac"], rng,
+  )
+  in_cells = (tx_train["cell"] != "").sum()
+  print(f">> Training molecules with positions: {in_cells} in observations ({in_cells / max(int(X_train.sum()), 1):.0%} "
+        f"of the training counts), {len(tx_train) - in_cells} outside", flush=True)
+  output_train.uns["transcripts"] = tx_train
 
 output_solution = ad.AnnData(
   # the training counts are stored with the solution, so that metrics can compare a prediction
