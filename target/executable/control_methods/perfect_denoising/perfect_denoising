@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component control_methods perfect_denoising"
-LABEL org.opencontainers.image.created="2026-12-09T04:25:37Z"
+LABEL org.opencontainers.image.created="2026-12-09T04:34:35Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="10e33340fc3d054d7396b6d5a6429ca6e1a92a98"
+LABEL org.opencontainers.image.revision="7726b9bab28ec017b7ecb962db90114cf11744ca"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

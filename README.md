@@ -146,50 +146,18 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 
 ## Open questions
 
-Work in review is in the pull requests named in brackets.
-
-- **What molecular cross-validation cannot see.** It splits each cell's molecules at random and
-  scores how well one half predicts the other, so it measures counting noise only. Molecules from
-  a neighbouring cell (segmentation errors, spillover, spot swapping in Visium) or from cells above
-  or below the section are in both halves and look like signal, so a method that removes them is
-  penalised. This may explain why DenoIST and resolVI score below scVI and MAGIC. Two ways around
-  it are in review: simulated spillover, which adds neighbours' molecules to the training half
-  only, so that removing them can be scored (#13); and marker leakage, which measures how much of
-  other cell types' marker expression a method removes from cells at a boundary (#14, #15). On the
-  16 test datasets, DenoIST is the only method that removes foreign markers and keeps the cell's
-  own. How realistic the simulated spillover is (fraction, distance) is open.
-- **Which metrics to rank on.** The website averages over metrics, so near-duplicates weigh a
-  question twice. Proposed: MCV (Poisson and sqrt MSE per cell, and with 5 and 15 neighbours; 50
-  neighbours dropped, where all methods look alike), spatial contrast, marker leakage and own-marker
-  retention. Within-type spatial contrast (#16) ranks methods almost exactly like spatial contrast
-  so far. resolVI's marker cosine similarity (#20) treats sparser or noisier output as less
-  spillover, so it is shown as a diagnostic, not ranked; the gene-pair double positives of the
-  resolVI paper have the same problem. To settle with the maintainers, together with metrics from
-  "spatial information matters".
-- **The split.** Molecules are split 90% / 10% into training and held-out. Metrics that compare
-  the held-out half with the prediction directly depend on how sparse the held-out half is; a
-  50% / 50% split removes most of that but leaves methods less to train on. Running the datasets
-  with both splits, and with the negative binomial split (`--split_method negative_binomial`, for
-  overdispersed counts), would show whether the ranking depends on these choices.
-- **Datasets and assay balance.** The benchmark has 16 test datasets on `main` and 43 in review
-  (#22), across 12 assays. Official results should use the curated OpenProblems datasets, which
-  are being built into LaminDB (openproblems-bio/datasets#35). The overall score averages over
-  datasets, so assays with many datasets (Visium) weigh more; the leaderboard also shows scores
-  per assay.
-- **Spot-based assays.** In Visium a spot holds several cells, so foreign markers in a spot are
-  partly real cells and partly swapped molecules; marker metrics may be best reported for
-  single-cell assays only. SpotClean, a Visium decontamination method, needs the spots outside
-  the tissue, which the datasets here do not keep.
-- **Segmentation quality.** Distorting the segmentation on purpose (growing or shrinking cells)
-  would test whether methods recover from it, but needs the molecule positions. The Xenium kidney
-  crop in LaminDB (multimodal niche detection task) has them. Rating segmentation quality region
-  by region on real data would allow comparing methods where segmentation is good and where it is
-  poor.
-- **Matched single-cell references.** scRNA-seq has no spillover from neighbouring cells, so a
-  matched reference could score how close each denoised cell is to its cell type's profile (as in
-  the resolVI paper). This needs datasets with a matched reference and shared cell type labels.
-- **Spatial scale.** Pooling over larger neighbourhoods removes noise by itself, so all methods
-  look alike at large k. `mcv_spatial_knn` therefore reports each method's gain over no denoising,
-  per dataset and per k.
-- **Crops in the component tests.** The crops are made in the Benchmark workflow only: the shared
-  test workflow downloads the files listed in `_viash.yaml` and has no step to crop one.
+- **Spillover.** Molecules from the wrong cell are in both halves of the split, so molecular
+  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI). In
+  review: simulated spillover (#13) and a marker leakage metric (#15).
+- **Which metrics to rank on**, without counting one question twice. resolVI's marker metrics
+  depend on how sparse a method's output is, so they are diagnostics for now (#20).
+- **Split choices.** Do rankings change with a 50/50 or a negative binomial split?
+- **Datasets.** 43 test datasets are in review (#22), most of them Visium. Official results should
+  use the curated OpenProblems datasets (openproblems-bio/datasets#35).
+- **Spot-based assays.** Marker metrics may only suit single-cell assays. SpotClean (Visium) needs
+  the spots outside the tissue, which these datasets do not keep.
+- **Segmentation.** Distorting it on purpose needs molecule positions; the Xenium kidney crop in
+  LaminDB has them.
+- **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
+  datasets with a matched reference.
+- **Component tests** use the six hosted datasets only, not the crops.
