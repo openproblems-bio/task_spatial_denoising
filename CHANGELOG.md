@@ -2,6 +2,10 @@
 
 ## NEW FUNCTIONALITY
 
+* Molecule positions: for SpatialData inputs with `points/transcripts` (Xenium), the training data
+  gets the positions of its molecules (`uns['transcripts']`; held-out molecules never included).
+  DenoIST uses them; the `denoist_centroids` variant places every molecule at its cell's centre.
+
 * `own_marker_retention_rel` compares the amount of a cell's own-marker expression with the
   training counts, not its share, which rose whenever a method removed other genes.
 

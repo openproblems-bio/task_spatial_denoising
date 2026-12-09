@@ -41,3 +41,17 @@ def _write_prediction(x, obs_names, var_names, dataset_id, normalization_id, met
     train$normalization_id, method_id, path
   )
 }
+
+# The positions of the training molecules (`uns['transcripts']`, only for datasets that have them),
+# as a data frame with columns cell, gene, x, y and qv; NULL if there are none.
+read_train_transcripts <- function(path) {
+  reticulate::py_run_string("
+import anndata as ad
+
+def _read_transcripts(path):
+  tx = ad.read_zarr(path).uns.get('transcripts')
+  return None if tx is None else tx[['cell', 'gene', 'x', 'y', 'qv']].reset_index(drop=True)
+")
+  tx <- reticulate::py$`_read_transcripts`(path)
+  if (is.null(tx)) NULL else as.data.frame(tx)
+}

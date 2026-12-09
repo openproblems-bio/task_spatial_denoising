@@ -3089,6 +3089,12 @@ meta = [
                   "type" : "string",
                   "description" : "The organism of the sample in the dataset.",
                   "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "transcripts",
+                  "description" : "Positions of the training molecules, for datasets with molecule positions (e.g. Xenium):\na data frame with the observation (`cell`, empty outside the observations), the gene\n(`gene`), the position (`x`, `y`, in the coordinates of `obsm['spatial']`) and the quality\nvalue (`qv`). It holds no held-out molecules. Methods may use it or ignore it.\n",
+                  "required" : false
                 }
               ]
             }
@@ -3205,6 +3211,18 @@ meta = [
           "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
+        },
+        {
+          "type" : "boolean",
+          "name" : "--use_transcripts",
+          "description" : "Use the positions of the training molecules if the dataset has them (Xenium; in\n`uns['transcripts']` of the training data). Otherwise, and for molecules without a position,\nevery molecule is placed at the centroid of its cell.\n",
+          "default" : [
+            true
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
         }
       ]
     }
@@ -3222,7 +3240,7 @@ meta = [
   ],
   "label" : "DenoIST",
   "summary" : "Removes counts that are likely contamination from neighbouring cells or background in imaging-based data.",
-  "description" : "DenoIST fits, for each cell, a Poisson mixture over genes in which a gene's count comes either\nfrom the cell itself or from contamination. The expected contamination is the summed counts of\nthe cell's neighbours within a given distance plus a per-gene background density. Counts of\ngenes assigned to contamination are set to 0; the rest are kept as observed.\n\nDenoIST estimates the background from the positions of individual transcripts. The task files\nonly have counts per cell, so every molecule of a cell is placed at the cell's centroid, which\nmakes the background the density of molecules in areas without cells. DenoIST is designed for\nimaging-based assays (Xenium, CosMx, MERFISH), but runs on any data with coordinates.\n",
+  "description" : "DenoIST fits, for each cell, a Poisson mixture over genes in which a gene's count comes either\nfrom the cell itself or from contamination. The expected contamination is the summed counts of\nthe cell's neighbours within a given distance plus a per-gene background density. Counts of\ngenes assigned to contamination are set to 0; the rest are kept as observed.\n\nDenoIST estimates the background from the positions of individual transcripts. For datasets with\nmolecule positions (Xenium), the training data has the positions of its molecules, including\nthose outside cells, and DenoIST uses them (`denoist`). Otherwise, and in the `denoist_centroids`\nvariant, every molecule of a cell is placed at the cell's centroid, which makes the background the\ndensity of molecules in areas without cells. DenoIST is designed for imaging-based assays\n(Xenium, CosMx, MERFISH), but runs on any data with coordinates.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3271,6 +3289,14 @@ meta = [
   ],
   "info" : {
     "preferred_normalization" : "counts",
+    "variants" : {
+      "denoist" : {
+        "use_transcripts" : true
+      },
+      "denoist_centroids" : {
+        "use_transcripts" : false
+      }
+    },
     "test_arguments" : {
       "n_inits" : 2,
       "max_genes" : 500
@@ -3403,7 +3429,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/denoist",
     "viash_version" : "0.9.7",
-    "git_commit" : "de1c400592195e3c7d05d2bc80db295017402ecc",
+    "git_commit" : "9be279f096117e6fa5715617d8e48cd13856e4c7",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3520,7 +3546,8 @@ par <- list(
   "nbins" = $( if [ ! -z ${VIASH_PAR_NBINS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_NBINS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "max_genes" = $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_MAX_GENES" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "n_inits" = $( if [ ! -z ${VIASH_PAR_N_INITS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_N_INITS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
-  "posterior_cutoff" = $( if [ ! -z ${VIASH_PAR_POSTERIOR_CUTOFF+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_POSTERIOR_CUTOFF" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi )
+  "posterior_cutoff" = $( if [ ! -z ${VIASH_PAR_POSTERIOR_CUTOFF+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_POSTERIOR_CUTOFF" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
+  "use_transcripts" = $( if [ ! -z ${VIASH_PAR_USE_TRANSCRIPTS+x} ]; then echo -n "as.logical(toupper('"; echo -n "$VIASH_PAR_USE_TRANSCRIPTS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'))"; else echo NULL; fi )
 )
 meta <- list(
   "name" = $( if [ ! -z ${VIASH_META_NAME+x} ]; then echo -n "'"; echo -n "$VIASH_META_NAME" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
@@ -3579,15 +3606,42 @@ if (!is.null(par\\$max_genes) && par\\$max_genes < nrow(mat)) {
   mat <- mat[order(Matrix::rowSums(mat), decreasing = TRUE)[seq_len(par\\$max_genes)], , drop = FALSE]
 }
 
-cat(">> Transcripts at cell centroids\\\\n")
-# one row per molecule, placed at the centroid of its cell
-nz <- summary(as(mat, "TsparseMatrix"))
-reps <- rep(seq_len(nrow(nz)), nz\\$x)
-tx <- data.frame(
-  x = coords[nz\\$j[reps], 1],
-  y = coords[nz\\$j[reps], 2],
-  gene = rownames(mat)[nz\\$i[reps]]
-)
+# one row per molecule: the real positions of the training molecules if the dataset has them
+# (Xenium), and the centroid of its cell for the others
+centroid_molecules <- function(counts) {
+  nz <- summary(as(counts, "TsparseMatrix"))
+  nz <- nz[nz\\$x > 0, , drop = FALSE]
+  reps <- rep(seq_len(nrow(nz)), nz\\$x)
+  data.frame(
+    x = coords[nz\\$j[reps], 1],
+    y = coords[nz\\$j[reps], 2],
+    gene = rownames(counts)[nz\\$i[reps]],
+    qv = rep(40, length(reps))
+  )
+}
+
+positions <- if (isTRUE(par\\$use_transcripts)) read_train_transcripts(par\\$input_train) else NULL
+if (is.null(positions)) {
+  cat(">> Transcripts at cell centroids\\\\n")
+  tx <- centroid_molecules(mat)
+} else {
+  positions <- positions[positions\\$gene %in% rownames(mat), , drop = FALSE]
+  in_cell <- positions\\$cell != ""
+  # molecules of each cell and gene that have a position
+  placed <- Matrix::sparseMatrix(
+    i = match(positions\\$gene[in_cell], rownames(mat)),
+    j = match(positions\\$cell[in_cell], colnames(mat)),
+    x = 1, dims = dim(mat)
+  )
+  missing <- mat - placed
+  missing[missing < 0] <- 0
+  tx <- rbind(
+    data.frame(x = positions\\$x, y = positions\\$y, gene = positions\\$gene, qv = positions\\$qv),
+    centroid_molecules(missing)
+  )
+  cat(">> Molecule positions:", sum(in_cell), "in cells,", sum(!in_cell), "outside cells,",
+      sum(missing), "at cell centroids\\\\n")
+}
 
 ncores <- if (is.null(meta\\$cpus)) parallel::detectCores() else meta\\$cpus
 cat(">> Run DenoIST on", ncores, "cores\\\\n")

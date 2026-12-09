@@ -3199,6 +3199,12 @@ meta = [
                   "type" : "string",
                   "description" : "The organism of the sample in the dataset.",
                   "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "transcripts",
+                  "description" : "Positions of the training molecules, for datasets with molecule positions (e.g. Xenium):\na data frame with the observation (`cell`, empty outside the observations), the gene\n(`gene`), the position (`x`, `y`, in the coordinates of `obsm['spatial']`) and the quality\nvalue (`qv`). It holds no held-out molecules. Methods may use it or ignore it.\n",
+                  "required" : false
                 }
               ]
             }
@@ -3569,7 +3575,7 @@ meta = [
   ],
   "label" : "Molecular cross-validation split",
   "summary" : "Split the molecules of each cell or spot into training and held-out sets.",
-  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only: a\n   fraction of each observation's training molecules is moved to its `--spillover_k` nearest\n   spatial neighbours, mostly to the closest ones (`--spillover_kernel`). The held-out counts\n   are not changed, so molecular cross-validation penalises a method that keeps the moved\n   molecules and rewards one that removes them. Real\n   spillover (segmentation errors, molecules from cells above or below the section) is in both\n   halves and cannot be seen by molecular cross-validation; this added spillover can.\n6. Genes without any training counts are removed.\n7. Cell types are stored in the solution (never in the training data), for metrics that compare\n   cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']` says which (`labels` or `clusters`).\n",
+  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only: a\n   fraction of each observation's training molecules is moved to its `--spillover_k` nearest\n   spatial neighbours, mostly to the closest ones (`--spillover_kernel`). The held-out counts\n   are not changed, so molecular cross-validation penalises a method that keeps the moved\n   molecules and rewards one that removes them. Real\n   spillover (segmentation errors, molecules from cells above or below the section) is in both\n   halves and cannot be seen by molecular cross-validation; this added spillover can.\n6. Genes without any training counts are removed.\n7. Cell types are stored in the solution (never in the training data), for metrics that compare\n   cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']` says which (`labels` or `clusters`).\nIf the input is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),\nthe training data also gets the positions of its molecules (`uns['transcripts']`): for each\nobservation and gene, as many of its molecules as it has training counts, chosen at random, and\nthe molecules outside the observations, thinned like the counts. Held-out molecules are never\nincluded.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3689,7 +3695,8 @@ meta = [
           "type" : "python",
           "user" : false,
           "packages" : [
-            "scikit-learn"
+            "scikit-learn",
+            "pyarrow"
           ],
           "upgrade" : true
         },
@@ -3712,7 +3719,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "de1c400592195e3c7d05d2bc80db295017402ecc",
+    "git_commit" : "9be279f096117e6fa5715617d8e48cd13856e4c7",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3877,6 +3884,8 @@ from spatial_mcv import (
   estimate_nb_overdispersion_clustered,
   fill_dataset_metadata,
   read_anndata,
+  read_transcripts,
+  training_transcripts,
   spatial_coordinates,
   spatial_crop,
   split_negative_binomial,
@@ -3888,6 +3897,9 @@ rng = np.random.RandomState(par["seed"])
 
 print(">> Load data", flush=True)
 adata = read_anndata(par["input"])
+transcripts = read_transcripts(par["input"], adata)
+if transcripts is not None:
+  print(f">> {len(transcripts)} molecules with positions", flush=True)
 print(adata, flush=True)
 
 counts = adata.X if par["layer_counts"] == "X" else adata.layers[par["layer_counts"]]
@@ -3971,6 +3983,18 @@ output_train = ad.AnnData(
 )
 if "dataset_organism" in adata.uns:
   output_train.uns["dataset_organism"] = adata.uns["dataset_organism"]
+
+# molecule positions of the training set, for methods that use them (not with simulated spillover,
+# which moves counts, not molecules)
+if transcripts is not None and not par.get("spillover_frac"):
+  tx_train = training_transcripts(
+    transcripts, X_train, output_train.obs_names, output_train.var_names, adata.obsm["spatial"][:, :2],
+    par["train_frac"], rng,
+  )
+  in_cells = (tx_train["cell"] != "").sum()
+  print(f">> Training molecules with positions: {in_cells} in observations ({in_cells / max(int(X_train.sum()), 1):.0%} "
+        f"of the training counts), {len(tx_train) - in_cells} outside", flush=True)
+  output_train.uns["transcripts"] = tx_train
 
 output_solution = ad.AnnData(
   # the training counts are stored with the solution, so that metrics can compare a prediction

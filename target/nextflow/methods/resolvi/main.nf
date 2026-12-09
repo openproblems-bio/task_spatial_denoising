@@ -3089,6 +3089,12 @@ meta = [
                   "type" : "string",
                   "description" : "The organism of the sample in the dataset.",
                   "required" : false
+                },
+                {
+                  "type" : "object",
+                  "name" : "transcripts",
+                  "description" : "Positions of the training molecules, for datasets with molecule positions (e.g. Xenium):\na data frame with the observation (`cell`, empty outside the observations), the gene\n(`gene`), the position (`x`, `y`, in the coordinates of `obsm['spatial']`) and the quality\nvalue (`qv`). It holds no held-out molecules. Methods may use it or ignore it.\n",
+                  "required" : false
                 }
               ]
             }
@@ -3396,7 +3402,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/resolvi",
     "viash_version" : "0.9.7",
-    "git_commit" : "de1c400592195e3c7d05d2bc80db295017402ecc",
+    "git_commit" : "9be279f096117e6fa5715617d8e48cd13856e4c7",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

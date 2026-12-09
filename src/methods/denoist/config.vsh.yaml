@@ -8,10 +8,12 @@ description: |
   the cell's neighbours within a given distance plus a per-gene background density. Counts of
   genes assigned to contamination are set to 0; the rest are kept as observed.
 
-  DenoIST estimates the background from the positions of individual transcripts. The task files
-  only have counts per cell, so every molecule of a cell is placed at the cell's centroid, which
-  makes the background the density of molecules in areas without cells. DenoIST is designed for
-  imaging-based assays (Xenium, CosMx, MERFISH), but runs on any data with coordinates.
+  DenoIST estimates the background from the positions of individual transcripts. For datasets with
+  molecule positions (Xenium), the training data has the positions of its molecules, including
+  those outside cells, and DenoIST uses them (`denoist`). Otherwise, and in the `denoist_centroids`
+  variant, every molecule of a cell is placed at the cell's centroid, which makes the background the
+  density of molecules in areas without cells. DenoIST is designed for imaging-based assays
+  (Xenium, CosMx, MERFISH), but runs on any data with coordinates.
 references:
   doi: 10.1101/2025.11.13.688387
 links:
@@ -19,6 +21,12 @@ links:
   repository: https://github.com/aaronkwc/DenoIST
 info:
   preferred_normalization: counts
+  # with and without the molecule positions (they differ only on datasets that have them)
+  variants:
+    denoist:
+      use_transcripts: true
+    denoist_centroids:
+      use_transcripts: false
   # the test runs on six datasets within the time limit of the CI
   test_arguments:
     n_inits: 2
@@ -48,6 +56,13 @@ arguments:
     type: double
     default: 0.6
     description: Posterior probability of contamination above which a gene's counts are removed.
+  - name: "--use_transcripts"
+    type: boolean
+    default: true
+    description: |
+      Use the positions of the training molecules if the dataset has them (Xenium; in
+      `uns['transcripts']` of the training data). Otherwise, and for molecules without a position,
+      every molecule is placed at the centroid of its cell.
 resources:
   - type: r_script
     path: script.R

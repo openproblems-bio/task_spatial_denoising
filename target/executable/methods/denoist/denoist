@@ -463,9 +463,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods denoist"
-LABEL org.opencontainers.image.created="2026-12-09T07:42:10Z"
+LABEL org.opencontainers.image.created="2026-12-09T15:09:42Z"
 LABEL org.opencontainers.image.source="https://github.com/aaronkwc/DenoIST"
-LABEL org.opencontainers.image.revision="de1c400592195e3c7d05d2bc80db295017402ecc"
+LABEL org.opencontainers.image.revision="9be279f096117e6fa5715617d8e48cd13856e4c7"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -594,13 +594,16 @@ function ViashHelp {
   echo "genes assigned to contamination are set to 0; the rest are kept as observed."
   echo ""
   echo "DenoIST estimates the background from the positions of individual transcripts."
-  echo "The task files"
-  echo "only have counts per cell, so every molecule of a cell is placed at the cell's"
-  echo "centroid, which"
-  echo "makes the background the density of molecules in areas without cells. DenoIST is"
-  echo "designed for"
-  echo "imaging-based assays (Xenium, CosMx, MERFISH), but runs on any data with"
-  echo "coordinates."
+  echo "For datasets with"
+  echo "molecule positions (Xenium), the training data has the positions of its"
+  echo "molecules, including"
+  echo "those outside cells, and DenoIST uses them (\`denoist\`). Otherwise, and in the"
+  echo "\`denoist_centroids\`"
+  echo "variant, every molecule of a cell is placed at the cell's centroid, which makes"
+  echo "the background the"
+  echo "density of molecules in areas without cells. DenoIST is designed for"
+  echo "imaging-based assays"
+  echo "(Xenium, CosMx, MERFISH), but runs on any data with coordinates."
   echo ""
   echo "Arguments:"
   echo "    --input_train"
@@ -652,6 +655,15 @@ function ViashHelp {
   echo "        default: 0.6"
   echo "        Posterior probability of contamination above which a gene's counts are"
   echo "        removed."
+  echo ""
+  echo "    --use_transcripts"
+  echo "        type: boolean"
+  echo "        default: true"
+  echo "        Use the positions of the training molecules if the dataset has them"
+  echo "        (Xenium; in"
+  echo "        \`uns['transcripts']\` of the training data). Otherwise, and for molecules"
+  echo "        without a position,"
+  echo "        every molecule is placed at the centroid of its cell."
   echo ""
   echo "Viash built in Computational Requirements:"
   echo "    ---cpus=INT"
@@ -778,6 +790,17 @@ while [[ $# -gt 0 ]]; do
         --posterior_cutoff=*)
             [ -n "$VIASH_PAR_POSTERIOR_CUTOFF" ] && ViashError Bad arguments for option \'--posterior_cutoff=*\': \'$VIASH_PAR_POSTERIOR_CUTOFF\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_POSTERIOR_CUTOFF=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --use_transcripts)
+            [ -n "$VIASH_PAR_USE_TRANSCRIPTS" ] && ViashError Bad arguments for option \'--use_transcripts\': \'$VIASH_PAR_USE_TRANSCRIPTS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_USE_TRANSCRIPTS="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --use_transcripts. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --use_transcripts=*)
+            [ -n "$VIASH_PAR_USE_TRANSCRIPTS" ] && ViashError Bad arguments for option \'--use_transcripts=*\': \'$VIASH_PAR_USE_TRANSCRIPTS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_USE_TRANSCRIPTS=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         ---engine)
@@ -993,6 +1016,9 @@ fi
 if [ -z ${VIASH_PAR_POSTERIOR_CUTOFF+x} ]; then
   VIASH_PAR_POSTERIOR_CUTOFF="0.6"
 fi
+if [ -z ${VIASH_PAR_USE_TRANSCRIPTS+x} ]; then
+  VIASH_PAR_USE_TRANSCRIPTS="true"
+fi
 
 # check whether required files exist
 if [ ! -z "$VIASH_PAR_INPUT_TRAIN" ] && [ ! -e "$VIASH_PAR_INPUT_TRAIN" ]; then
@@ -1028,6 +1054,12 @@ fi
 if [[ -n "$VIASH_PAR_POSTERIOR_CUTOFF" ]]; then
   if ! [[ "$VIASH_PAR_POSTERIOR_CUTOFF" =~ ^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$ ]]; then
     ViashError '--posterior_cutoff' has to be a double. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+fi
+if [[ -n "$VIASH_PAR_USE_TRANSCRIPTS" ]]; then
+  if ! [[ "$VIASH_PAR_USE_TRANSCRIPTS" =~ ^(true|True|TRUE|false|False|FALSE|yes|Yes|YES|no|No|NO)$ ]]; then
+    ViashError '--use_transcripts' has to be a boolean. Use "--help" to get more information on the parameters.
     exit 1
   fi
 fi
@@ -1203,7 +1235,8 @@ par <- list(
   "nbins" = $( if [ ! -z ${VIASH_PAR_NBINS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_NBINS" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
   "max_genes" = $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_MAX_GENES" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
   "n_inits" = $( if [ ! -z ${VIASH_PAR_N_INITS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_N_INITS" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
-  "posterior_cutoff" = $( if [ ! -z ${VIASH_PAR_POSTERIOR_CUTOFF+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_POSTERIOR_CUTOFF" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi )
+  "posterior_cutoff" = $( if [ ! -z ${VIASH_PAR_POSTERIOR_CUTOFF+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_POSTERIOR_CUTOFF" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
+  "use_transcripts" = $( if [ ! -z ${VIASH_PAR_USE_TRANSCRIPTS+x} ]; then echo -n "as.logical(toupper('"; echo -n "$VIASH_PAR_USE_TRANSCRIPTS" | sed "s#['\\]#\\\\&#g"; echo "'))"; else echo NULL; fi )
 )
 meta <- list(
   "name" = $( if [ ! -z ${VIASH_META_NAME+x} ]; then echo -n "'"; echo -n "$VIASH_META_NAME" | sed "s#['\\]#\\\\&#g"; echo "'"; else echo NULL; fi ),
@@ -1262,15 +1295,42 @@ if (!is.null(par\$max_genes) && par\$max_genes < nrow(mat)) {
   mat <- mat[order(Matrix::rowSums(mat), decreasing = TRUE)[seq_len(par\$max_genes)], , drop = FALSE]
 }
 
-cat(">> Transcripts at cell centroids\\n")
-# one row per molecule, placed at the centroid of its cell
-nz <- summary(as(mat, "TsparseMatrix"))
-reps <- rep(seq_len(nrow(nz)), nz\$x)
-tx <- data.frame(
-  x = coords[nz\$j[reps], 1],
-  y = coords[nz\$j[reps], 2],
-  gene = rownames(mat)[nz\$i[reps]]
-)
+# one row per molecule: the real positions of the training molecules if the dataset has them
+# (Xenium), and the centroid of its cell for the others
+centroid_molecules <- function(counts) {
+  nz <- summary(as(counts, "TsparseMatrix"))
+  nz <- nz[nz\$x > 0, , drop = FALSE]
+  reps <- rep(seq_len(nrow(nz)), nz\$x)
+  data.frame(
+    x = coords[nz\$j[reps], 1],
+    y = coords[nz\$j[reps], 2],
+    gene = rownames(counts)[nz\$i[reps]],
+    qv = rep(40, length(reps))
+  )
+}
+
+positions <- if (isTRUE(par\$use_transcripts)) read_train_transcripts(par\$input_train) else NULL
+if (is.null(positions)) {
+  cat(">> Transcripts at cell centroids\\n")
+  tx <- centroid_molecules(mat)
+} else {
+  positions <- positions[positions\$gene %in% rownames(mat), , drop = FALSE]
+  in_cell <- positions\$cell != ""
+  # molecules of each cell and gene that have a position
+  placed <- Matrix::sparseMatrix(
+    i = match(positions\$gene[in_cell], rownames(mat)),
+    j = match(positions\$cell[in_cell], colnames(mat)),
+    x = 1, dims = dim(mat)
+  )
+  missing <- mat - placed
+  missing[missing < 0] <- 0
+  tx <- rbind(
+    data.frame(x = positions\$x, y = positions\$y, gene = positions\$gene, qv = positions\$qv),
+    centroid_molecules(missing)
+  )
+  cat(">> Molecule positions:", sum(in_cell), "in cells,", sum(!in_cell), "outside cells,",
+      sum(missing), "at cell centroids\\n")
+}
 
 ncores <- if (is.null(meta\$cpus)) parallel::detectCores() else meta\$cpus
 cat(">> Run DenoIST on", ncores, "cores\\n")

@@ -116,6 +116,15 @@ argument_groups:
           type: "string"
           description: "The organism of the sample in the dataset."
           required: false
+        - type: "object"
+          name: "transcripts"
+          description: "Positions of the training molecules, for datasets with molecule\
+            \ positions (e.g. Xenium):\na data frame with the observation (`cell`,\
+            \ empty outside the observations), the gene\n(`gene`), the position (`x`,\
+            \ `y`, in the coordinates of `obsm['spatial']`) and the quality\nvalue\
+            \ (`qv`). It holds no held-out molecules. Methods may use it or ignore\
+            \ it.\n"
+          required: false
     example:
     - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/train.anndata.zarr"
     must_exist: true
@@ -444,7 +453,12 @@ description: "Prepares a common spatial dataset for the task and splits its mole
   \ in the training data), for metrics that compare\n   cells of the same or of different\
   \ types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise\
   \ `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']`\
-  \ says which (`labels` or `clusters`).\n"
+  \ says which (`labels` or `clusters`).\nIf the input is a SpatialData store with\
+  \ molecule positions (`points/transcripts`, e.g. Xenium),\nthe training data also\
+  \ gets the positions of its molecules (`uns['transcripts']`): for each\nobservation\
+  \ and gene, as many of its molecules as it has training counts, chosen at random,\
+  \ and\nthe molecules outside the observations, thinned like the counts. Held-out\
+  \ molecules are never\nincluded.\n"
 test_resources:
 - type: "python_script"
   path: "test_component.py"
@@ -532,6 +546,7 @@ engines:
     user: false
     packages:
     - "scikit-learn"
+    - "pyarrow"
     upgrade: true
   - type: "docker"
     env:
@@ -549,7 +564,7 @@ build_info:
   output: "target/nextflow/data_processors/process_dataset"
   executable: "target/nextflow/data_processors/process_dataset/main.nf"
   viash_version: "0.9.7"
-  git_commit: "de1c400592195e3c7d05d2bc80db295017402ecc"
+  git_commit: "9be279f096117e6fa5715617d8e48cd13856e4c7"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
 package_config:
   name: "task_spatial_denoising"
