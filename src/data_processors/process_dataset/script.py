@@ -129,7 +129,7 @@ if "dataset_organism" in adata.uns:
 
 # molecule positions of the training set, for methods that use them (not with simulated spillover,
 # which moves counts, not molecules)
-if transcripts is not None and not (par["spillover_frac"] and par["spillover_frac"] > 0):
+if transcripts is not None and not par.get("spillover_frac"):
   tx_train = training_transcripts(
     transcripts, X_train, output_train.obs_names, output_train.var_names, adata.obsm["spatial"][:, :2],
     par["train_frac"], rng,
