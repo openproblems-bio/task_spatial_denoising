@@ -123,6 +123,14 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
   --key hackathon/spatial_denoising/my_dataset.spatialdata.zarr --dry-run
 ```
 
+## Latest results
+
+[![Leaderboard](results/latest/leaderboard.png)](results/latest/README.md)
+
+The leaderboard of the latest benchmark run on `main`, with scores scaled between the controls as
+on the OpenProblems website. See [results/latest](results/latest/README.md) for the run, how to
+read it and the full table of scores.
+
 ## Results in GitHub Actions
 
 You don't need to run the benchmark yourself. The **Benchmark** workflow runs every method and

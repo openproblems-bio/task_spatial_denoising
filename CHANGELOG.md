@@ -2,6 +2,9 @@
 
 ## NEW FUNCTIONALITY
 
+* `results/latest/`: a leaderboard of the latest benchmark run in the style of the OpenProblems
+  website (`scripts/run_benchmark/plot_leaderboard.py`), linked from the README.
+
 * `alra_no_rescale`: ALRA without its final rescaling step, which inflated values and scored worse
   than no denoising on the squared-error metrics on the test datasets.
 
