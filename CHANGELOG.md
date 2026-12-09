@@ -2,6 +2,9 @@
 
 ## NEW FUNCTIONALITY
 
+* Simulated spillover at the molecule level for datasets with molecule positions: the training
+  molecules nearest to another cell are reassigned to it (`uns['spillover_mode']`: `molecules`).
+
 * Molecule positions: for SpatialData inputs with `points/transcripts` (Xenium), the training data
   gets the positions of its molecules (`uns['transcripts']`; held-out molecules never included).
   DenoIST uses them; the `denoist_centroids` variant places every molecule at its cell's centre.

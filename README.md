@@ -172,8 +172,9 @@ GitHub's runners and uses a GPU.
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
 the first ring of 6 spots, as in SpotClean's model of spot swapping), and the held-out molecules
-are left as they are
-(`--spillover_frac` in `process_dataset`). The run page compares each method's scores with and
+are left as they are (`--spillover_frac` in `process_dataset`). On datasets with molecule
+positions (Xenium), the molecules nearest to another cell are reassigned to it instead, as a
+misplaced segmentation boundary would. The run page compares each method's scores with and
 without it. Real spillover is in both halves of the split; this added spillover is in the training
 half only, so a method that removes it should score better. In practice it changes the molecular
 cross-validation scores very little (most neighbours are the same cell type), and the marker
