@@ -7,6 +7,11 @@
   molecular cross-validation can score how well methods remove molecules from the wrong cell. The
   Benchmark workflow also runs every dataset with 20% spillover (`<id>_spillover20`, twelve jobs),
   and the summary compares each method with and without it.
+* Method: `celltype_spatial_smoothing`, spatial smoothing over nearby observations of the same
+  k-means cluster of the training counts, so that smoothing does not mix cell types.
+* Metric: `spatial_contrast_within_type`, as `spatial_contrast` but contrasting each observation
+  only with nearby neighbours of the same cell type, so it scores whether a method keeps variation
+  within a cell type across neighbourhoods.
 * Metric: `marker_leakage` (foreign-marker removal and own-marker retention on cells bordering
   another cell type, relative to no denoising). Markers come from the spatial data itself
   (3-fold enrichment over every other type, detected in at least 10% of the type), not from a
@@ -15,6 +20,18 @@
 * The solution stores cell types (`obs['cell_type']`, never in the training data) for metrics:
   the dataset's labels (`--obs_cell_type`), or k-means clusters of the observed counts
   (`--n_cell_type_clusters`, default 8) if it has none; `uns['cell_type_source']` says which.
+* The Benchmark workflow no longer runs on pull requests (only on `main` and by hand);
+  `scripts/run_benchmark/cloud/` benchmarks a branch on a cloud machine instead.
+* `results/latest/`: a leaderboard of the latest benchmark run in the style of the OpenProblems
+  website (`scripts/run_benchmark/plot_leaderboard.py`), linked from the README.
+
+* `alra_no_rescale`: ALRA without its final rescaling step, which inflated values and scored worse
+  than no denoising on the squared-error metrics on the test datasets.
+
+* Method: `truncated_svd`, a rank-k approximation of the sqrt-normalised counts, using ALRA's
+  `choose_k` and its unthresholded matrix (ALRA without thresholding and rescaling).
+
+* README: a table describing each method.
 
 * Initial task structure, based on `task_template` (viash 0.9.7, AnnData zarr files, json scores).
 

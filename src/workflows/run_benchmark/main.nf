@@ -14,9 +14,11 @@ methods = [
   no_denoising,
   shuffled_denoising,
   spatial_knn_smoothing,
+  celltype_spatial_smoothing,
   expression_knn_smoothing,
   magic,
   alra,
+  truncated_svd,
   saver,
   scvi,
   resolvi,
@@ -30,6 +32,7 @@ metrics = [
   mcv,
   mcv_spatial_knn,
   spatial_contrast,
+  spatial_contrast_within_type,
   marker_leakage
 ]
 

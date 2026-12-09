@@ -1,0 +1,4 @@
+#!/bin/bash
+# Adds ~/cloud.config to every `nextflow run`, whatever branch's scripts call it.
+if [ "${1:-}" = "run" ]; then exec /usr/local/bin/nextflow "$@" -c "$HOME/cloud.config"; fi
+exec /usr/local/bin/nextflow "$@"

@@ -2,20 +2,13 @@ name: Benchmark
 
 # Runs every method and metric on the test datasets and shows the scores on the run page (summary)
 # and as a downloadable artifact. The test datasets are those hosted by OpenProblems plus crops of
-# larger OpenProblems datasets (scripts/create_test_resources/crop_datasets.yaml), each also with
-# simulated spillover. They are shared by several jobs, which run in parallel. Runs on pull
-# requests that change a component, on main after such a change, and by hand (Actions > Benchmark
-# > Run workflow).
+# larger OpenProblems datasets (scripts/create_test_resources/crop_datasets.yaml), each also
+# with simulated spillover. They are shared by several jobs, which run in parallel. Runs on main after a change to a component, and by hand
+# (Actions > Benchmark > Run workflow). Pull requests are tested by the Test workflow; benchmark
+# them on a cloud machine (scripts/run_benchmark/cloud).
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "src/**"
-      - "_viash.yaml"
-      - "scripts/run_benchmark/**"
-      - "scripts/create_test_resources/**"
-      - ".github/workflows/benchmark.yaml"
   push:
     branches: [main]
     paths:
