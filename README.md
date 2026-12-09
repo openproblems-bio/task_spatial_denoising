@@ -41,7 +41,7 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 | SAVER | empirical Bayes recovery of expression, using other genes as predictors |
 | scVI | posterior mean expression from a variational autoencoder |
 | resolVI | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
-| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data |
+| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium); `denoist_centroids` places every molecule at its cell's centre |
 | biPCA | rescales counts so the noise is homoscedastic, then shrinks the singular values |
 | MIST | region-specific low-rank imputation of zeros |
 | Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
@@ -188,10 +188,10 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
   markers are partly real and partly swapped from neighbouring spots; simulated spillover between
   spots gives the known answer. SpotClean, a Visium decontamination method, estimates contamination
   from the capture spots that tissue does not cover; the datasets here keep only spots under tissue.
-- **Molecule positions.** Methods get one position per cell, so DenoIST sees every molecule at its
-  cell's centre. The two hosted Xenium test datasets and the Xenium kidney crop have the positions
-  of the molecules, which would let DenoIST use them and allow distorting the segmentation on
-  purpose.
+- **Molecule positions.** For the two hosted Xenium test datasets, methods also get the positions
+  of the training molecules (`uns['transcripts']`); DenoIST removes far more with them. They would
+  also allow distorting the segmentation on purpose. The Xenium kidney crop has positions too, but
+  the benchmark crops do not carry them yet.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
 - **Component tests** use the six hosted test datasets only, not the cropped datasets that the

@@ -2,6 +2,10 @@
 
 ## NEW FUNCTIONALITY
 
+* Molecule positions: for SpatialData inputs with `points/transcripts` (Xenium), the training data
+  gets the positions of its molecules (`uns['transcripts']`; held-out molecules never included).
+  DenoIST uses them; the `denoist_centroids` variant places every molecule at its cell's centre.
+
 * Method: `celltype_spatial_smoothing`, spatial smoothing over nearby observations of the same
   k-means cluster of the training counts, so that smoothing does not mix cell types.
 * Metric: `spatial_contrast_within_type`, as `spatial_contrast` but contrasting each observation
