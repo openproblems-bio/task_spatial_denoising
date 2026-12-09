@@ -2,6 +2,8 @@
 
 ## NEW FUNCTIONALITY
 
+* Method: `celltype_spatial_smoothing`, spatial smoothing over nearby observations of the same
+  k-means cluster of the training counts, so that smoothing does not mix cell types.
 * Metric: `spatial_contrast_within_type`, as `spatial_contrast` but contrasting each observation
   only with nearby neighbours of the same cell type, so it scores whether a method keeps variation
   within a cell type across neighbourhoods.

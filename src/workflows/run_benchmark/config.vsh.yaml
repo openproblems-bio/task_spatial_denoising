@@ -142,6 +142,7 @@ dependencies:
   - name: control_methods/no_denoising
   - name: control_methods/shuffled_denoising
   - name: methods/spatial_knn_smoothing
+  - name: methods/celltype_spatial_smoothing
   - name: methods/expression_knn_smoothing
   - name: methods/magic
   - name: methods/alra

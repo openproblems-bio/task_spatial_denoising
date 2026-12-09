@@ -44,6 +44,7 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 | MIST | region-specific low-rank imputation of zeros |
 | Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
 | Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
+| Cell-type-aware spatial smoothing | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
 | Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |
 
 Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-out counts),
