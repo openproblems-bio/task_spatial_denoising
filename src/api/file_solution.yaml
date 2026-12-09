@@ -83,3 +83,7 @@ info:
         name: cell_type_source
         description: Where `obs['cell_type']` comes from, `labels` or `clusters`.
         required: false
+      - type: string
+        name: spillover_mode
+        description: How spillover was simulated, `molecules` (molecules near a cell edge reassigned), `counts` (counts moved to neighbours) or `none`.
+        required: false

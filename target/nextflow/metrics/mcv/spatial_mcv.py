@@ -146,6 +146,48 @@ def training_transcripts(tx, train_counts, obs_names, var_names, coords, train_f
   return pd.concat([chosen, outside], ignore_index=True)
 
 
+def move_edge_molecules(tx, counts, obs_names, var_names, coords, frac):
+  """Simulate segmentation errors: reassign the training molecules nearest to another cell.
+
+  For each training molecule with a position (`tx`, from `training_transcripts`), the ratio of its
+  distance to its own cell's centre and to the nearest other cell's centre says how close it is to
+  the edge between them. The molecules with the highest ratio, `frac` of the training counts in
+  all, are reassigned to that other cell, as a segmentation that draws the boundary in the wrong
+  place would. Their positions do not change. Returns the new training counts, the molecules with
+  their new cells, and the median ratio of the moved molecules.
+  """
+  import pandas as pd
+  from scipy.spatial import cKDTree
+
+  obs_index = pd.Index(np.asarray(obs_names).astype(str))
+  var_index = pd.Index(np.asarray(var_names).astype(str))
+  tx = tx.reset_index(drop=True).copy()
+  idx = np.where(tx["cell"].to_numpy() != "")[0]
+  ci = obs_index.get_indexer(tx["cell"].to_numpy()[idx])
+  gi = var_index.get_indexer(tx["gene"].to_numpy()[idx])
+  ok = (ci >= 0) & (gi >= 0)
+  idx, ci, gi = idx[ok], ci[ok], gi[ok]
+  coords = np.asarray(coords, dtype=float)[:, :2]
+  pos = tx[["x", "y"]].to_numpy(float)[idx]
+  dist, nn = cKDTree(coords).query(pos, k=2)
+  own_first = nn[:, 0] == ci
+  other = np.where(own_first, nn[:, 1], nn[:, 0])
+  d_other = np.where(own_first, dist[:, 1], dist[:, 0])
+  ratio = np.linalg.norm(pos - coords[ci], axis=1) / np.maximum(d_other, 1e-12)
+  n_move = int(min(round(frac * float(counts.sum())), len(idx)))
+  move = np.argsort(-ratio, kind="stable")[:n_move]
+  delta = sp.csr_matrix(
+    (np.concatenate([-np.ones(n_move), np.ones(n_move)]),
+     (np.concatenate([ci[move], other[move]]), np.concatenate([gi[move], gi[move]]))),
+    shape=counts.shape,
+  )
+  counts = to_csr_int(sp.csr_matrix(counts) + delta)
+  cells = tx["cell"].to_numpy(dtype=object)
+  cells[idx[move]] = np.asarray(obs_index)[other[move]]
+  tx["cell"] = cells
+  return counts, tx, float(np.median(ratio[move])) if n_move else float("nan")
+
+
 def spatial_coordinates(adata, obsm_key="spatial"):
   """The (n_obs, 2) spatial coordinates: `obsm[obsm_key]`, or else a pair of `obs` columns."""
   if obsm_key in adata.obsm:

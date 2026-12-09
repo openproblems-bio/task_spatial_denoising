@@ -3335,6 +3335,12 @@ meta = [
                   "name" : "cell_type_source",
                   "description" : "Where `obs['cell_type']` comes from, `labels` or `clusters`.",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spillover_mode",
+                  "description" : "How spillover was simulated, `molecules` (molecules near a cell edge reassigned), `counts` (counts moved to neighbours) or `none`.",
+                  "required" : false
                 }
               ]
             }
@@ -3575,7 +3581,7 @@ meta = [
   ],
   "label" : "Molecular cross-validation split",
   "summary" : "Split the molecules of each cell or spot into training and held-out sets.",
-  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only: a\n   fraction of each observation's training molecules is moved to its `--spillover_k` nearest\n   spatial neighbours, mostly to the closest ones (`--spillover_kernel`). The held-out counts\n   are not changed, so molecular cross-validation penalises a method that keeps the moved\n   molecules and rewards one that removes them. Real\n   spillover (segmentation errors, molecules from cells above or below the section) is in both\n   halves and cannot be seen by molecular cross-validation; this added spillover can.\n6. Genes without any training counts are removed.\n7. Cell types are stored in the solution (never in the training data), for metrics that compare\n   cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']` says which (`labels` or `clusters`).\nIf the input is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),\nthe training data also gets the positions of its molecules (`uns['transcripts']`): for each\nobservation and gene, as many of its molecules as it has training counts, chosen at random, and\nthe molecules outside the observations, thinned like the counts. Held-out molecules are never\nincluded.\n",
+  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only; the\n   held-out counts are not changed. With molecule positions (see below), the training molecules\n   nearest to another cell (relative to their own cell's centre), `--spillover_frac` of the\n   training counts, are reassigned to that cell, as a misplaced segmentation boundary would. Without\n   positions, that fraction of each observation's training molecules is moved to its\n   `--spillover_k` nearest neighbours, mostly to the closest ones (`--spillover_kernel`).\n   `uns['spillover_mode']` of the solution says which (`molecules` or `counts`).\n6. Genes without any training counts are removed.\n7. Cell types are stored in the solution (never in the training data), for metrics that compare\n   cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']` says which (`labels` or `clusters`).\nIf the input is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),\nthe training data also gets the positions of its molecules (`uns['transcripts']`): for each\nobservation and gene, as many of its molecules as it has training counts, chosen at random, and\nthe molecules outside the observations, thinned like the counts. Held-out molecules are never\nincluded.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3719,7 +3725,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "9be279f096117e6fa5715617d8e48cd13856e4c7",
+    "git_commit" : "1c070e70ef66875d7f68f2454acc9c7ef7505ae2",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3886,6 +3892,7 @@ from spatial_mcv import (
   read_anndata,
   read_transcripts,
   training_transcripts,
+  move_edge_molecules,
   spatial_coordinates,
   spatial_crop,
   split_negative_binomial,
@@ -3944,9 +3951,27 @@ else:
   print(f">> NB size parameter b ({par['nb_dispersion']}): median {np.median(b):.3g}, IQR {np.quantile(b, 0.25):.3g} to {np.quantile(b, 0.75):.3g}", flush=True)
   X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng, b=b)
 
+# molecule positions of the training set, for methods that use them (datasets with positions only)
+tx_train = None
+if transcripts is not None:
+  tx_train = training_transcripts(
+    transcripts, X_train, adata.obs_names, adata.var_names, adata.obsm["spatial"][:, :2], par["train_frac"], rng,
+  )
+
+spillover_mode = "none"
 if par["spillover_frac"] and par["spillover_frac"] > 0:
-  print(f">> Moving {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours ({par['spillover_kernel']} weights)", flush=True)
-  X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng, kernel=par["spillover_kernel"])
+  if tx_train is not None:
+    # with molecule positions: the molecules nearest to another cell are assigned to it
+    X_train, tx_train, ratio = move_edge_molecules(
+      tx_train, X_train, adata.obs_names, adata.var_names, adata.obsm["spatial"][:, :2], par["spillover_frac"],
+    )
+    spillover_mode = "molecules"
+    print(f">> Reassigned {par['spillover_frac']:.0%} of the training molecules, those nearest to another cell, "
+          f"to that cell (median distance ratio own / other centre {ratio:.2f})", flush=True)
+  else:
+    X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng, kernel=par["spillover_kernel"])
+    spillover_mode = "counts"
+    print(f">> Moved {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours ({par['spillover_kernel']} weights)", flush=True)
 
 is_expressed = np.asarray(X_train.sum(axis=0)).ravel() > 0
 print(f">> Removing {(~is_expressed).sum()} genes without training counts", flush=True)
@@ -3984,17 +4009,12 @@ output_train = ad.AnnData(
 if "dataset_organism" in adata.uns:
   output_train.uns["dataset_organism"] = adata.uns["dataset_organism"]
 
-# molecule positions of the training set, for methods that use them (not with simulated spillover,
-# which moves counts, not molecules)
-if transcripts is not None and not par.get("spillover_frac"):
-  tx_train = training_transcripts(
-    transcripts, X_train, output_train.obs_names, output_train.var_names, adata.obsm["spatial"][:, :2],
-    par["train_frac"], rng,
-  )
-  in_cells = (tx_train["cell"] != "").sum()
+if tx_train is not None:
+  tx_out = tx_train[tx_train["gene"].isin(output_train.var_names)].reset_index(drop=True)
+  in_cells = int((tx_out["cell"] != "").sum())
   print(f">> Training molecules with positions: {in_cells} in observations ({in_cells / max(int(X_train.sum()), 1):.0%} "
-        f"of the training counts), {len(tx_train) - in_cells} outside", flush=True)
-  output_train.uns["transcripts"] = tx_train
+        f"of the training counts), {len(tx_out) - in_cells} outside", flush=True)
+  output_train.uns["transcripts"] = tx_out
 
 output_solution = ad.AnnData(
   # the training counts are stored with the solution, so that metrics can compare a prediction
@@ -4010,6 +4030,7 @@ output_solution = ad.AnnData(
     "train_sum": int(X_train.sum()),
     "train_frac": float(par["train_frac"]),
     "spillover_frac": float(par["spillover_frac"] or 0),
+    "spillover_mode": spillover_mode,
     "cell_type_source": cell_type_source,
     "split_method": par["split_method"] + (f"_{par['nb_dispersion']}" if par["split_method"] == "negative_binomial" else ""),
   },

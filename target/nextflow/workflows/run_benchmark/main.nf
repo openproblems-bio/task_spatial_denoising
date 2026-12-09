@@ -3225,6 +3225,12 @@ meta = [
                   "name" : "cell_type_source",
                   "description" : "Where `obs['cell_type']` comes from, `labels` or `clusters`.",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "spillover_mode",
+                  "description" : "How spillover was simulated, `molecules` (molecules near a cell edge reassigned), `counts` (counts moved to neighbours) or `none`.",
+                  "required" : false
                 }
               ]
             }
@@ -3578,7 +3584,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "9be279f096117e6fa5715617d8e48cd13856e4c7",
+    "git_commit" : "1c070e70ef66875d7f68f2454acc9c7ef7505ae2",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
