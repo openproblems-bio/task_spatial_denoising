@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods resolvi"
-LABEL org.opencontainers.image.created="2026-12-09T04:43:39Z"
+LABEL org.opencontainers.image.created="2026-12-09T04:47:10Z"
 LABEL org.opencontainers.image.source="https://github.com/scverse/scvi-tools"
-LABEL org.opencontainers.image.revision="3ddb8fa67efdeb537b0f68bca2fa4af6401859c0"
+LABEL org.opencontainers.image.revision="8cb371458600eacaef6967b3ec57cfd9240d98ee"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
