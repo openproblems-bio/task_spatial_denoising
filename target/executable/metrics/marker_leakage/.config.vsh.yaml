@@ -1,0 +1,426 @@
+name: "marker_leakage"
+namespace: "metrics"
+version: "build_main"
+argument_groups:
+- name: "Arguments"
+  arguments:
+  - type: "file"
+    name: "--input_solution"
+    label: "Solution"
+    summary: "The held-out molecules of each cell or spot, used to evaluate the denoised\
+      \ training data."
+    info:
+      format:
+        type: "anndata_zarr"
+        layers:
+        - type: "integer"
+          name: "counts"
+          description: "Held-out test counts, the observed counts minus the training\
+            \ counts."
+          required: true
+        - type: "integer"
+          name: "train_counts"
+          description: "The training counts (the same as `counts` of the training\
+            \ data). Used by metrics to score\nthe no-denoising baseline on the same\
+            \ dataset and spatial scale as the prediction.\n"
+          required: true
+        obs:
+        - type: "string"
+          name: "assay"
+          description: "Name of the spatial assay (e.g. Visium, MERFISH)."
+          required: false
+        - type: "string"
+          name: "cell_type"
+          description: "Cell type of each observation: the dataset's labels, or clusters\
+            \ of the observed counts\nif it has none (see `uns['cell_type_source']`).\
+            \ Only for metrics; methods never see it.\n"
+          required: false
+        obsm:
+        - type: "double"
+          name: "spatial"
+          description: "Spatial coordinates of the observations, in the format `x,\
+            \ y`."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - name: "dataset_name"
+          type: "string"
+          description: "Nicely formatted name."
+          required: true
+        - type: "string"
+          name: "dataset_url"
+          description: "Link to the original source of the dataset."
+          required: false
+        - name: "dataset_reference"
+          type: "string"
+          description: "Bibtex reference of the paper in which the dataset was published."
+          required: false
+          multiple: true
+        - name: "dataset_summary"
+          type: "string"
+          description: "Short description of the dataset."
+          required: true
+        - name: "dataset_description"
+          type: "string"
+          description: "Long description of the dataset."
+          required: true
+        - name: "dataset_organism"
+          type: "string"
+          description: "The organism of the sample in the dataset."
+          required: false
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used. Always `counts` in this task."
+          required: true
+        - type: "integer"
+          name: "train_sum"
+          description: "The total number of counts in the training data."
+          required: true
+        - type: "double"
+          name: "train_frac"
+          description: "The expected fraction of molecules assigned to the training\
+            \ data."
+          required: true
+        - type: "string"
+          name: "cell_type_source"
+          description: "Where `obs['cell_type']` comes from, `labels` or `clusters`."
+          required: false
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/solution.anndata.zarr"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "file"
+    name: "--input_prediction"
+    label: "Denoised data"
+    summary: "The denoised training data as output by a method."
+    description: "The denoised expression of every cell or spot and gene of the training\
+      \ data, in the same order.\nValues must be non-negative and on the scale of\
+      \ the training counts (i.e. expected training\ncounts, not log-transformed or\
+      \ library-size normalised); the metrics rescale them to the\nheld-out data.\n"
+    info:
+      format:
+        type: "anndata_zarr"
+        layers:
+        - type: "double"
+          name: "denoised"
+          description: "Denoised expression, on the scale of the training counts."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used"
+          required: true
+        - type: "string"
+          name: "method_id"
+          description: "A unique identifier for the method"
+          required: true
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/prediction.anndata.zarr"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "file"
+    name: "--output"
+    label: "Score"
+    summary: "File indicating the score of a metric."
+    info:
+      format:
+        type: "json"
+        keys:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used"
+          required: true
+        - type: "string"
+          name: "method_id"
+          description: "A unique identifier for the method"
+          required: true
+        - type: "string"
+          name: "metric_ids"
+          description: "One or more unique metric identifiers"
+          multiple: true
+          required: true
+        - type: "double"
+          name: "metric_values"
+          description: "The metric values obtained for the given prediction. Must\
+            \ be of same length as 'metric_ids'."
+          multiple: true
+          required: true
+    example:
+    - "resources_test/task_spatial_denoising/visium_mouse_brain_coronal/score.json"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "output"
+    multiple: false
+    multiple_sep: ";"
+resources:
+- type: "python_script"
+  path: "script.py"
+  is_executable: true
+- type: "file"
+  path: "spatial_mcv.py"
+description: "Whether a method removes expression of other cell types' marker genes\
+  \ (spillover from\nneighbouring cells), without removing the cell's own markers.\n\
+  \nInspired by the double-positive metrics of the resolVI paper, but without a single-cell\n\
+  reference: marker genes are chosen from the spatial data itself, by cell type\n\
+  (`obs['cell_type']` of the solution: the dataset's labels, or clusters of the counts).\
+  \ A gene is\na marker of a type if its mean expression share (counts / total counts\
+  \ of the observation) in\nthat type is at least 3 times that in every other type,\
+  \ and it is detected in at least 10% of\nthat type's observations. Expression is\
+  \ measured on all observed counts (training plus\nheld-out). Types with fewer than\
+  \ 20 observations are left out. resolVI's cutoffs (detected in\nmore than 5% of\
+  \ one type and less than 1% of every other, in a single-cell reference) find\nalmost\
+  \ no markers in spatial data, where spillover makes markers detectable in neighbouring\
+  \ cells\nand gene panels are small.\n\nScores are computed on boundary observations,\
+  \ those with at least one neighbour of another type,\nwhere spillover happens (6\
+  \ nearest neighbours). For each, the foreign-marker share is the expression of the\
+  \ markers of\nother types divided by its total expression, and the own-marker share\
+  \ is that of its own type's\nmarkers. Both are compared with the training counts\
+  \ (no denoising). If fewer than two types have\nmarkers (e.g. spots that each mix\
+  \ several cell types), both scores are 0.\n\nUnlike the resolVI paper, which counts\
+  \ double-positive cells, this uses expression shares,\nbecause predictions are continuous\
+  \ and are not zero where a gene is absent.\n"
+test_resources:
+- type: "python_script"
+  path: "test_component.py"
+  is_executable: true
+- type: "file"
+  path: "spatial_mcv.py"
+- type: "python_script"
+  path: "check_config.py"
+  is_executable: true
+- type: "file"
+  path: "resources_test/common/mouse_brain_coronal"
+  dest: "resources_test/common/mouse_brain_coronal"
+- type: "file"
+  path: "resources_test/common/mouse_brain_xenium"
+  dest: "resources_test/common/mouse_brain_xenium"
+- type: "file"
+  path: "resources_test/common/vannan2025_lung_xenium"
+  dest: "resources_test/common/vannan2025_lung_xenium"
+- type: "file"
+  path: "resources_test/common/slidetags_human_cortex"
+  dest: "resources_test/common/slidetags_human_cortex"
+- type: "file"
+  path: "resources_test/common/whole_brain_atlas_test"
+  dest: "resources_test/common/whole_brain_atlas_test"
+- type: "file"
+  path: "resources_test/common/spatialsimbench_mobnew"
+  dest: "resources_test/common/spatialsimbench_mobnew"
+info:
+  metrics:
+  - name: "marker_leakage_rel"
+    label: "Foreign-marker removal"
+    summary: "Fraction of the expression of other cell types' markers removed from\
+      \ boundary cells, relative to no denoising."
+    description: "1 - mean foreign-marker share (prediction) / mean foreign-marker\
+      \ share (training counts),\nover boundary observations. 0 is no change, 1 removes\
+      \ all foreign-marker expression,\nnegative adds it (e.g. by smoothing over neighbours\
+      \ of other types). Removing genes\nindiscriminately also scores high, so read\
+      \ it with `own_marker_retention_rel` and the\nmolecular cross-validation metrics.\n"
+    references:
+      doi: "10.1038/s41592-026-03212-9"
+    maximize: true
+    min: "-.inf"
+    max: 1
+  - name: "own_marker_retention_rel"
+    label: "Own-marker retention"
+    summary: "Change in the expression share of each boundary cell's own markers,\
+      \ relative to no denoising."
+    description: "mean own-marker share (prediction) / mean own-marker share (training\
+      \ counts) - 1, over\nboundary observations. 0 is no change, positive concentrates\
+      \ expression on the cell's own\nmarkers, negative removes them. A control for\
+      \ `marker_leakage_rel`.\n"
+    references:
+      doi: "10.1038/s41592-026-03212-9"
+    maximize: true
+    min: -1
+    max: "+.inf"
+  type: "metric"
+  type_info:
+    label: "Metric"
+    summary: "A metric comparing denoised training data to held-out molecules."
+    description: "A metric for evaluating denoised spatial data against the held-out\
+      \ molecules (solution).\n"
+status: "enabled"
+scope:
+  image: "public"
+  target: "public"
+repositories:
+- type: "github"
+  name: "openproblems"
+  repo: "openproblems-bio/openproblems"
+  tag: "build/main"
+license: "MIT"
+links:
+  repository: "https://github.com/openproblems-bio/task_spatial_denoising"
+  docker_registry: "ghcr.io"
+runners:
+- type: "executable"
+  id: "executable"
+  docker_setup_strategy: "ifneedbepullelsecachedbuild"
+- type: "nextflow"
+  id: "nextflow"
+  directives:
+    label:
+    - "midtime"
+    - "midmem"
+    - "midcpu"
+    tag: "$id"
+  auto:
+    simplifyInput: true
+    simplifyOutput: false
+    transcript: false
+    publish: false
+  config:
+    labels:
+      lowmem: "memory = 20.Gb"
+      midmem: "memory = 50.Gb"
+      highmem: "memory = 100.Gb"
+      lowcpu: "cpus = 5"
+      midcpu: "cpus = 15"
+      highcpu: "cpus = 30"
+      lowtime: "time = 1.h"
+      midtime: "time = 4.h"
+      hightime: "time = 8.h"
+      veryhightime: "time = 24.h"
+  debug: false
+  container: "docker"
+engines:
+- type: "docker"
+  id: "docker"
+  image: "openproblems/base_python:1"
+  namespace_separator: "/"
+  setup:
+  - type: "python"
+    user: false
+    packages:
+    - "scikit-learn"
+    upgrade: true
+  - type: "docker"
+    env:
+    - "ANNDATA_AUTO_SHARD_ZARR_V3=1"
+    - "OMP_NUM_THREADS=4"
+    - "OPENBLAS_NUM_THREADS=4"
+    - "MKL_NUM_THREADS=4"
+    - "NUMBA_NUM_THREADS=4"
+  entrypoint: []
+  cmd: null
+build_info:
+  config: "src/metrics/marker_leakage/config.vsh.yaml"
+  runner: "executable"
+  engine: "docker"
+  output: "target/executable/metrics/marker_leakage"
+  executable: "target/executable/metrics/marker_leakage/marker_leakage"
+  viash_version: "0.9.7"
+  git_commit: "92f8ae8d32616530dde2b86ac94ded7c31b81aaa"
+  git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
+package_config:
+  name: "task_spatial_denoising"
+  version: "build_main"
+  label: "Spatial Denoising"
+  summary: "Removing noise from spatial transcriptomics count data, evaluated with\
+    \ molecular cross-validation at multiple spatial scales"
+  description: "Spatial transcriptomics assays, whether sequencing-based (e.g. Visium,\
+    \ Slide-seq, Stereo-seq,\nDBiT-seq) or imaging-based (e.g. MERFISH, seqFISH, STARmap,\
+    \ Xenium), detect only a fraction of\nthe mRNA molecules in each cell or spot.\
+    \ Denoising (or imputation) methods aim to recover the\nunderlying expression\
+    \ profile of each observation, and spatially aware methods can additionally\n\
+    borrow information from neighbouring observations.\n\nSince independent ground\
+    \ truth is generally unavailable, this task relies on molecular\ncross-validation\
+    \ (MCV; [Batson et al., 2019](https://www.biorxiv.org/content/10.1101/786269v1)).\n\
+    The observed molecules of each cell or spot are partitioned into a *training*\
+    \ and a held-out\n*test* set. A method denoises the training counts, using the\
+    \ spatial coordinates where\napplicable, and the result is compared to the held-out\
+    \ counts. Under a Poisson sampling model\nthe two sets are conditionally independent\
+    \ given the true expression, so the loss against the\nheld-out counts estimates\
+    \ the loss against the true expression up to a constant.\n\nNext to MCV at single\
+    \ cell or spot resolution, the task evaluates recovery at multiple spatial\nscales:\
+    \ the denoised and held-out counts are aggregated over spatial k-nearest-neighbour\n\
+    neighbourhoods of increasing size before computing the loss. A local spatial contrast\
+    \ metric\nasks whether methods preserve differences between an observation and\
+    \ its neighbours rather than\nover-smoothing spatial structure.\n"
+  info:
+    image: "thumbnail.svg"
+    motivation: "This task extends the scRNA-seq denoising task into the spatial domain\
+      \ as part of the Space\nHack 5.0 hackathon (openproblems-bio/openproblems#959).\
+      \ Separating the two tasks allows the\nspatial version to incorporate spatial\
+      \ information, metrics that operate on spatial\nneighbourhoods, assay-specific\
+      \ preprocessing, and multiple spatial transcriptomics\ntechnologies. It also\
+      \ provides a resource for studying the identifiability and sampling\nassumptions\
+      \ behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.\n"
+    test_resources:
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/CawWOnTX7XllxCDD0002"
+      dest: "resources_test/common/mouse_brain_coronal"
+      strip_prefix: "resources_test/datasets/mouse_brain_coronal/"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/jdP9ZI04jewyArwg0001"
+      dest: "resources_test/common/mouse_brain_xenium"
+      strip_prefix: "resources_test/datasets/mouse_brain_xenium/"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001"
+      dest: "resources_test/common/vannan2025_lung_xenium"
+      strip_prefix: "resources_test/datasets/vannan2025_lung_xenium/"
+    - path: "lamin://openproblems-bio/openproblems-staging/collection/HSBpwpjgOudom6lY0000"
+      dest: "resources_test/common/slidetags_human_cortex"
+      strip_prefix: "resources_test/datasets/slidetags_human_cortex/"
+    - path: "lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000"
+      dest: "resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr"
+    - type: "s3"
+      path: "s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/"
+      dest: "resources_test/common/spatialsimbench_mobnew"
+  repositories:
+  - type: "github"
+    name: "openproblems"
+    repo: "openproblems-bio/openproblems"
+    tag: "build/main"
+  viash_version: "0.9.7"
+  source: "src"
+  target: "target"
+  config_mods:
+  - ".runners[.type == \"nextflow\"].config.labels := { lowmem : \"memory = 20.Gb\"\
+    , midmem : \"memory = 50.Gb\", highmem : \"memory = 100.Gb\", lowcpu : \"cpus\
+    \ = 5\", midcpu : \"cpus = 15\", highcpu : \"cpus = 30\", lowtime : \"time = 1.h\"\
+    , midtime : \"time = 4.h\", hightime : \"time = 8.h\", veryhightime : \"time =\
+    \ 24.h\" }\n.engines[.type == \"docker\"].setup += { type: \"docker\", env: [\"\
+    ANNDATA_AUTO_SHARD_ZARR_V3=1\", \"OMP_NUM_THREADS=4\", \"OPENBLAS_NUM_THREADS=4\"\
+    , \"MKL_NUM_THREADS=4\", \"NUMBA_NUM_THREADS=4\"] }\n"
+  authors:
+  - name: "Wesley Lewis"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "wes-lewis"
+  keywords:
+  - "spatial transcriptomics"
+  - "openproblems"
+  - "benchmark"
+  - "denoising"
+  - "imputation"
+  license: "MIT"
+  organization: "openproblems-bio"
+  references:
+    doi:
+    - "10.1101/786269"
+  links:
+    repository: "https://github.com/openproblems-bio/task_spatial_denoising"
+    docker_registry: "ghcr.io"
+    issue_tracker: "https://github.com/openproblems-bio/task_spatial_denoising/issues"

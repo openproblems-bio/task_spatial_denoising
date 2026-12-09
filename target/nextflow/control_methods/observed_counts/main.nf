@@ -3131,6 +3131,12 @@ meta = [
                   "name" : "assay",
                   "description" : "Name of the spatial assay (e.g. Visium, MERFISH).",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type",
+                  "description" : "Cell type of each observation: the dataset's labels, or clusters of the observed counts\nif it has none (see `uns['cell_type_source']`). Only for metrics; methods never see it.\n",
+                  "required" : false
                 }
               ],
               "obsm" : [
@@ -3202,6 +3208,12 @@ meta = [
                   "name" : "train_frac",
                   "description" : "The expected fraction of molecules assigned to the training data.",
                   "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Where `obs['cell_type']` comes from, `labels` or `clusters`.",
+                  "required" : false
                 }
               ]
             }
@@ -3430,7 +3442,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/control_methods/observed_counts",
     "viash_version" : "0.9.7",
-    "git_commit" : "2584b6fd32bf294f7c70d444df9140f290aa351f",
+    "git_commit" : "92f8ae8d32616530dde2b86ac94ded7c31b81aaa",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

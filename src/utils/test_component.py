@@ -25,7 +25,7 @@ meta = {
 ## VIASH END
 
 sys.path.append(meta["resources_dir"])
-from spatial_mcv import fill_dataset_metadata, read_anndata, spatial_coordinates  # noqa: E402
+from spatial_mcv import cluster_observations, fill_dataset_metadata, read_anndata, spatial_coordinates  # noqa: E402
 
 # assay -> path of the common dataset, relative to the test resources
 DATASETS = {
@@ -69,8 +69,14 @@ def make_inputs(path, work):
   uns = fill_dataset_metadata({k: source.uns[k] for k in source.uns if k.startswith("dataset_")})
   ids = {"dataset_id": str(uns["dataset_id"]), "normalization_id": "counts"}
   train = ad.AnnData(layers={"counts": train_counts}, obs=obs, var=var, obsm=obsm, uns=dict(ids))
+  # cell types for the metrics, as process_dataset makes them: labels, or clusters of the counts
+  obs_solution = obs.copy()
+  if "cell_type" in source.obs and source.obs["cell_type"].notna().all():
+    obs_solution["cell_type"] = np.asarray(source.obs["cell_type"].astype(str), dtype=object)
+  else:
+    obs_solution["cell_type"] = np.asarray([f"cluster_{c}" for c in cluster_observations(counts, 8, seed=1)], dtype=object)
   solution = ad.AnnData(
-    layers={"counts": test_counts, "train_counts": train_counts}, obs=obs, var=var, obsm=obsm,
+    layers={"counts": test_counts, "train_counts": train_counts}, obs=obs_solution, var=var, obsm=obsm,
     uns={**uns, **ids, "train_sum": int(train_counts.sum()), "train_frac": 0.9},
   )
   train.write_zarr(work / "train.anndata.zarr")
@@ -88,6 +94,7 @@ def check(assay, path, work):
     assert {"counts", "train_counts"} <= set(solution.layers) and "spatial" in solution.obsm
     assert {"dataset_id", "dataset_name", "normalization_id", "train_sum", "train_frac"} <= set(solution.uns)
     assert solution.uns["train_sum"] == int(train.layers["counts"].sum())
+    assert "cell_type" in solution.obs and "cell_type" not in train.obs, "cell types belong in the solution only"
     return
 
   train, solution = make_inputs(path, work)

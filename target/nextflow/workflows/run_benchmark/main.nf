@@ -3131,6 +3131,12 @@ meta = [
                   "name" : "assay",
                   "description" : "Name of the spatial assay (e.g. Visium, MERFISH).",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type",
+                  "description" : "Cell type of each observation: the dataset's labels, or clusters of the observed counts\nif it has none (see `uns['cell_type_source']`). Only for metrics; methods never see it.\n",
+                  "required" : false
                 }
               ],
               "obsm" : [
@@ -3202,6 +3208,12 @@ meta = [
                   "name" : "train_frac",
                   "description" : "The expected fraction of molecules assigned to the training data.",
                   "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Where `obs['cell_type']` comes from, `labels` or `clusters`.",
+                  "required" : false
                 }
               ]
             }
@@ -3479,6 +3491,12 @@ meta = [
       "repository" : {
         "type" : "local"
       }
+    },
+    {
+      "name" : "metrics/marker_leakage",
+      "repository" : {
+        "type" : "local"
+      }
     }
   ],
   "repositories" : [
@@ -3537,7 +3555,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "2584b6fd32bf294f7c70d444df9140f290aa351f",
+    "git_commit" : "92f8ae8d32616530dde2b86ac94ded7c31b81aaa",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3652,6 +3670,7 @@ include { mist } from "${meta.resources_dir}/../../../nextflow/methods/mist/main
 include { mcv } from "${meta.resources_dir}/../../../nextflow/metrics/mcv/main.nf"
 include { mcv_spatial_knn } from "${meta.resources_dir}/../../../nextflow/metrics/mcv_spatial_knn/main.nf"
 include { spatial_contrast } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast/main.nf"
+include { marker_leakage } from "${meta.resources_dir}/../../../nextflow/metrics/marker_leakage/main.nf"
 
 // inner workflow
 // user-provided Nextflow code
@@ -3687,7 +3706,8 @@ methods = [
 metrics = [
   mcv,
   mcv_spatial_knn,
-  spatial_contrast
+  spatial_contrast,
+  marker_leakage
 ]
 
 // the file names of the outputs that can be stored with --store_steps

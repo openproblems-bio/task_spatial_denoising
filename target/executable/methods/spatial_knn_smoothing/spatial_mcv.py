@@ -140,6 +140,23 @@ def split_poisson(counts, train_frac, random_state):
   return train, test
 
 
+def cluster_observations(counts, n_clusters=10, n_pcs=30, seed=0):
+  """k-means cluster labels (0 .. n_clusters - 1) of the observations, on PCA of log CP10k."""
+  from sklearn.cluster import KMeans
+  from sklearn.decomposition import TruncatedSVD
+
+  counts = sp.csr_matrix(counts, dtype=np.float64)
+  n_obs, n_vars = counts.shape
+  lib = np.asarray(counts.sum(axis=1)).ravel()
+  norm = sp.diags(1e4 / np.maximum(lib, 1)) @ counts
+  norm.data = np.log1p(norm.data)
+  n_comp = int(min(n_pcs, n_obs - 1, n_vars - 1))
+  emb = TruncatedSVD(n_components=n_comp, random_state=seed).fit_transform(norm)
+  labels = KMeans(n_clusters=int(min(n_clusters, n_obs)), n_init=4, random_state=seed).fit_predict(emb)
+  # renumber, in case a cluster is empty
+  return np.unique(labels, return_inverse=True)[1]
+
+
 def estimate_nb_overdispersion(counts, min_b=1e-2, max_b=1e4):
   """Per-gene NB size parameter b (var = mu + mu^2 / b) by the method of moments.
 
@@ -167,20 +184,11 @@ def estimate_nb_overdispersion_clustered(counts, n_clusters=10, n_pcs=30, seed=0
 
   computed without densifying the count matrix.
   """
-  from sklearn.cluster import KMeans
-  from sklearn.decomposition import TruncatedSVD
-
   counts = sp.csr_matrix(counts, dtype=np.float64)
   n_obs, n_vars = counts.shape
   lib = np.asarray(counts.sum(axis=1)).ravel()
-
-  # cluster on log CP10k
-  norm = sp.diags(1e4 / np.maximum(lib, 1)) @ counts
-  norm.data = np.log1p(norm.data)
-  n_comp = int(min(n_pcs, n_obs - 1, n_vars - 1))
-  emb = TruncatedSVD(n_components=n_comp, random_state=seed).fit_transform(norm)
-  n_clusters = int(min(n_clusters, n_obs))
-  labels = KMeans(n_clusters=n_clusters, n_init=4, random_state=seed).fit_predict(emb)
+  labels = cluster_observations(counts, n_clusters, n_pcs, seed)
+  n_clusters = int(labels.max()) + 1
 
   # cluster indicator (n_clusters x n_obs)
   ind = sp.csr_matrix((np.ones(n_obs), (labels, np.arange(n_obs))), shape=(n_clusters, n_obs))

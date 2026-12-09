@@ -3241,6 +3241,12 @@ meta = [
                   "name" : "assay",
                   "description" : "Name of the spatial assay (e.g. Visium, MERFISH).",
                   "required" : false
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type",
+                  "description" : "Cell type of each observation: the dataset's labels, or clusters of the observed counts\nif it has none (see `uns['cell_type_source']`). Only for metrics; methods never see it.\n",
+                  "required" : false
                 }
               ],
               "obsm" : [
@@ -3312,6 +3318,12 @@ meta = [
                   "name" : "train_frac",
                   "description" : "The expected fraction of molecules assigned to the training data.",
                   "required" : true
+                },
+                {
+                  "type" : "string",
+                  "name" : "cell_type_source",
+                  "description" : "Where `obs['cell_type']` comes from, `labels` or `clusters`.",
+                  "required" : false
                 }
               ]
             }
@@ -3453,6 +3465,30 @@ meta = [
         },
         {
           "type" : "string",
+          "name" : "--obs_cell_type",
+          "description" : "Column in `.obs` with cell type labels. If it is missing, clusters of the observed counts\nare used instead.\n",
+          "default" : [
+            "cell_type"
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "integer",
+          "name" : "--n_cell_type_clusters",
+          "description" : "Number of k-means clusters used as cell types when the dataset has no labels.",
+          "default" : [
+            8
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
           "name" : "--dataset_id",
           "description" : "Override the dataset id (e.g. to tag a split method or crop).",
           "required" : false,
@@ -3488,7 +3524,7 @@ meta = [
   ],
   "label" : "Molecular cross-validation split",
   "summary" : "Split the molecules of each cell or spot into training and held-out sets.",
-  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Genes without any training counts are removed.\n",
+  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Genes without any training counts are removed.\n6. Cell types are stored in the solution (never in the training data), for metrics that compare\n   cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']` says which (`labels` or `clusters`).\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3631,7 +3667,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "2584b6fd32bf294f7c70d444df9140f290aa351f",
+    "git_commit" : "92f8ae8d32616530dde2b86ac94ded7c31b81aaa",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3754,6 +3790,8 @@ par = {
   'layer_counts': $( if [ ! -z ${VIASH_PAR_LAYER_COUNTS+x} ]; then echo "r'${VIASH_PAR_LAYER_COUNTS//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'obsm_spatial': $( if [ ! -z ${VIASH_PAR_OBSM_SPATIAL+x} ]; then echo "r'${VIASH_PAR_OBSM_SPATIAL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'obs_batch': $( if [ ! -z ${VIASH_PAR_OBS_BATCH+x} ]; then echo "r'${VIASH_PAR_OBS_BATCH//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'obs_cell_type': $( if [ ! -z ${VIASH_PAR_OBS_CELL_TYPE+x} ]; then echo "r'${VIASH_PAR_OBS_CELL_TYPE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'n_cell_type_clusters': $( if [ ! -z ${VIASH_PAR_N_CELL_TYPE_CLUSTERS+x} ]; then echo "int(r'${VIASH_PAR_N_CELL_TYPE_CLUSTERS//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'seed': $( if [ ! -z ${VIASH_PAR_SEED+x} ]; then echo "int(r'${VIASH_PAR_SEED//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi )
 }
@@ -3785,6 +3823,7 @@ dep = {
 
 sys.path.append(meta["resources_dir"])
 from spatial_mcv import (
+  cluster_observations,
   estimate_nb_overdispersion,
   estimate_nb_overdispersion_clustered,
   fill_dataset_metadata,
@@ -3857,6 +3896,17 @@ obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
   obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
 
+# cell types, for the metrics only: the dataset's labels, or clusters of the observed counts
+if par["obs_cell_type"] in adata.obs and adata.obs[par["obs_cell_type"]].notna().all():
+  cell_type = np.asarray(adata.obs[par["obs_cell_type"]].astype(str), dtype=object)
+  cell_type_source = "labels"
+else:
+  clusters = cluster_observations(adata.layers["counts"], par["n_cell_type_clusters"], seed=par["seed"])
+  cell_type = np.asarray([f"cluster_{c}" for c in clusters], dtype=object)
+  cell_type_source = "clusters"
+obs_solution["cell_type"] = cell_type
+print(f">> Cell types from {cell_type_source}: {len(set(cell_type))} types", flush=True)
+
 output_train = ad.AnnData(
   layers={"counts": X_train},
   obs=adata.obs[[]].copy(),
@@ -3880,6 +3930,7 @@ output_solution = ad.AnnData(
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
     "train_sum": int(X_train.sum()),
     "train_frac": float(par["train_frac"]),
+    "cell_type_source": cell_type_source,
     "split_method": par["split_method"] + (f"_{par['nb_dispersion']}" if par["split_method"] == "negative_binomial" else ""),
   },
 )
