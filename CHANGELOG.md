@@ -6,6 +6,9 @@
   gets the positions of its molecules (`uns['transcripts']`; held-out molecules never included).
   DenoIST uses them; the `denoist_centroids` variant places every molecule at its cell's centre.
 
+* `own_marker_retention_rel` compares the amount of a cell's own-marker expression with the
+  training counts, not its share, which rose whenever a method removed other genes.
+
 * Simulated spillover: `process_dataset --spillover_frac` moves a fraction of each observation's
   training molecules to its nearest neighbours, weighted by distance (held-out molecules unchanged), so
   molecular cross-validation can score how well methods remove molecules from the wrong cell. The
