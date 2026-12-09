@@ -18,6 +18,8 @@ par = {
   "layer_counts": "counts",
   "obsm_spatial": "spatial",
   "obs_batch": "batch",
+  "obs_cell_type": "cell_type",
+  "n_cell_type_clusters": 8,
   "dataset_id": None,
   "seed": 0,
 }
@@ -26,6 +28,7 @@ meta = {"resources_dir": "src/utils"}
 
 sys.path.append(meta["resources_dir"])
 from spatial_mcv import (
+  cluster_observations,
   estimate_nb_overdispersion,
   estimate_nb_overdispersion_clustered,
   fill_dataset_metadata,
@@ -98,6 +101,17 @@ obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
   obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
 
+# cell types, for the metrics only: the dataset's labels, or clusters of the observed counts
+if par["obs_cell_type"] in adata.obs and adata.obs[par["obs_cell_type"]].notna().all():
+  cell_type = np.asarray(adata.obs[par["obs_cell_type"]].astype(str), dtype=object)
+  cell_type_source = "labels"
+else:
+  clusters = cluster_observations(adata.layers["counts"], par["n_cell_type_clusters"], seed=par["seed"])
+  cell_type = np.asarray([f"cluster_{c}" for c in clusters], dtype=object)
+  cell_type_source = "clusters"
+obs_solution["cell_type"] = cell_type
+print(f">> Cell types from {cell_type_source}: {len(set(cell_type))} types", flush=True)
+
 output_train = ad.AnnData(
   layers={"counts": X_train},
   obs=adata.obs[[]].copy(),
@@ -121,6 +135,7 @@ output_solution = ad.AnnData(
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
     "train_sum": int(X_train.sum()),
     "train_frac": float(par["train_frac"]),
+    "cell_type_source": cell_type_source,
     "split_method": par["split_method"] + (f"_{par['nb_dispersion']}" if par["split_method"] == "negative_binomial" else ""),
   },
 )
