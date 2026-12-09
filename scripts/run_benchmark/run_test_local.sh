@@ -30,6 +30,7 @@ for crop in resources_test/common/cropped/*/dataset.h5ad; do
 $(basename "$(dirname "$crop")") $crop"
 done
 
+# SPLIT_METHOD: how to split the molecules, `poisson` (default) or `negative_binomial`
 # PARAMSETS: optionally a --paramsets file for run_benchmark (e.g. scripts/run_benchmark/ci_paramsets.yaml)
 # with SHARD_COUNT > 1, only every SHARD_COUNT-th dataset from SHARD_INDEX (0-based) on is run, so
 # that several jobs can share the datasets
@@ -52,6 +53,7 @@ echo "$DATASETS" | while read -r id input; do
     --input "$input" \
     --output_train "$out/train.anndata.zarr" \
     --output_solution "$out/solution.anndata.zarr" \
+    --split_method "${SPLIT_METHOD:-poisson}" \
     --seed 123; then
     echo "WARNING: process_dataset failed on $id; it is left out of the benchmark" >&2
     continue
