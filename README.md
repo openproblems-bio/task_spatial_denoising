@@ -65,7 +65,7 @@ correlations (higher is better). The leaderboard ranks on the metrics marked ✓
 | `mcv_knn5_poisson_rel`, `mcv_knn15_poisson_rel` | the same after pooling each cell with its 5 or 15 nearest spatial neighbours, relative to no denoising | ✓ |
 | `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 50 neighbours (where all methods look alike), and on the sqrt scale | |
 | `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
-| `spatial_contrast_mse_rel` | the same as an error relative to no denoising | |
+| `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
 | `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
 | `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
 | `own_marker_retention_rel` | whether those cells keep their own markers, a check that `marker_leakage_rel` is not won by removing everything | ✓ |

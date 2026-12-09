@@ -3463,7 +3463,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/spatial_contrast_within_type",
     "viash_version" : "0.9.7",
-    "git_commit" : "9a145eab72981d5f863f9e8accd01729108cd16d",
+    "git_commit" : "b7e50b20ecc658ecaf76f4cf2ac7e6a81e0ad7f9",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
