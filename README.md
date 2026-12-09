@@ -22,13 +22,32 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | Folder | Contents |
 |---|---|
 | `src/data_processors` | `process_dataset`: makes the training/held-out split |
-| `src/methods` | denoising methods: MAGIC, ALRA, SAVER, scVI, resolVI, DenoIST, biPCA, MIST and two kNN smoothing baselines (in space and in expression space) |
+| `src/methods` | denoising methods and baselines (see [Methods](#methods)) |
 | `src/control_methods` | reference points for the metrics: the held-out data itself, all observed data, no denoising, and shuffled data |
 | `src/metrics` | `mcv` (per cell or spot), `mcv_spatial_knn` (pooled over 5, 15 and 50 neighbours), `spatial_contrast` (does a method keep local differences between neighbours?) |
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |
 | `src/api` | the file formats and interfaces every component has to follow |
 
 The metric descriptions in each `config.vsh.yaml` explain how they are computed.
+
+## Methods
+
+| Method | What it does |
+|---|---|
+| MAGIC | diffuses expression over a cell-cell affinity graph in expression space (`magic`, exact; `magic_approx`, on PCA) |
+| ALRA | low-rank approximation that keeps likely biological zeros at zero (`alra`, as published; `alra_no_rescale`, without its final rescaling step) |
+| SAVER | empirical Bayes recovery of expression, using other genes as predictors |
+| scVI | posterior mean expression from a variational autoencoder |
+| resolVI | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
+| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data |
+| biPCA | rescales counts so the noise is homoscedastic, then shrinks the singular values |
+| MIST | region-specific low-rank imputation of zeros |
+| Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
+| Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
+| Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |
+
+Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-out counts),
+`observed_counts` (all counts) and `shuffled_denoising` (profiles assigned to the wrong cells).
 
 ## Getting started
 

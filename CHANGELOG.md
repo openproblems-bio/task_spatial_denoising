@@ -2,6 +2,14 @@
 
 ## NEW FUNCTIONALITY
 
+* `alra_no_rescale`: ALRA without its final rescaling step, which inflated values and scored worse
+  than no denoising on the squared-error metrics on the test datasets.
+
+* Method: `truncated_svd`, a rank-k approximation of the sqrt-normalised counts, using ALRA's
+  `choose_k` and its unthresholded matrix (ALRA without thresholding and rescaling).
+
+* README: a table describing each method.
+
 * Initial task structure, based on `task_template` (viash 0.9.7, AnnData zarr files, json scores).
 
 * `data_processors/process_dataset`: Poisson (binomial thinning) and negative binomial (beta-binomial)
