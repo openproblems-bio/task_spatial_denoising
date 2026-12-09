@@ -20,8 +20,15 @@ description: |
        cluster-level means, so that differences between cell types or regions are not mistaken
        for overdispersion. `global` estimates it around one mean per gene, which underestimates
        it on heterogeneous tissue and makes the split scramble the identity of the observations.
-  5. Genes without any training counts are removed.
-  6. Cell types are stored in the solution (never in the training data), for metrics that compare
+  5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only: a
+     fraction of each observation's training molecules is moved to its `--spillover_k` nearest
+     spatial neighbours, mostly to the closest ones (`--spillover_kernel`). The held-out counts
+     are not changed, so molecular cross-validation penalises a method that keeps the moved
+     molecules and rewards one that removes them. Real
+     spillover (segmentation errors, molecules from cells above or below the section) is in both
+     halves and cannot be seen by molecular cross-validation; this added spillover can.
+  6. Genes without any training counts are removed.
+  7. Cell types are stored in the solution (never in the training data), for metrics that compare
      cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has
      them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.
      `uns['cell_type_source']` says which (`labels` or `clusters`).
@@ -44,6 +51,25 @@ arguments:
     type: double
     description: Expected fraction of molecules assigned to the training set.
     default: 0.9
+  - name: "--spillover_frac"
+    type: double
+    description: |
+      Fraction of each observation's training molecules moved to its spatial neighbours, to
+      simulate spillover. 0 (the default) adds none.
+    default: 0
+  - name: "--spillover_k"
+    type: integer
+    description: Number of nearest spatial neighbours that can receive the moved molecules.
+    default: 18
+  - name: "--spillover_kernel"
+    type: string
+    choices: [gaussian, uniform]
+    default: gaussian
+    description: |
+      How the moved molecules are spread over the neighbours. `gaussian`: with weight
+      exp(-d^2 / (2 s^2)) for a neighbour at distance d, with s the median nearest-neighbour
+      distance, so most go to the closest neighbours (on a Visium grid, about 60% to the first
+      ring of 6 spots), as SpotClean models spot swapping. `uniform`: equally to each.
   - name: "--n_obs_limit"
     type: integer
     description: |

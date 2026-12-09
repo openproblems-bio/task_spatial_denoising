@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-09T07:11:53Z"
+LABEL org.opencontainers.image.created="2026-12-09T07:26:05Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="b7e50b20ecc658ecaf76f4cf2ac7e6a81e0ad7f9"
+LABEL org.opencontainers.image.revision="8e90e7ceba868ab5c902a4b552ebf3ac7b111b8a"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -605,8 +605,21 @@ function ViashHelp {
   echo "underestimates"
   echo "     it on heterogeneous tissue and makes the split scramble the identity of the"
   echo "observations."
-  echo "5. Genes without any training counts are removed."
-  echo "6. Cell types are stored in the solution (never in the training data), for"
+  echo "5. Optionally (\`--spillover_frac\` > 0), spillover is simulated in the training"
+  echo "counts only: a"
+  echo "   fraction of each observation's training molecules is moved to its"
+  echo "\`--spillover_k\` nearest"
+  echo "   spatial neighbours, mostly to the closest ones (\`--spillover_kernel\`). The"
+  echo "held-out counts"
+  echo "   are not changed, so molecular cross-validation penalises a method that keeps"
+  echo "the moved"
+  echo "   molecules and rewards one that removes them. Real"
+  echo "   spillover (segmentation errors, molecules from cells above or below the"
+  echo "section) is in both"
+  echo "   halves and cannot be seen by molecular cross-validation; this added spillover"
+  echo "can."
+  echo "6. Genes without any training counts are removed."
+  echo "7. Cell types are stored in the solution (never in the training data), for"
   echo "metrics that compare"
   echo "   cells of the same or of different types: the labels in \`--obs_cell_type\` if"
   echo "the dataset has"
@@ -659,6 +672,32 @@ function ViashHelp {
   echo "        type: double"
   echo "        default: 0.9"
   echo "        Expected fraction of molecules assigned to the training set."
+  echo ""
+  echo "    --spillover_frac"
+  echo "        type: double"
+  echo "        default: 0.0"
+  echo "        Fraction of each observation's training molecules moved to its spatial"
+  echo "        neighbours, to"
+  echo "        simulate spillover. 0 (the default) adds none."
+  echo ""
+  echo "    --spillover_k"
+  echo "        type: integer"
+  echo "        default: 18"
+  echo "        Number of nearest spatial neighbours that can receive the moved"
+  echo "        molecules."
+  echo ""
+  echo "    --spillover_kernel"
+  echo "        type: string"
+  echo "        default: gaussian"
+  echo "        choices: [ gaussian, uniform ]"
+  echo "        How the moved molecules are spread over the neighbours. \`gaussian\`: with"
+  echo "        weight"
+  echo "        exp(-d^2 / (2 s^2)) for a neighbour at distance d, with s the median"
+  echo "        nearest-neighbour"
+  echo "        distance, so most go to the closest neighbours (on a Visium grid, about"
+  echo "        60% to the first"
+  echo "        ring of 6 spots), as SpotClean models spot swapping. \`uniform\`: equally"
+  echo "        to each."
   echo ""
   echo "    --n_obs_limit"
   echo "        type: integer"
@@ -841,6 +880,39 @@ while [[ $# -gt 0 ]]; do
         --train_frac=*)
             [ -n "$VIASH_PAR_TRAIN_FRAC" ] && ViashError Bad arguments for option \'--train_frac=*\': \'$VIASH_PAR_TRAIN_FRAC\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_TRAIN_FRAC=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --spillover_frac)
+            [ -n "$VIASH_PAR_SPILLOVER_FRAC" ] && ViashError Bad arguments for option \'--spillover_frac\': \'$VIASH_PAR_SPILLOVER_FRAC\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPILLOVER_FRAC="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --spillover_frac. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --spillover_frac=*)
+            [ -n "$VIASH_PAR_SPILLOVER_FRAC" ] && ViashError Bad arguments for option \'--spillover_frac=*\': \'$VIASH_PAR_SPILLOVER_FRAC\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPILLOVER_FRAC=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --spillover_k)
+            [ -n "$VIASH_PAR_SPILLOVER_K" ] && ViashError Bad arguments for option \'--spillover_k\': \'$VIASH_PAR_SPILLOVER_K\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPILLOVER_K="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --spillover_k. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --spillover_k=*)
+            [ -n "$VIASH_PAR_SPILLOVER_K" ] && ViashError Bad arguments for option \'--spillover_k=*\': \'$VIASH_PAR_SPILLOVER_K\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPILLOVER_K=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --spillover_kernel)
+            [ -n "$VIASH_PAR_SPILLOVER_KERNEL" ] && ViashError Bad arguments for option \'--spillover_kernel\': \'$VIASH_PAR_SPILLOVER_KERNEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPILLOVER_KERNEL="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --spillover_kernel. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --spillover_kernel=*)
+            [ -n "$VIASH_PAR_SPILLOVER_KERNEL" ] && ViashError Bad arguments for option \'--spillover_kernel=*\': \'$VIASH_PAR_SPILLOVER_KERNEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_SPILLOVER_KERNEL=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --n_obs_limit)
@@ -1173,6 +1245,15 @@ fi
 if [ -z ${VIASH_PAR_TRAIN_FRAC+x} ]; then
   VIASH_PAR_TRAIN_FRAC="0.9"
 fi
+if [ -z ${VIASH_PAR_SPILLOVER_FRAC+x} ]; then
+  VIASH_PAR_SPILLOVER_FRAC="0.0"
+fi
+if [ -z ${VIASH_PAR_SPILLOVER_K+x} ]; then
+  VIASH_PAR_SPILLOVER_K="18"
+fi
+if [ -z ${VIASH_PAR_SPILLOVER_KERNEL+x} ]; then
+  VIASH_PAR_SPILLOVER_KERNEL="gaussian"
+fi
 if [ -z ${VIASH_PAR_N_OBS_LIMIT+x} ]; then
   VIASH_PAR_N_OBS_LIMIT="30000"
 fi
@@ -1214,6 +1295,18 @@ fi
 if [[ -n "$VIASH_PAR_TRAIN_FRAC" ]]; then
   if ! [[ "$VIASH_PAR_TRAIN_FRAC" =~ ^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$ ]]; then
     ViashError '--train_frac' has to be a double. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+fi
+if [[ -n "$VIASH_PAR_SPILLOVER_FRAC" ]]; then
+  if ! [[ "$VIASH_PAR_SPILLOVER_FRAC" =~ ^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$ ]]; then
+    ViashError '--spillover_frac' has to be a double. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+fi
+if [[ -n "$VIASH_PAR_SPILLOVER_K" ]]; then
+  if ! [[ "$VIASH_PAR_SPILLOVER_K" =~ ^[-+]?[0-9]+$ ]]; then
+    ViashError '--spillover_k' has to be an integer. Use "--help" to get more information on the parameters.
     exit 1
   fi
 fi
@@ -1345,6 +1438,18 @@ if [ ! -z "$VIASH_PAR_NB_DISPERSION" ]; then
   unset IFS
 fi
 
+if [ ! -z "$VIASH_PAR_SPILLOVER_KERNEL" ]; then
+  VIASH_PAR_SPILLOVER_KERNEL_CHOICES=("gaussian;uniform")
+  IFS=';'
+  set -f
+  if ! [[ ";${VIASH_PAR_SPILLOVER_KERNEL_CHOICES[*]};" =~ ";$VIASH_PAR_SPILLOVER_KERNEL;" ]]; then
+    ViashError '--spillover_kernel' specified value of \'$VIASH_PAR_SPILLOVER_KERNEL\' is not in the list of allowed values. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+  set +f
+  unset IFS
+fi
+
 # create parent directories of output files, if so desired
 if [ ! -z "$VIASH_PAR_OUTPUT_TRAIN" ] && [ ! -d "$(dirname "$VIASH_PAR_OUTPUT_TRAIN")" ]; then
   mkdir -p "$(dirname "$VIASH_PAR_OUTPUT_TRAIN")"
@@ -1452,6 +1557,9 @@ par = {
   'nb_dispersion': $( if [ ! -z ${VIASH_PAR_NB_DISPERSION+x} ]; then echo "r'${VIASH_PAR_NB_DISPERSION//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'nb_n_clusters': $( if [ ! -z ${VIASH_PAR_NB_N_CLUSTERS+x} ]; then echo "int(r'${VIASH_PAR_NB_N_CLUSTERS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'train_frac': $( if [ ! -z ${VIASH_PAR_TRAIN_FRAC+x} ]; then echo "float(r'${VIASH_PAR_TRAIN_FRAC//\'/\'\"\'\"r\'}')"; else echo None; fi ),
+  'spillover_frac': $( if [ ! -z ${VIASH_PAR_SPILLOVER_FRAC+x} ]; then echo "float(r'${VIASH_PAR_SPILLOVER_FRAC//\'/\'\"\'\"r\'}')"; else echo None; fi ),
+  'spillover_k': $( if [ ! -z ${VIASH_PAR_SPILLOVER_K+x} ]; then echo "int(r'${VIASH_PAR_SPILLOVER_K//\'/\'\"\'\"r\'}')"; else echo None; fi ),
+  'spillover_kernel': $( if [ ! -z ${VIASH_PAR_SPILLOVER_KERNEL+x} ]; then echo "r'${VIASH_PAR_SPILLOVER_KERNEL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'n_obs_limit': $( if [ ! -z ${VIASH_PAR_N_OBS_LIMIT+x} ]; then echo "int(r'${VIASH_PAR_N_OBS_LIMIT//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'n_vars_limit': $( if [ ! -z ${VIASH_PAR_N_VARS_LIMIT+x} ]; then echo "int(r'${VIASH_PAR_N_VARS_LIMIT//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'min_counts_per_obs': $( if [ ! -z ${VIASH_PAR_MIN_COUNTS_PER_OBS+x} ]; then echo "int(r'${VIASH_PAR_MIN_COUNTS_PER_OBS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
@@ -1491,6 +1599,7 @@ dep = {
 
 sys.path.append(meta["resources_dir"])
 from spatial_mcv import (
+  add_spillover,
   cluster_observations,
   estimate_nb_overdispersion,
   estimate_nb_overdispersion_clustered,
@@ -1551,6 +1660,10 @@ else:
   print(f">> NB size parameter b ({par['nb_dispersion']}): median {np.median(b):.3g}, IQR {np.quantile(b, 0.25):.3g} to {np.quantile(b, 0.75):.3g}", flush=True)
   X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng, b=b)
 
+if par["spillover_frac"] and par["spillover_frac"] > 0:
+  print(f">> Moving {par['spillover_frac']:.0%} of the training molecules to the {par['spillover_k']} nearest neighbours ({par['spillover_kernel']} weights)", flush=True)
+  X_train = add_spillover(X_train, adata.obsm["spatial"], par["spillover_frac"], par["spillover_k"], rng, kernel=par["spillover_kernel"])
+
 is_expressed = np.asarray(X_train.sum(axis=0)).ravel() > 0
 print(f">> Removing {(~is_expressed).sum()} genes without training counts", flush=True)
 X_train = X_train[:, is_expressed]
@@ -1558,6 +1671,8 @@ X_test = X_test[:, is_expressed]
 var = adata.var[[]].iloc[is_expressed]
 
 dataset_id = par["dataset_id"] or adata.uns["dataset_id"]
+if not par["dataset_id"] and par["spillover_frac"] and par["spillover_frac"] > 0:
+  dataset_id += f"_spillover{round(100 * par['spillover_frac'])}"
 meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summary", "dataset_description", "dataset_organism"]
 
 obs_solution = adata.obs[[]].copy()
@@ -1598,6 +1713,7 @@ output_solution = ad.AnnData(
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
     "train_sum": int(X_train.sum()),
     "train_frac": float(par["train_frac"]),
+    "spillover_frac": float(par["spillover_frac"] or 0),
     "cell_type_source": cell_type_source,
     "split_method": par["split_method"] + (f"_{par['nb_dispersion']}" if par["split_method"] == "negative_binomial" else ""),
   },

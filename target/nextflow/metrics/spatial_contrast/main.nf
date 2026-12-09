@@ -3154,6 +3154,11 @@ meta = [
                   "required" : true
                 },
                 {
+                  "type" : "double",
+                  "name" : "spillover_frac",
+                  "description" : "Fraction of the training molecules moved to spatial neighbours to simulate spillover\n(0 if none). The held-out counts are never changed.\n"
+                },
+                {
                   "type" : "string",
                   "name" : "cell_type_source",
                   "description" : "Where `obs['cell_type']` comes from, `labels` or `clusters`.",
@@ -3463,7 +3468,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/spatial_contrast",
     "viash_version" : "0.9.7",
-    "git_commit" : "b7e50b20ecc658ecaf76f4cf2ac7e6a81e0ad7f9",
+    "git_commit" : "8e90e7ceba868ab5c902a4b552ebf3ac7b111b8a",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
