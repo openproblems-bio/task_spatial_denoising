@@ -186,23 +186,20 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 ## Open questions
 
 - **Spillover.** Molecules from the wrong cell are in both halves of the split, so molecular
-  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI). The
-  marker leakage metric measures it on real data; simulated spillover (#13, in review) gives a
-  known answer, though molecular cross-validation barely registers it.
+  cross-validation cannot see them and penalises methods that remove them (DenoIST, resolVI).
+  Simulated spillover confirms it: molecular cross-validation barely changes, while marker leakage
+  separates methods that remove it. Should marker leakage carry more weight in the ranking?
 - **Which metrics to rank on**, without counting one question twice. resolVI's marker metrics
   depend on how sparse a method's output is, so they are diagnostics for now (#20).
-- **Split choices.** Do rankings change with a 50/50 or a negative binomial split?
+- **Split choices.** A negative binomial split barely changes the rankings (rank correlation 0.97);
+  a 50/50 split is untested.
 - **Datasets.** 43 test datasets across 12 assays are in review (#22), Visium the largest group.
   Official results should use the curated OpenProblems datasets (openproblems-bio/datasets#35).
-- **Spot-based assays.** On Visium the marker metrics use spot clusters or tissue domains instead
-  of cell types. A spot at a domain boundary really holds cells of both domains, so its foreign
-  markers are partly real and partly swapped from neighbouring spots; simulated spillover between
-  spots gives the known answer. SpotClean, a Visium decontamination method, estimates contamination
-  from the capture spots that tissue does not cover; the datasets here keep only spots under tissue.
-- **Molecule positions.** For the two hosted Xenium test datasets, methods also get the positions
-  of the training molecules (`uns['transcripts']`); DenoIST removes far more with them. They would
-  also allow distorting the segmentation on purpose. The Xenium kidney crop has positions too, but
-  the benchmark crops do not carry them yet.
+- **Spot-based assays.** On Visium, a spot at a domain boundary really holds cells of both domains,
+  so foreign markers there are partly real. SpotClean would also need the spots outside the
+  tissue, which these datasets leave out.
+- **Molecule positions.** Only the two hosted Xenium test datasets give methods the molecule
+  positions, and only they get molecule-level spillover; the benchmark crops do not carry positions yet.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
 - **Component tests** use the six hosted test datasets only, not the cropped datasets that the
