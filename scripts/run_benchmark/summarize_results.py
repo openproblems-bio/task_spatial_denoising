@@ -25,7 +25,7 @@ import yaml
 publish_dir = Path(sys.argv[1])
 tsv_path = Path(sys.argv[2]) if len(sys.argv) > 2 else publish_dir / "scores.tsv"
 
-HEADLINE = ["mcv_knn5_poisson_rel", "mcv_knn5_sqrt_mse_rel", "spatial_contrast_pearson"]
+HEADLINE = ["mcv_knn5_poisson_rel", "mcv_knn5_sqrt_mse_rel", "spatial_contrast_pearson", "marker_leakage_rel"]
 
 
 def find(name):

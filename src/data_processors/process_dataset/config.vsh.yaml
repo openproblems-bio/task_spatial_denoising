@@ -28,6 +28,10 @@ description: |
      spillover (segmentation errors, molecules from cells above or below the section) is in both
      halves and cannot be seen by molecular cross-validation; this added spillover can.
   6. Genes without any training counts are removed.
+  7. Cell types are stored in the solution (never in the training data), for metrics that compare
+     cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has
+     them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.
+     `uns['cell_type_source']` says which (`labels` or `clusters`).
 arguments:
   - name: "--split_method"
     type: string
@@ -94,6 +98,16 @@ arguments:
     type: string
     description: Column in `.obs` with the batch. If present, only the largest batch is kept.
     default: batch
+  - name: "--obs_cell_type"
+    type: string
+    description: |
+      Column in `.obs` with cell type labels. If it is missing, clusters of the observed counts
+      are used instead.
+    default: cell_type
+  - name: "--n_cell_type_clusters"
+    type: integer
+    description: Number of k-means clusters used as cell types when the dataset has no labels.
+    default: 8
   - name: "--dataset_id"
     type: string
     description: Override the dataset id (e.g. to tag a split method or crop).
