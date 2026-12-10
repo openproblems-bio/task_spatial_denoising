@@ -106,7 +106,10 @@ if transcripts is not None:
   )
 
 spillover_mode = "none"
+X_train_original = None
 if par["spillover_frac"] and par["spillover_frac"] > 0:
+  # the training counts before spillover: the ideal answer, for metrics on spillover data
+  X_train_original = X_train.copy()
   if tx_train is not None:
     # with molecule positions: the molecules nearest to another cell are assigned to it
     X_train, tx_train, ratio = move_edge_molecules(
@@ -166,7 +169,8 @@ if tx_train is not None:
 output_solution = ad.AnnData(
   # the training counts are stored with the solution, so that metrics can compare a prediction
   # to the no-denoising baseline on the same dataset and scale
-  layers={"counts": X_test, "train_counts": X_train},
+  layers={"counts": X_test, "train_counts": X_train,
+          **({"train_counts_original": X_train_original[:, is_expressed]} if X_train_original is not None else {})},
   obs=obs_solution,
   var=var.copy(),
   obsm={"spatial": adata.obsm["spatial"]},
