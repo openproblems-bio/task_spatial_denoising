@@ -42,6 +42,7 @@ Every method, metric and control has a README next to its `config.vsh.yaml`.
 | [scVI](src/methods/scvi/README.md) | posterior mean expression from a variational autoencoder |
 | [resolVI](src/methods/resolvi/README.md) | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
 | [DenoIST](src/methods/denoist/README.md) | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
+| [Proseg](src/methods/proseg/README.md) | probabilistic cell segmentation from molecule positions, started from the dataset's cells; its expected counts per cell are the denoised counts. Only on datasets with molecule positions (Xenium kidney, CosMx); on the others it returns the training counts. |
 | [biPCA](src/methods/bipca/README.md) | rescales counts so the noise is homoscedastic, then shrinks the singular values |
 | [MIST](src/methods/mist/README.md) | region-specific low-rank imputation of zeros |
 | [Truncated SVD](src/methods/truncated_svd/README.md) | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |

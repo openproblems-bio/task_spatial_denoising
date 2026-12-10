@@ -1,0 +1,75 @@
+__merge__: ../../api/comp_method.yaml
+name: proseg
+label: Proseg
+summary: "Probabilistic cell segmentation from molecule positions; its expected counts per cell are the denoised counts."
+description: |
+  Proseg models each cell as a set of voxels and the molecules as Poisson draws from the cells'
+  expression rates (a negative binomial mixture over cell types), with a background rate and
+  local repositioning (diffusion) of molecules. Sampling the cell shapes and the molecule
+  assignments together redraws the cell boundaries. Its expected counts per cell (the mean over
+  the last samples) are used as the denoised counts: molecules it assigns to a neighbour or to the
+  background are removed, molecules from outside the cell that it assigns to the cell are added.
+
+  Proseg needs molecule positions. The training molecules (`uns['transcripts']`, datasets with
+  positions only) are given to Proseg with the dataset's cells as the prior segmentation
+  (`--use-cell-initialization`), so its cells are the input cells. Cells that Proseg drops keep
+  their training counts, and so do genes without molecule positions. On datasets without
+  molecule positions, the training counts are returned unchanged.
+references:
+  doi: 10.1038/s41592-025-02697-0
+links:
+  documentation: https://github.com/dcjones/proseg#readme
+  repository: https://github.com/dcjones/proseg
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--samples"
+    type: integer
+    default: 200
+    description: Number of sampler iterations after the burn-in (Proseg's default).
+  - name: "--burnin_samples"
+    type: integer
+    default: 200
+    description: Number of burn-in iterations at the coarser voxel size (Proseg's default).
+  - name: "--recorded_samples"
+    type: integer
+    default: 100
+    description: Number of final iterations averaged into the expected counts (Proseg's default).
+  - name: "--voxel_layers"
+    type: integer
+    default: 1
+    description: Voxel layers along z. The training molecules have no z coordinate, so cells are 2D.
+  - name: "--coordinate_scale"
+    type: double
+    description: |
+      Factor from the coordinates to microns. By default, 1 if the median distance between
+      neighbouring cell centres is between 3 and 40 (coordinates in microns), else the factor that
+      makes it 10 µm (e.g. CosMx coordinates in pixels).
+  - name: "--min_molecules"
+    type: integer
+    default: 1000
+    description: Return the training counts unchanged if fewer molecules in cells have positions.
+resources:
+  - type: python_script
+    path: script.py
+test_resources:
+  # Proseg itself only runs on data with molecule positions, which the common test datasets lack
+  - type: python_script
+    path: test_molecules.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      # the Rust toolchain is installed, used to build Proseg and removed again in one layer
+      - type: docker
+        run: >-
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.88.0 &&
+          /root/.cargo/bin/cargo install proseg --version 3.2.0 --locked --root /usr/local &&
+          /root/.cargo/bin/rustup self uninstall -y &&
+          rm -rf /root/.cargo /root/.rustup &&
+          proseg --version
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]
