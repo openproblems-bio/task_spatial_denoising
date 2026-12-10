@@ -173,8 +173,10 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
-Two leaderboards, from all methods on the six hosted test datasets (Xenium 2, Visium 2,
-Slide-tags 1, MERFISH 1), scored with `scripts/run_benchmark/score_boards.py`. On both, every
+Two leaderboards, from all methods on 20 test datasets across 11 assays (the six hosted test
+datasets, and 14 crops of LaminDB datasets of at most 1,500 cells: MERFISH, Xenium, Visium,
+Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium Prime 5K, seqFISH),
+scored with `scripts/run_benchmark/score_boards.py`. On both, every
 metric compares each cell with its own held-out molecules, as molecular cross-validation does, and
 scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 (red line) and the
 held-out counts at 1. See [results/latest](results/latest/README.md) for how to read them.
