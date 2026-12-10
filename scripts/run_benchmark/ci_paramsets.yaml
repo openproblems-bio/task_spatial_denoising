@@ -22,11 +22,12 @@ alra:
     rescale: true
   alra_no_rescale:
     rescale: false
-# SAVER takes the longest of all methods; its pred.genes option predicts the 2,000 genes with the
-# most counts from other genes and shrinks the rest towards their mean (all genes are denoised)
+# SAVER takes the longest of all methods; its pred.genes option predicts the 500 genes with the
+# most counts from other genes and shrinks the rest towards their mean (all genes are denoised).
+# 500 is a fast setting for the test runs; full runs use SAVER's own settings.
 saver:
   saver:
-    pred_genes: 2000
+    pred_genes: 500
 denoist:
   # up to 2,000 genes on imaging panels (all their genes but Xenium Prime 5K's), 500 on
   # whole-transcriptome data, where DenoIST, built for imaging panels, changes little. One
@@ -48,6 +49,7 @@ denoist:
     n_inits: 1
     distance_nn: 1.05
 mist:
-  mist_2000_genes:
-    max_genes: 2000
-    n_experts: 3
+  # a fast setting for the test runs: the 500 genes with the most counts, two experts
+  mist_500_genes:
+    max_genes: 500
+    n_experts: 2
