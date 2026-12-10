@@ -571,15 +571,16 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
     ax.text(x, legy + 0.75, f"<0.5" if from_baseline and v < 0.5 else f"{v:g}", fontsize=6.5, color="#555555",
             ha="center", va="center")
   ax.text(lx + 0.75 + 0.45 * len(steps), legy,
-          "Marker metrics: blue below the held-out counts on average (foreign or own markers removed), "
+          "Marker metrics: blue below the held-out counts on average (foreign or own markers removed),\n"
           "orange above (leakage added, own markers inflated), purple mixed.", fontsize=7.5, color="#555555", va="center")
   if has_res:
     ax.text(name_x, legy + 1.5, "Resources: mean per dataset of each method's task (wall time and peak memory "
             "from Nextflow's trace; CPU memory only), on crops on one machine with an H100 GPU. Darker is less.",
             fontsize=7.5, color="#555555", va="center")
   name = f"leaderboard_{board}" + ("_from_baseline" if from_baseline else "")
-  fig.savefig(out_dir / f"{name}.png", dpi=300)
-  fig.savefig(out_dir / f"{name}.svg")
+  # tight: long notes are not cut off at the right edge
+  fig.savefig(out_dir / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.15)
+  fig.savefig(out_dir / f"{name}.svg", bbox_inches="tight", pad_inches=0.15)
   plt.close(fig)
 
 
