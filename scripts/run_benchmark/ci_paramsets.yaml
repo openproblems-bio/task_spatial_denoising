@@ -2,8 +2,8 @@
 # A --paramsets file replaces the `info.variants` of the methods it lists, so the methods with
 # variants are listed with their variants. DenoIST and MIST take one to two hours per test dataset
 # with all genes, so here they use the 2,000 genes with the most counts (the other genes keep their
-# training counts); the names say so. On the imaging panels that is every gene, on the sequencing-
-# based datasets about 60 to 80% of the counts. SAVER uses all genes.
+# training counts); the names say so. On most imaging panels that is every gene, on the other
+# datasets 54 to 90% of the counts. SAVER uses all genes.
 spatial_knn_smoothing:
   spatial_knn_smoothing_k5:
     k: 5
