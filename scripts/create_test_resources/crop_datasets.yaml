@@ -97,6 +97,6 @@ datasets:
     assay: Visium
     label_column: spatial_domain
   - id: xenium_human_kidney
-    uid: kwJpBI3C7mkxFMhu0001
+    uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna

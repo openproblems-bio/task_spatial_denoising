@@ -215,8 +215,9 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 - **Spot-based assays.** On Visium, a spot at a domain boundary really holds cells of both domains,
   so foreign markers there are partly real. SpotClean would also need the spots outside the
   tissue, which these datasets leave out.
-- **Molecule positions.** Only the two hosted Xenium test datasets give methods the molecule
-  positions, and only they get molecule-level spillover; the benchmark crops do not carry positions yet.
+- **Molecule positions.** Only the Xenium datasets give methods molecule positions (the two hosted
+  test datasets and the kidney crop), and only they get molecule-level spillover. The other crop
+  sources in LaminDB are tables without molecules (CosMx, Xenium ovarian, MERFISH) or spot-based.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
 - **Component tests** use the six hosted test datasets only, not the cropped datasets that the
