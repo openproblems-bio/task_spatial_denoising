@@ -41,7 +41,7 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 | SAVER | empirical Bayes recovery of expression, using other genes as predictors |
 | scVI | posterior mean expression from a variational autoencoder |
 | resolVI | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
-| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium); `denoist_centroids` places every molecule at its cell's centre |
+| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
 | biPCA | rescales counts so the noise is homoscedastic, then shrinks the singular values |
 | MIST | region-specific low-rank imputation of zeros |
 | Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
@@ -218,8 +218,9 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 - **Spot-based assays.** On Visium, a spot at a domain boundary really holds cells of both domains,
   so foreign markers there are partly real. SpotClean would also need the spots outside the
   tissue, which these datasets leave out.
-- **Molecule positions.** Only the two hosted Xenium test datasets give methods the molecule
-  positions, and only they get molecule-level spillover; the benchmark crops do not carry positions yet.
+- **Molecule positions.** Only the Xenium datasets give methods molecule positions (the two hosted
+  test datasets and the kidney crop), and only they get molecule-level spillover. The other crop
+  sources in LaminDB are tables without molecules (CosMx, Xenium ovarian, MERFISH) or spot-based.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
 - **Component tests** use the six hosted test datasets only, not the cropped datasets that the
