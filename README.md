@@ -179,9 +179,12 @@ method on all datasets. The leaderboard in `results/latest` comes from these run
 **In GitHub Actions**, the Benchmark workflow is a quick check that every method and metric runs
 end to end: whenever a change to a component reaches `main` (or by hand under Actions > Benchmark
 > Run workflow), it runs them on the six hosted test datasets, with and without spillover, split
-over twelve jobs, and shows the scores on the run page. DenoIST and MIST run on the 500 genes with
-the most counts (`scripts/run_benchmark/ci_paramsets.yaml`), also on the cloud machine. Pull
-requests get the component tests.
+over twelve jobs, and shows the scores on the run page. Pull requests get the component tests.
+
+On the cloud machine and in GitHub Actions, DenoIST and MIST run on the 2,000 genes with the most
+counts, to keep their run time down; the other genes keep their training counts
+(`scripts/run_benchmark/ci_paramsets.yaml`). That is every gene of the imaging panels and about 60
+to 80% of the counts of the sequencing-based datasets. All other methods use all genes.
 
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
