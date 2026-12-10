@@ -60,18 +60,24 @@ Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-ou
 All metrics compare a method's output with the held-out molecules. Those ending in `_rel` are
 relative to no denoising: 0 is no better than leaving the training counts alone, higher is better.
 `mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
-correlations (higher is better). The leaderboard ranks on the metrics marked ✓.
+correlations (higher is better). The leaderboard ranks on the metrics marked ✓. Molecular
+cross-validation counts twice there (per cell and pooled over neighbours), so that its variants
+don't outweigh the other questions. The marker metrics are ranked on the datasets with simulated
+spillover, where the held-out counts are the ideal answer, scored by the distance to it; on the
+datasets as they are, real spillover is in both halves of the split, so there they only show
+whether a method adds leakage (not ranked).
 
 | Metric | What it measures | Ranked |
 |---|---|---|
-| `mcv_poisson`, `mcv_sqrt_mse` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss, and squared error on the sqrt scale), the standard molecular cross-validation | ✓ |
-| `mcv_knn5_poisson_rel`, `mcv_knn15_poisson_rel` | the same after pooling each cell with its 5 or 15 nearest spatial neighbours, relative to no denoising | ✓ |
-| `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 50 neighbours (where all methods look alike), and on the sqrt scale | |
+| `mcv_poisson` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss), the standard molecular cross-validation | ✓ |
+| `mcv_sqrt_mse` | the same as squared error on the sqrt scale | |
+| `mcv_knn15_poisson_rel` | the same after pooling each cell with its 15 nearest spatial neighbours, relative to no denoising | ✓ |
+| `mcv_knn5_poisson_rel`, `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 5 and 50 neighbours, and on the sqrt scale | |
 | `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
 | `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
 | `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
-| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
-| `own_marker_retention_rel` | whether those cells keep their own markers, a check that `marker_leakage_rel` is not won by removing everything | ✓ |
+| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ on spillover data |
+| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ on spillover data |
 
 Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
 `config.vsh.yaml` of each metric describes the computation in full.
@@ -216,7 +222,7 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
   rankings (rank correlation 0.99) but reorders spatial contrast (0.73): with the standard split, a
   cell's own overdispersion lands in both halves and favours methods that keep it. Should it be the
   default? A negative binomial loss ranks like the Poisson loss (0.99); a 50/50 split is untested.
-- **Datasets.** 43 test datasets across 12 assays, cropped to 2,500 cells per section so a run
+- **Datasets.** 43 test datasets across 11 assays, cropped to 2,500 cells per section so a run
   takes hours and can be iterated on. Methods rank differently on imaging and on spot- or
   bin-based assays, and the overall score weights each assay by its number of datasets (Stereo-seq
   has 9): average per assay, or rank the two kinds of data separately?
