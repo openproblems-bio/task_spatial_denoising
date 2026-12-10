@@ -9,14 +9,21 @@ section are kept (sections with fewer cells are kept whole). AnnData artifacts a
 only the coordinates, the section and label columns and the kept rows of the counts. For
 SpatialData artifacts, the table (`table`, default "table") is read, and the dataset metadata comes
 from the attributes of the store. Per dataset, `layer` (default "counts") names the counts and
-`label_column` (default "cell_type") the cell type labels, if any. Each crop is written to `resources_test/common/cropped/<id>_<section>/dataset.h5ad`;
-crops that exist already are skipped, and a crop that fails is reported but does not stop the others.
+`label_column` (default "cell_type") the cell type labels, if any. Each crop is written to
+`resources_test/common/cropped/<id>_<section>/dataset.h5ad`, or, for a SpatialData artifact with
+molecule positions (`points/transcripts`, e.g. Xenium), to `dataset.spatialdata.zarr` with the
+table and the molecules of the crop: those of the kept cells, and those in no cell that lie within
+the kept cells' bounding box. Crops that exist already are skipped, and a crop that fails is
+reported but does not stop the others.
 
     uv run scripts/create_test_resources/crop_datasets.py [--only <id> ...]
 """
 
 import argparse
+import json
 import re
+import shutil
+import tempfile
 from pathlib import Path
 
 import anndata as ad
@@ -49,9 +56,6 @@ def as_str(values):
 
 def read_spatialdata_table(artifact, table):
   """The table of a SpatialData artifact (downloaded, in memory) and the dataset metadata of the store."""
-  import json
-  import tempfile
-
   fs, root = artifact.path.fs, artifact.path.path.rstrip("/")
   with tempfile.TemporaryDirectory() as tmp:
     fs.get(f"{root}/tables/{table}", f"{tmp}/table", recursive=True)
@@ -63,6 +67,40 @@ def read_spatialdata_table(artifact, table):
     adata = ad.read_zarr(f"{tmp}/table")
   uns = {k: v for k, v in {**attrs, **dict(adata.uns)}.items() if k.startswith("dataset_")}
   return adata, uns
+
+
+def download_points(artifact, dest):
+  """Download `points/transcripts` of a SpatialData artifact to `dest`; False if it has none."""
+  fs, root = artifact.path.fs, artifact.path.path.rstrip("/")
+  if not fs.exists(f"{root}/points/transcripts"):
+    return False
+  fs.get(f"{root}/points/transcripts", str(dest), recursive=True)
+  return True
+
+
+def write_spatialdata_crop(crop, points_dir, cell_ids, all_cell_ids, out):
+  """Write the crop as a SpatialData store: `tables/table` and the molecules of the crop."""
+  import pandas as pd
+
+  tx = pd.read_parquet(points_dir / "points.parquet")
+  tx_cells = tx["cell_id"].astype(str)
+  in_crop = tx_cells.isin(set(cell_ids))
+  xy = crop.obsm["spatial"]
+  in_box = tx["x"].between(xy[:, 0].min(), xy[:, 0].max()) & tx["y"].between(xy[:, 1].min(), xy[:, 1].max())
+  tx = tx[in_crop | (~tx_cells.isin(set(all_cell_ids)) & in_box)]
+  tmp = out.with_name(out.name + ".tmp")
+  shutil.rmtree(tmp, ignore_errors=True)
+  (tmp / "tables").mkdir(parents=True)
+  crop.write_zarr(tmp / "tables" / "table")
+  (tmp / "points" / "transcripts").mkdir(parents=True)
+  tx.reset_index(drop=True).to_parquet(tmp / "points" / "transcripts" / "points.parquet")
+  for meta in ["zarr.json", ".zattrs"]:  # the encoding and coordinate transformation of the points
+    if (points_dir / meta).exists():
+      shutil.copy(points_dir / meta, tmp / "points" / "transcripts" / meta)
+  attrs = {k: v for k, v in crop.uns.items() if k.startswith("dataset_")}
+  (tmp / "zarr.json").write_text(json.dumps({"zarr_format": 3, "node_type": "group", "attributes": attrs}))
+  tmp.rename(out)
+  return len(tx)
 
 
 db = ln.DB("openproblems-bio/openproblems-staging")
@@ -87,6 +125,13 @@ for spec in CONFIG["datasets"]:
     label = spec.get("label_column", "cell_type")
     cell_type = as_str(acc.obs[label][:]) if label in acc.obs.keys() else None
     layer = acc.layers[spec.get("layer", "counts")]
+    # molecule positions, for SpatialData artifacts that have them
+    points_tmp = Path(tempfile.mkdtemp())
+    has_points = artifact.otype == "SpatialData" and download_points(artifact, points_tmp / "transcripts")
+    all_cell_ids = as_str(acc.obs["cell_id"][:]) if has_points and "cell_id" in acc.obs.keys() else None
+    if has_points and all_cell_ids is None:
+      print("   molecule positions not used: the table has no `cell_id` column", flush=True)
+      has_points = False
   except Exception as e:
     failed.append(f"{spec['id']}: {type(e).__name__}: {e}")
     print(f"   FAILED: {e}", flush=True)
@@ -96,7 +141,7 @@ for spec in CONFIG["datasets"]:
     # a dataset with one section keeps its id
     suffix = re.sub(r"[^A-Za-z0-9]+", "_", section).strip("_").lower()
     dataset_id = spec["id"] if len(np.unique(sections)) == 1 else f"{spec['id']}_{suffix}"
-    out = OUT_DIR / dataset_id / "dataset.h5ad"
+    out = OUT_DIR / dataset_id / ("dataset.spatialdata.zarr" if has_points else "dataset.h5ad")
     if out.exists():
       print(f"   {dataset_id}: exists", flush=True)
       continue
@@ -107,6 +152,8 @@ for spec in CONFIG["datasets"]:
       obs = {"section_id": sections[idx]}
       if cell_type is not None:
         obs["cell_type"] = cell_type[idx]
+      if has_points:
+        obs["cell_id"] = all_cell_ids[idx]
       crop = ad.AnnData(layers={"counts": counts}, obs=obs, obsm={"spatial": coords[idx]})
       crop.obs_names = [f"cell_{i}" for i in idx]
       crop.var_names = var_names
@@ -118,11 +165,18 @@ for spec in CONFIG["datasets"]:
       crop.uns["dataset_name"] = f"{name}{where} ({what})"
       crop.uns["dataset_assay"] = spec.get("assay", "")
       out.parent.mkdir(parents=True, exist_ok=True)
-      crop.write_h5ad(out)
+      if has_points:
+        n_tx = write_spatialdata_crop(crop, points_tmp / "transcripts", all_cell_ids[idx], all_cell_ids, out)
+        positions = f", {n_tx} molecules with positions"
+      else:
+        crop.write_h5ad(out)
+        positions = ""
       done.append(dataset_id)
-      print(f"   {dataset_id}: {crop.n_obs} cells x {crop.n_vars} genes", flush=True)
+      print(f"   {dataset_id}: {crop.n_obs} cells x {crop.n_vars} genes{positions}", flush=True)
     except Exception as e:
       failed.append(f"{dataset_id}: {type(e).__name__}: {e}")
       print(f"   {dataset_id}: FAILED: {e}", flush=True)
+
+  shutil.rmtree(points_tmp, ignore_errors=True)
 
 print(f">> Cropped {len(done)} datasets" + (f", {len(failed)} failed:\n  " + "\n  ".join(failed) if failed else ""))

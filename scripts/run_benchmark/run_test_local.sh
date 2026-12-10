@@ -24,8 +24,8 @@ spatialsimbench_mobnew resources_test/common/spatialsimbench_mobnew/dataset_sp.h
 "
 
 # crops of larger OpenProblems datasets, made by scripts/create_test_resources/crop_datasets.py
-for crop in resources_test/common/cropped/*/dataset.h5ad; do
-  [ -f "$crop" ] || continue
+for crop in resources_test/common/cropped/*/dataset.h5ad resources_test/common/cropped/*/dataset.spatialdata.zarr; do
+  [ -e "$crop" ] || continue
   DATASETS="$DATASETS
 $(basename "$(dirname "$crop")") $crop"
 done
