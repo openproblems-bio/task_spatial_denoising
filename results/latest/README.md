@@ -10,25 +10,23 @@ DenoIST with molecule positions or molecule-level spillover. The spillover colum
 
 **How to read it.** Each score is scaled per dataset and metric between three controls: shuffled
 profiles at 0, no denoising at 0.5 and the held-out counts (perfect denoising) at 1, linearly in
-between, then averaged: per metric over datasets, per assay over the metrics and datasets of that
-assay, and overall over everything. Below 0.5 is worse than leaving the counts alone: the red line
-on each bar marks it. The controls are shown below
-the methods. Only the metrics that rank methods are included; the scores of all metrics are in
-`scores.tsv`.
+between. Below 0.5 is worse than leaving the counts alone: the red line on each bar marks it.
+Scaling between the worst and best control, as on the OpenProblems website (`--anchor 0`),
+squeezes the methods together, because shuffled profiles are far worse than any method.
 
-Scaling between the worst and best control, as on the OpenProblems website (`--anchor 0`), squeezes
-the methods together, because shuffled profiles are far worse than any method. And on data without
-simulated spillover, the held-out counts are hardly better than no denoising for marker leakage and
-own-marker retention (real spillover is in both halves of the split), so there improvements over no
-denoising are scaled over the same distance as harms, mirrored, and the held-out counts show n/a
-there rather than a score (`plot_leaderboard.py` describes this). On the simulated spillover
-datasets they are the ideal answer for marker leakage too.
+**What is ranked.** Molecular cross-validation (per cell, and pooled over 15 neighbours), spatial
+contrast and within-type contrast on the 43 datasets (blue), and marker leakage and own-marker
+retention on the datasets with 20% simulated spillover (orange). There the held-out counts are the
+ideal answer, so these two are scored by the distance to it: a method that overshoots, e.g. by
+inflating expression, loses as much as one that falls short. The overall score is the mean of these
+six, each counting equally; an assay's score the same over its datasets. On the datasets as they
+are, real spillover is in both halves of the split and the held-out counts are no better than no
+denoising on the marker metrics (n/a), so there they only show whether a method adds leakage (grey,
+not ranked).
 
-**Spillover columns (orange).** Each method's overall score and marker leakage on datasets with
-20% of each cell's training molecules moved to its neighbours, outside the overall ranking. Until
-the cloud run of all 43 datasets with spillover is done, they come from the 16 datasets of the
-earlier Benchmark run on `main` ([run 48254181427](https://github.com/openproblems-bio/task_spatial_denoising/actions/runs/48254181427),
-commit de1c400), whose scores for the `_spillover20` datasets are added to `scores.tsv`.
+**Spillover datasets.** Until the cloud run of all 43 datasets with spillover is done, they are
+the 16 of the earlier Benchmark run on `main` ([run 48254181427](https://github.com/openproblems-bio/task_spatial_denoising/actions/runs/48254181427),
+commit de1c400), whose `_spillover20` scores are added to `scores.tsv`.
 
 | File | Contents |
 |---|---|

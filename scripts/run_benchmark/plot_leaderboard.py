@@ -18,10 +18,16 @@ without simulated spillover, where real spillover is in both halves of the split
 are scaled over the same distance as harms, mirrored, and the held-out counts get no score there
 (n/a): they are no positive control for it. For marker leakage and own-marker retention on data
 without simulated spillover this is always so; otherwise the 5% rule decides.
-A method's score for a metric is the mean over datasets, its score for an assay the mean over the
-metrics and datasets of that assay, and its overall score the mean over all metrics and datasets.
-Datasets run with simulated spillover (`<id>_spillover20`) are left out of those and shown in a
-group of their own: the overall score and marker leakage on them, scaled the same way.
+Ranked are molecular cross-validation (per cell, and pooled over 15 neighbours), spatial contrast
+and within-type contrast on the datasets as they are, and marker leakage and own-marker retention
+on the datasets run with simulated spillover (`<id>_spillover20`), where the held-out counts are the
+ideal answer; without any, on the datasets as they are. A method's score for a metric is the mean
+over datasets, its overall score the mean over the ranked metrics (each counts equally), and its
+score for an assay the mean over the ranked metrics of the mean over that assay's datasets. The
+marker metrics on the datasets as they are are shown too, not ranked: a check that a method does
+no harm. On the spillover datasets the marker metrics are scored two-sided, by the distance to the
+held-out counts (the ideal answer there), so that overshooting it, e.g. by inflating expression,
+counts as much as falling short.
 Writes leaderboard.png, leaderboard.svg and leaderboard.tsv to the output directory.
 """
 
@@ -39,14 +45,13 @@ import yaml  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# the metrics that rank methods (others in the table are left out), in display order
-# (molecular cross-validation twice, per cell and pooled over 15 neighbours, so that its variants
-# don't outweigh the other questions)
-RANKED = [
-  "mcv_poisson", "mcv_knn15_poisson_rel",
-  "spatial_contrast_pearson", "within_type_contrast_pearson",
-  "marker_leakage_rel", "own_marker_retention_rel",
-]
+# the metrics that rank methods, in display order: on the datasets as they are (molecular
+# cross-validation twice, per cell and pooled over 15 neighbours, so that its variants don't outweigh
+# the other questions), and on the datasets with simulated spillover, where the held-out counts are
+# the ideal answer for the marker metrics. Without spillover datasets, those are ranked on the others.
+RANKED_CLEAN = ["mcv_poisson", "mcv_knn15_poisson_rel", "spatial_contrast_pearson", "within_type_contrast_pearson"]
+RANKED_SPILL = ["marker_leakage_rel", "own_marker_retention_rel"]
+RANKED = RANKED_CLEAN + RANKED_SPILL
 # short column labels
 SHORT = {
   "mcv_poisson": "MCV Poisson", "mcv_sqrt_mse": "MCV sqrt MSE", "mcv_knn5_poisson_rel": "MCV, 5 neighbours",
@@ -102,7 +107,7 @@ CLEAR = 0.05  # the held-out counts count as better than no denoising if at leas
 NO_POSITIVE_CONTROL = {"marker_leakage_rel", "own_marker_retention_rel"}
 
 
-def scale(values, methods, anchor, no_positive=False):
+def scale(values, methods, anchor, no_positive=False, two_sided=False):
   """Scaled scores of one dataset and metric (see the docstring); None if the controls don't allow it."""
   by = dict(zip(methods, values))
   controls = values[methods.isin(CONTROLS)].dropna()
@@ -117,6 +122,13 @@ def scale(values, methods, anchor, no_positive=False):
   if harm <= 0:
     return None
   positive = not no_positive and pf - nd >= CLEAR * harm
+  if two_sided and positive:
+    # the held-out counts are the ideal answer: score the distance to them, so that overshooting
+    # (e.g. inflating expression) counts as much as falling short
+    dist, d_nd, d_sh = (values - pf).abs(), abs(nd - pf), abs(sh - pf)
+    near = 1 - (1 - anchor) * dist / d_nd
+    far = anchor * (1 - (dist - d_nd) / max(d_sh - d_nd, 1e-12))
+    return pd.Series(np.where(dist <= d_nd, near, far), index=values.index).clip(0, 1)
   gain = pf - nd if positive else harm
   below = anchor * (1 - (nd - values) / harm)
   above = anchor + (1 - anchor) * (values - nd) / gain
@@ -130,45 +142,58 @@ scaled = []
 for (dataset, metric), group in scores.groupby(["dataset_id", "metric_id"]):
   values = group["value"] if metric_info.get(metric, {}).get("maximize", True) else -group["value"]
   clean = not re.search(r"_spillover\d+$", dataset)
-  result = scale(values, group["method"], args.anchor, no_positive=clean and metric in NO_POSITIVE_CONTROL)
+  result = scale(values, group["method"], args.anchor, no_positive=clean and metric in NO_POSITIVE_CONTROL,
+                 two_sided=not clean and metric in RANKED_SPILL)
   if result is None:
     continue
   scaled.append(group.assign(scaled=result))
 scaled = pd.concat(scaled)
-is_spill = scaled["dataset_id"].str.contains(r"_spillover\d+$")
-spill, scaled = scaled[is_spill], scaled[~is_spill]
 scaled["assay"] = scaled["dataset_id"].map(assay_of)
-n_datasets = scaled["dataset_id"].nunique()
+is_spill = scaled["dataset_id"].str.contains(r"_spillover\d+$")
+clean, spill = scaled[~is_spill], scaled[is_spill]
+n_datasets, n_spill = clean["dataset_id"].nunique(), spill["dataset_id"].nunique()
+spill_metrics = [m for m in RANKED_SPILL if m in set(spill["metric_id"])]
 
-overall = scaled.groupby("method")["scaled"].mean()
-by_metric = scaled.groupby(["method", "metric_id"])["scaled"].mean().unstack()[metrics]
-by_assay = scaled.groupby(["method", "assay"])["scaled"].mean().unstack()
-assay_order = scaled.groupby("assay")["dataset_id"].nunique().sort_values(ascending=False).index.tolist()
-by_assay = by_assay[assay_order]
+# the ranked entries: the clean metrics on the datasets as they are, the marker metrics on the
+# spillover datasets (or, without any, on the datasets as they are)
+ranked = pd.concat([clean[clean["metric_id"].isin(RANKED_CLEAN)],
+                    spill[spill["metric_id"].isin(spill_metrics)].assign(metric_id=lambda d: "spillover: " + d["metric_id"])
+                    if spill_metrics else clean[clean["metric_id"].isin(RANKED_SPILL)]])
+metric_cols = [m for m in RANKED_CLEAN if m in set(ranked["metric_id"])]
+metric_cols += [f"spillover: {m}" for m in spill_metrics] if spill_metrics else \
+               [m for m in RANKED_SPILL if m in set(ranked["metric_id"])]
+by_metric = ranked.groupby(["method", "metric_id"])["scaled"].mean().unstack()[metric_cols]
+# every metric counts equally, whatever its number of datasets
+overall = by_metric.mean(axis=1)
+by_assay = ranked.groupby(["method", "assay", "metric_id"])["scaled"].mean().groupby(["method", "assay"]).mean().unstack()
+assay_order = clean.groupby("assay")["dataset_id"].nunique().sort_values(ascending=False).index.tolist()
+by_assay = by_assay[[a for a in assay_order if a in by_assay.columns]]
+assay_order = list(by_assay.columns)
+# not ranked: the marker metrics on the datasets as they are, a check that a method does no harm
+diag_cols = {}
+if spill_metrics:
+  for m in RANKED_SPILL:
+    d = clean[clean["metric_id"] == m]
+    if len(d):
+      diag_cols[f"no spillover: {m}"] = d.groupby("method")["scaled"].mean()
 
 methods = [m for m in overall.sort_values(ascending=False).index if m not in CONTROLS]
 controls = [m for m in CONTROLS if m in overall.index]
 rows = methods + controls
-# with simulated spillover: the overall score and marker leakage on those datasets
-spill_cols = {}
-if len(spill):
-  spill_cols["spillover: overall"] = spill.groupby("method")["scaled"].mean()
-  leak = spill[spill["metric_id"] == "marker_leakage_rel"]
-  if len(leak):
-    spill_cols["spillover: marker_leakage_rel"] = leak.groupby("method")["scaled"].mean()
-n_spill = spill["dataset_id"].nunique()
 table = pd.concat([overall.rename("overall"), by_metric, by_assay.add_prefix("assay: "),
-                   pd.DataFrame(spill_cols)], axis=1).loc[rows]
+                   pd.DataFrame(diag_cols)], axis=1).loc[rows]
 table.round(4).to_csv(out / "leaderboard.tsv", sep="\t")
 
 # --- the figure -----------------------------------------------------------------------------------
 # x in inches, y in rows; circles are drawn with scatter so that they stay round
 ROW_IN = 0.34
-value_cols = list(metrics) + [f"assay: {a}" for a in assay_order] + list(spill_cols)
+n_clean_cols = len([c for c in metric_cols if not c.startswith("spillover: ")])
+n_spill_cols = len(metric_cols) - n_clean_cols
+value_cols = metric_cols + [f"assay: {a}" for a in assay_order] + list(diag_cols)
 n_value_cols = len(value_cols)
 name_x, bar_x, bar_w = 0.1, 2.6, 1.1
-# a small gap between the column groups
-group_of = [0] * len(metrics) + [1] * len(assay_order) + [2] * len(spill_cols)
+# column groups, with a small gap between them: metrics, spillover metrics, assays, not ranked
+group_of = [0] * n_clean_cols + [1] * n_spill_cols + [2] * len(assay_order) + [3] * len(diag_cols)
 col_x = [bar_x + bar_w + 0.75 + 0.55 * i + 0.25 * g for i, g in enumerate(group_of)]
 fig_w = col_x[-1] + 1.4  # room for the last rotated header
 top, bottom = 5.7, 1.6  # rows above the first method (title, headers) and below the last (legend)
@@ -180,8 +205,7 @@ ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, fig_w)
 ax.set_ylim(n_rows + bottom - 0.5, -top - 0.5)
 ax.axis("off")
-metric_cmap, assay_cmap, spill_cmap = plt.get_cmap("Blues"), plt.get_cmap("Greens"), plt.get_cmap("Oranges")
-cmaps = [metric_cmap, assay_cmap, spill_cmap]
+cmaps = [plt.get_cmap("Blues"), plt.get_cmap("Oranges"), plt.get_cmap("Greens"), plt.get_cmap("Greys")]
 points_per_row = ROW_IN * 72
 
 for i, method in enumerate(rows):
@@ -210,24 +234,36 @@ for i, method in enumerate(rows):
 header_y = -0.75
 ax.text(name_x, header_y, "Method", fontsize=9, fontweight="bold", va="bottom")
 ax.text(bar_x, header_y, "Overall", fontsize=9, fontweight="bold", va="bottom")
-labels = [SHORT.get(m, metric_info.get(m, {}).get("label", m)) for m in metrics]
-labels += [f"{a} ({scaled.loc[scaled['assay'] == a, 'dataset_id'].nunique()})" for a in assay_order]
-labels += ["Overall" if c == "spillover: overall" else "Marker leakage" for c in spill_cols]
+
+
+def short(column):
+  m = column.split(": ", 1)[-1]
+  return SHORT.get(m, metric_info.get(m, {}).get("label", m))
+
+
+labels = [short(c) for c in metric_cols]
+labels += [f"{a} ({clean.loc[clean['assay'] == a, 'dataset_id'].nunique()})" for a in assay_order]
+labels += [short(c) for c in diag_cols]
 for j, label in enumerate(labels):
   ax.text(col_x[j] - 0.05, header_y, label, rotation=45, fontsize=8, ha="left", va="bottom", rotation_mode="anchor")
 ax.text(name_x, -top + 0.2, args.title, fontsize=12, fontweight="bold", va="center")
-ax.text(name_x, -top + 0.85, f"{n_datasets} datasets{f' (and {n_spill} with simulated spillover)' if n_spill else ''}, {len(methods)} methods. " + (
+where = (f"{n_datasets} datasets, marker metrics on {n_spill} with 20% simulated spillover" if spill_metrics
+         else f"{n_datasets} datasets")
+ax.text(name_x, -top + 0.85, f"{where}, {len(methods)} methods. " + (
         f"Scores are scaled per dataset and metric: shuffled profiles 0, no denoising {args.anchor:g} (red line), "
-        "held-out counts 1 (n/a where they are\nno better than no denoising: marker metrics without simulated spillover, where real spillover is in both halves)." if args.anchor > 0 else
+        "held-out counts 1;\nthe overall score is the mean of the ranked metrics. n/a: the held-out counts are no "
+        "positive control for marker metrics without spillover (real spillover is in both halves)." if args.anchor > 0 else
         "Scores are scaled per dataset and metric between the controls (0 to 1) and averaged."),
         fontsize=8, color="#555555", va="center")
 
 # column groups, below the table
 legend_y = n_rows + 0.2
-groups = [("Metrics", 0, len(metrics) - 1, metric_cmap(0.8)),
-          ("Assays (number of datasets)", len(metrics), len(metrics) + len(assay_order) - 1, assay_cmap(0.8))]
-if spill_cols:
-  groups.append((f"20% simulated spillover ({n_spill})", len(metrics) + len(assay_order), n_value_cols - 1, spill_cmap(0.8)))
+spans = [("Metrics", 0), (f"Spillover ({n_spill})", 1), ("Assays (number of datasets)", 2), ("Not ranked: no spillover", 3)]
+groups = []
+for label, g in spans:
+  idx = [j for j, gg in enumerate(group_of) if gg == g]
+  if idx:
+    groups.append((label, idx[0], idx[-1], cmaps[g](0.8)))
 for label, first, last, color in groups:
   ax.plot([col_x[first] - 0.2, col_x[last] + 0.2], [legend_y, legend_y], color=color, lw=3, solid_capstyle="butt")
   ax.text(col_x[first] - 0.2, legend_y + 0.55, label, fontsize=8, color=color, va="center")

@@ -62,7 +62,10 @@ relative to no denoising: 0 is no better than leaving the training counts alone,
 `mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
 correlations (higher is better). The leaderboard ranks on the metrics marked ✓. Molecular
 cross-validation counts twice there (per cell and pooled over neighbours), so that its variants
-don't outweigh the other questions.
+don't outweigh the other questions. The marker metrics are ranked on the datasets with simulated
+spillover, where the held-out counts are the ideal answer, scored by the distance to it; on the
+datasets as they are, real spillover is in both halves of the split, so there they only show
+whether a method adds leakage (not ranked).
 
 | Metric | What it measures | Ranked |
 |---|---|---|
@@ -73,8 +76,8 @@ don't outweigh the other questions.
 | `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
 | `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
 | `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
-| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
-| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
+| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ on spillover data |
+| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ on spillover data |
 
 Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
 `config.vsh.yaml` of each metric describes the computation in full.
