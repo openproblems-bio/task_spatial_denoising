@@ -41,6 +41,7 @@ DATASETS="$(echo "$DATASETS" | grep -v '^$' | while read -r id input; do
   done
 done)"
 
+# N_OBS_LIMIT: optionally crop every dataset to a spatially contiguous patch of this many observations
 # ONLY_DATASETS: optionally an egrep pattern; only the datasets whose id matches are run
 if [ -n "${ONLY_DATASETS:-}" ]; then
   DATASETS="$(echo "$DATASETS" | grep -v '^$' | awk '{print $1, $0}' | grep -E "^(${ONLY_DATASETS}) " | cut -d' ' -f2-)"
@@ -71,6 +72,7 @@ echo "$DATASETS" | while read -r id input frac; do
     --output_solution "$out/solution.anndata.zarr" \
     --split_method "${SPLIT_METHOD:-poisson}" \
     --spillover_frac "$frac" \
+    ${N_OBS_LIMIT:+--n_obs_limit "$N_OBS_LIMIT"} \
     --seed 123; then
     echo "WARNING: process_dataset failed on $id; it is left out of the benchmark" >&2
     continue

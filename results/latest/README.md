@@ -1,9 +1,15 @@
 # Latest benchmark results
 
-**Run:** all methods on the six test datasets hosted by OpenProblems (Xenium 2, Visium 2,
-Slide-tags 1, MERFISH 1), each also with 20% simulated spillover, on the team's cloud machine,
-branch `board-run`, 10 December 2026. DenoIST and MIST run on the genes with the most counts
-(`scripts/run_benchmark/ci_paramsets.yaml`). Scored with `scripts/run_benchmark/score_boards.py`.
+**Run:** all methods on 20 test datasets across 11 assays, each also with 20% simulated spillover,
+on the team's cloud machine, 10 December 2026: the six test datasets hosted by OpenProblems
+(branch `board-run`), and 14 crops of LaminDB datasets cut to at most 1,500 neighbouring cells
+(branch `more-boards`, `N_OBS_LIMIT=1500`): CosMx (2 sections), Xenium Prime 5K (ovarian cancer),
+Xenium (kidney, with molecule positions), MERFISH (mouse brain, human cortex), seqFISH, Stereo-seq
+(Drosophila embryo, mouse embryo E9.5), Visium CytAssist (tonsil), Visium (glioblastoma),
+Slide-seqV2, DBiT-seq and Slide-tags (tonsil). DenoIST and MIST run on the genes with the most
+counts, and SAVER predicts the 2,000 genes with the most counts from other genes
+(`scripts/run_benchmark/ci_paramsets.yaml`; SAVER rerun with that on the hosted datasets too).
+Scored with `scripts/run_benchmark/score_boards.py` from both runs.
 
 ## Reconstruction
 
