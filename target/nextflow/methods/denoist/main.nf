@@ -3161,7 +3161,19 @@ meta = [
         {
           "type" : "double",
           "name" : "--distance",
-          "description" : "Radius of the neighbourhood that can contaminate a cell, in the units of the coordinates\n(50 µm in the DenoIST paper). By default, 5 times the median distance between an\nobservation and its nearest neighbour, so that it adapts to the assay and the units.\n",
+          "description" : "Radius of the neighbourhood that can contaminate a cell, in the units of the coordinates\n(50 µm in the DenoIST paper). By default, `--distance_nn` times the median distance between\nan observation and its nearest neighbour, so that it adapts to the assay and the units.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "double",
+          "name" : "--distance_nn",
+          "description" : "The radius as a multiple of the median distance to the nearest neighbour, when `--distance`\nis not given. 5 takes in about 90 spots on a Visium grid; 1.05 takes in the first ring of 6.\n",
+          "default" : [
+            5.0
+          ],
           "required" : false,
           "direction" : "input",
           "multiple" : false,
@@ -3295,6 +3307,9 @@ meta = [
       },
       "denoist_centroids" : {
         "use_transcripts" : false
+      },
+      "denoist_radius_1nn" : {
+        "distance_nn" : 1.05
       }
     },
     "test_arguments" : {
@@ -3429,7 +3444,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/denoist",
     "viash_version" : "0.9.7",
-    "git_commit" : "d6774b42a6198ed209beefae5e026be2d929e09f",
+    "git_commit" : "846c4f775db75c12cc81b9cccf0783e978699ead",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3543,6 +3558,7 @@ par <- list(
   "input_train" = $( if [ ! -z ${VIASH_PAR_INPUT_TRAIN+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_INPUT_TRAIN" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
   "output" = $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_OUTPUT" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
   "distance" = $( if [ ! -z ${VIASH_PAR_DISTANCE+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_DISTANCE" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
+  "distance_nn" = $( if [ ! -z ${VIASH_PAR_DISTANCE_NN+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_DISTANCE_NN" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "nbins" = $( if [ ! -z ${VIASH_PAR_NBINS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_NBINS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "max_genes" = $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_MAX_GENES" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "n_inits" = $( if [ ! -z ${VIASH_PAR_N_INITS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_N_INITS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
@@ -3590,7 +3606,7 @@ colnames(coords) <- c("x", "y")
 distance <- par\\$distance
 if (is.null(distance)) {
   nn <- dbscan::kNN(coords, k = 1)\\$dist[, 1]
-  distance <- 5 * median(nn[nn > 0])
+  distance <- par\\$distance_nn * median(nn[nn > 0])
 }
 cat(">> Neighbourhood radius:", distance, "\\\\n")
 

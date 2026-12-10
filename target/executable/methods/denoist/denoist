@@ -463,9 +463,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods denoist"
-LABEL org.opencontainers.image.created="2026-12-09T18:53:46Z"
+LABEL org.opencontainers.image.created="2026-12-10T01:03:41Z"
 LABEL org.opencontainers.image.source="https://github.com/aaronkwc/DenoIST"
-LABEL org.opencontainers.image.revision="d6774b42a6198ed209beefae5e026be2d929e09f"
+LABEL org.opencontainers.image.revision="846c4f775db75c12cc81b9cccf0783e978699ead"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -627,10 +627,18 @@ function ViashHelp {
   echo "        type: double"
   echo "        Radius of the neighbourhood that can contaminate a cell, in the units of"
   echo "        the coordinates"
-  echo "        (50 µm in the DenoIST paper). By default, 5 times the median distance"
-  echo "        between an"
-  echo "        observation and its nearest neighbour, so that it adapts to the assay"
+  echo "        (50 µm in the DenoIST paper). By default, \`--distance_nn\` times the"
+  echo "        median distance between"
+  echo "        an observation and its nearest neighbour, so that it adapts to the assay"
   echo "        and the units."
+  echo ""
+  echo "    --distance_nn"
+  echo "        type: double"
+  echo "        default: 5.0"
+  echo "        The radius as a multiple of the median distance to the nearest"
+  echo "        neighbour, when \`--distance\`"
+  echo "        is not given. 5 takes in about 90 spots on a Visium grid; 1.05 takes in"
+  echo "        the first ring of 6."
   echo ""
   echo "    --nbins"
   echo "        type: integer"
@@ -746,6 +754,17 @@ while [[ $# -gt 0 ]]; do
         --distance=*)
             [ -n "$VIASH_PAR_DISTANCE" ] && ViashError Bad arguments for option \'--distance=*\': \'$VIASH_PAR_DISTANCE\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_DISTANCE=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --distance_nn)
+            [ -n "$VIASH_PAR_DISTANCE_NN" ] && ViashError Bad arguments for option \'--distance_nn\': \'$VIASH_PAR_DISTANCE_NN\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DISTANCE_NN="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --distance_nn. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --distance_nn=*)
+            [ -n "$VIASH_PAR_DISTANCE_NN" ] && ViashError Bad arguments for option \'--distance_nn=*\': \'$VIASH_PAR_DISTANCE_NN\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_DISTANCE_NN=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --nbins)
@@ -1007,6 +1026,9 @@ if [ -z ${VIASH_META_TEMP_DIR+x} ]; then
 fi
 
 # filling in defaults
+if [ -z ${VIASH_PAR_DISTANCE_NN+x} ]; then
+  VIASH_PAR_DISTANCE_NN="5.0"
+fi
 if [ -z ${VIASH_PAR_NBINS+x} ]; then
   VIASH_PAR_NBINS="200"
 fi
@@ -1030,6 +1052,12 @@ fi
 if [[ -n "$VIASH_PAR_DISTANCE" ]]; then
   if ! [[ "$VIASH_PAR_DISTANCE" =~ ^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$ ]]; then
     ViashError '--distance' has to be a double. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+fi
+if [[ -n "$VIASH_PAR_DISTANCE_NN" ]]; then
+  if ! [[ "$VIASH_PAR_DISTANCE_NN" =~ ^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$ ]]; then
+    ViashError '--distance_nn' has to be a double. Use "--help" to get more information on the parameters.
     exit 1
   fi
 fi
@@ -1232,6 +1260,7 @@ par <- list(
   "input_train" = $( if [ ! -z ${VIASH_PAR_INPUT_TRAIN+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_INPUT_TRAIN" | sed "s#['\\]#\\\\&#g"; echo "'"; else echo NULL; fi ),
   "output" = $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_OUTPUT" | sed "s#['\\]#\\\\&#g"; echo "'"; else echo NULL; fi ),
   "distance" = $( if [ ! -z ${VIASH_PAR_DISTANCE+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_DISTANCE" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
+  "distance_nn" = $( if [ ! -z ${VIASH_PAR_DISTANCE_NN+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_DISTANCE_NN" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
   "nbins" = $( if [ ! -z ${VIASH_PAR_NBINS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_NBINS" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
   "max_genes" = $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_MAX_GENES" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
   "n_inits" = $( if [ ! -z ${VIASH_PAR_N_INITS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_N_INITS" | sed "s#['\\]#\\\\&#g"; echo "')"; else echo NULL; fi ),
@@ -1279,7 +1308,7 @@ colnames(coords) <- c("x", "y")
 distance <- par\$distance
 if (is.null(distance)) {
   nn <- dbscan::kNN(coords, k = 1)\$dist[, 1]
-  distance <- 5 * median(nn[nn > 0])
+  distance <- par\$distance_nn * median(nn[nn > 0])
 }
 cat(">> Neighbourhood radius:", distance, "\\n")
 

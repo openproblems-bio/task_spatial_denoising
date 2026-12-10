@@ -21,12 +21,16 @@ links:
   repository: https://github.com/aaronkwc/DenoIST
 info:
   preferred_normalization: counts
-  # with and without the molecule positions (they differ only on datasets that have them)
+  # with and without the molecule positions (they differ only on datasets that have them), and with
+  # a radius of one spacing between neighbours: on a Visium grid the default radius takes in about
+  # 90 spots and DenoIST removes nothing, one spacing takes in the first ring of 6
   variants:
     denoist:
       use_transcripts: true
     denoist_centroids:
       use_transcripts: false
+    denoist_radius_1nn:
+      distance_nn: 1.05
   # the test runs on six datasets within the time limit of the CI
   test_arguments:
     n_inits: 2
@@ -36,8 +40,14 @@ arguments:
     type: double
     description: |
       Radius of the neighbourhood that can contaminate a cell, in the units of the coordinates
-      (50 µm in the DenoIST paper). By default, 5 times the median distance between an
-      observation and its nearest neighbour, so that it adapts to the assay and the units.
+      (50 µm in the DenoIST paper). By default, `--distance_nn` times the median distance between
+      an observation and its nearest neighbour, so that it adapts to the assay and the units.
+  - name: "--distance_nn"
+    type: double
+    default: 5
+    description: |
+      The radius as a multiple of the median distance to the nearest neighbour, when `--distance`
+      is not given. 5 takes in about 90 spots on a Visium grid; 1.05 takes in the first ring of 6.
   - name: "--nbins"
     type: integer
     default: 200
