@@ -1,42 +1,64 @@
 # Latest benchmark results
 
-![Leaderboard](leaderboard.png)
+**Run:** all methods on the six test datasets hosted by OpenProblems (Xenium 2, Visium 2,
+Slide-tags 1, MERFISH 1), each also with 20% simulated spillover, on the team's cloud machine,
+branch `board-run`, 10 December 2026. DenoIST and MIST run on the genes with the most counts
+(`scripts/run_benchmark/ci_paramsets.yaml`). Scored with `scripts/run_benchmark/score_boards.py`.
 
-**Run:** on the team's cloud machine (`scripts/run_benchmark/cloud/bench.sh`), branch
-`more-datasets` at commit 09b188b, 9 December 2026: 43 test datasets across 11 assays (the hosted
-test datasets plus crops of 2,500 neighbouring cells per section, smaller sections whole), with
-no failed runs. DenoIST and MIST are run on the 500 genes with the most counts. It does not include
-DenoIST with molecule positions or molecule-level spillover. The spillover columns come from an earlier run (below).
+## Reconstruction
 
-**How to read it.** Each score is scaled per dataset and metric between three controls: shuffled
-profiles at 0, no denoising at 0.5 and the held-out counts (perfect denoising) at 1, linearly in
-between. Below 0.5 is worse than leaving the counts alone: the red line on each bar marks it.
-Scaling between the worst and best control, as on the OpenProblems website (`--anchor 0`),
-squeezes the methods together, because shuffled profiles are far worse than any method.
+Methods denoise the training counts as they are.
 
-**What is ranked.** Molecular cross-validation (per cell, and pooled over 15 neighbours), spatial
-contrast and within-type contrast on the 43 datasets (blue), and marker leakage and own-marker
-retention on the datasets with 20% simulated spillover (orange). There the held-out counts are the
-ideal answer, so these two are scored by the distance to it: a method that overshoots, e.g. by
-inflating expression, loses as much as one that falls short. The overall score is the mean of these
-six, each counting equally; an assay's score the same over its datasets. On the datasets as they
-are, real spillover is in both halves of the split and the held-out counts are no better than no
-denoising on the marker metrics (n/a), so there they only show whether a method adds leakage (grey,
-not ranked).
+![Reconstruction leaderboard](leaderboard_reconstruction.png)
 
-**Spillover datasets.** Until the cloud run of all 43 datasets with spillover is done, they are
-the 16 of the earlier Benchmark run on `main` ([run 48254181427](https://github.com/openproblems-bio/task_spatial_denoising/actions/runs/48254181427),
-commit de1c400), whose `_spillover20` scores are added to `scores.tsv`.
+## Spillover removal
+
+Before the methods saw them, 20% of each cell's training molecules were moved to its neighbours
+(on Xenium, the molecules nearest to another cell are reassigned to it). The held-out molecules
+were split off before that, so they are free of the simulated spillover.
+
+![Spillover leaderboard](leaderboard_spillover.png)
+
+## How to read them
+
+**The truth.** On both boards, every metric compares each cell with its own held-out molecules,
+an independent sample of the same cell, as molecular cross-validation does:
+
+| Metric | Compared with each cell's held-out molecules |
+|---|---|
+| MCV Poisson | its predicted counts (Poisson loss) |
+| MCV, 15 neighbours | the same after pooling it with its 14 nearest neighbours |
+| Spatial contrast | its difference from its 10 nearest neighbours (correlation, noise-corrected), on profiles normalised to the same depth per cell |
+| Within-type contrast | the same against neighbours of its own type |
+| Marker leakage | at a cell-type boundary, its share of other types' markers |
+| Own-marker retention | at a cell-type boundary, its amount of its own type's markers |
+
+**The scale.** Per dataset and metric, shuffled profiles score 0, no denoising (the training
+counts as they are) 0.5 (the red line on each bar) and the held-out counts 1. The held-out counts'
+score is a ceiling no method can reach, as they also match their own sampling noise; what matters
+is how far a method gets above no denoising. The overall score is the mean of the six metrics; an
+assay's the same over its datasets.
+
+**Colour.** For the marker metrics, blue means a method has, on average, fewer foreign or own
+markers than the held-out counts (removed), orange more (leakage added, own markers inflated).
+
+**The controls.** No denoising: the training counts. Held-out counts: the target itself. Observed
+counts: training plus held-out, so they contain the target. Shuffled: profiles given to the wrong
+cells. On the spillover board, also the training counts before the spillover, as a reference.
+
+## Files
 
 | File | Contents |
 |---|---|
-| `leaderboard.png`, `leaderboard.svg` | the figure |
-| `leaderboard.tsv` | the scaled scores in the figure |
-| `scores.tsv` | every raw score of the run (dataset, method, metric, value) |
+| `leaderboard_*.png`, `leaderboard_*.svg` | the figures (300 dpi, and vector) |
+| `leaderboard_*.tsv` | the scaled scores in the figures |
+| `scaled_scores.tsv` | every scaled score (dataset, board, method, metric) |
+| `raw_scores.tsv` | every raw distance before scaling |
 
-**Updating.** From the scores of a run (the `benchmark-results` artifact of a Benchmark run, or a
-run on a cloud machine):
+**Updating.** In a repository where `scripts/run_benchmark/run_test_local.sh` has run (it keeps
+the predictions in Nextflow's `work/` directory):
 
-    uv run scripts/run_benchmark/plot_leaderboard.py <scores.tsv> results/latest
+    uv run scripts/run_benchmark/score_boards.py <repository> results/latest
 
-then copy `scores.tsv` here and update the run above.
+The previous leaderboard, on 43 datasets with the earlier scoring, is in
+[`results/2026-12-09_43_datasets`](../2026-12-09_43_datasets/README.md).
