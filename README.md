@@ -60,7 +60,7 @@ Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-ou
 All metrics compare a method's output with the held-out molecules. Those ending in `_rel` are
 relative to no denoising: 0 is no better than leaving the training counts alone, higher is better.
 `mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
-correlations (higher is better). The leaderboards use the six metrics marked ✓, scored by
+correlations (higher is better). The leaderboards use the seven metrics marked ✓, scored by
 `scripts/run_benchmark/score_boards.py` cell by cell against the held-out molecules: MCV per cell
 and pooled over 15 neighbours, spatial and within-type contrast on profiles normalised to the same
 depth per cell (so differences in depth between neighbours don't count), and the marker metrics as
@@ -79,6 +79,7 @@ other questions.
 | `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
 | `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
 | `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
+| `cell_geometry_pearson` | whether a method keeps which cells are similar to which: the correlation between the inner products of all pairs of cells' normalised profiles and those of the held-out counts, corrected for their noise. Smoothing that makes cells alike, or kept noise, lowers it ([details](src/metrics/cell_geometry/README.md)) | ✓ |
 
 Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
 `config.vsh.yaml` of each metric describes the computation in full.
