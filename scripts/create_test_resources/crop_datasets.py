@@ -110,7 +110,8 @@ def write_spatialdata_crop(crop, points_dir, cell_ids, all_cell_ids, out):
     if (points_dir / meta).exists():
       shutil.copy(points_dir / meta, tmp / "points" / "transcripts" / meta)
   attrs = {k: v for k, v in crop.uns.items() if k.startswith("dataset_")}
-  (tmp / "zarr.json").write_text(json.dumps({"zarr_format": 3, "node_type": "group", "attributes": attrs}))
+  (tmp / "zarr.json").write_text(json.dumps({"zarr_format": 3, "node_type": "group", "attributes": attrs},
+                                             default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
   tmp.rename(out)
   return len(tx)
 

@@ -125,7 +125,9 @@ if args.step == "slide":
   fov = fov[sel]
   cell = cols["CellId/data"][:][sel]
   pos = pd.read_csv(args.positions).set_index("FOV")
-  px = float(np.median(pos["x_global_mm"] * 1000 / pos["x_global_px"]))
+  ok = pos["x_global_px"] > 0  # FOVs at x = 0 give no pixel size
+  px = float(np.median(pos.loc[ok, "x_global_mm"] * 1000 / pos.loc[ok, "x_global_px"]))
+  assert abs(px - PX_UM) < 1e-3, px
   print(f">> pixel size from positions.csv.gz: {px:.5f} µm", flush=True)
   x = (pos["x_global_px"].reindex(fov).to_numpy() + cols["x/data"][:][sel]) * px
   y = (pos["y_global_px"].reindex(fov).to_numpy() - cols["y/data"][:][sel]) * px
