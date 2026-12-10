@@ -17,6 +17,9 @@ links:
   repository: https://github.com/QIFEIDKN/STAGATE_pyG
 info:
   preferred_normalization: counts
+  # the component tests run without a GPU
+  test_arguments:
+    n_epochs: 100
 arguments:
   - name: "--k_neighbors"
     type: integer
