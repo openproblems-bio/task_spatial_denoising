@@ -11,7 +11,10 @@ n_obs: 2500
 
 datasets:
   - id: cosmx_colorectal_cancer
-    uid: 4KawUGShluIXdEDl0000  # hackathon/spatial_perturbation/colorectal_cancer_atlas, 6 sections
+    # hackathon/spatial_denoising/cosmx_colorectal_cancer_molecules.spatialdata.zarr: the table of
+    # 4KawUGShluIXdEDl0000 (hackathon/spatial_perturbation/colorectal_cancer_atlas, 6 sections) with the
+    # molecule positions of all sections but 120 (scripts/create_resources/cosmx_colorectal_transcripts.py)
+    uid: vuDSjWB02UK0RMsX0001
     assay: CosMx
     section_column: section_id
   - id: xenium_ovarian_cancer
