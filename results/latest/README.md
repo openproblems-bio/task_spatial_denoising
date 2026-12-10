@@ -3,10 +3,10 @@
 ![Leaderboard](leaderboard.png)
 
 **Run:** on the team's cloud machine (`scripts/run_benchmark/cloud/bench.sh`), branch
-`more-datasets` at commit 09b188b, 9 December 2026: 43 test datasets across 12 assays (the hosted
+`more-datasets` at commit 09b188b, 9 December 2026: 43 test datasets across 11 assays (the hosted
 test datasets plus crops of 2,500 neighbouring cells per section, smaller sections whole), with
 no failed runs. DenoIST and MIST are run on the 500 genes with the most counts. It does not include
-DenoIST with molecule positions or molecule-level spillover, nor datasets with simulated spillover.
+DenoIST with molecule positions or molecule-level spillover. The spillover columns come from an earlier run (below).
 
 **How to read it.** As on the OpenProblems website, each score is scaled per dataset and metric
 between the worst and the best control method (0 and 1, clipped), then averaged: per metric over
