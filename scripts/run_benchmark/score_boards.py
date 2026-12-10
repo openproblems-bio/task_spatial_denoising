@@ -20,10 +20,11 @@ Six metrics, each a distance to its ideal (lower is better):
     held-out counts themselves (the ideal).
   * MCV, 15 neighbours: the same as a Poisson deviance after pooling each cell with its 14 nearest
     spatial neighbours.
-  * Spatial contrast, within-type contrast: the squared error between a cell's difference from its
-    10 nearest neighbours (of any type, or of its own type) and the true difference, on profiles
+  * Spatial contrast, within-type contrast: 1 minus the correlation between a cell's difference from
+    its 10 nearest neighbours (of any type, or of its own type) and the true difference, on profiles
     normalised to the same depth per cell (so differences in depth between neighbours don't count),
-    noise-corrected with the held-out counts, so the true contrast is the ideal (error 0).
+    noise-corrected with the held-out counts, so the true contrast is the ideal (correlation 1).
+    The colour shows whether the size of the contrast is above or below the true size.
   * Marker leakage, own-marker retention: at cell-type boundaries, the absolute difference between
     the prediction's share of other types' markers (its amount of the cell's own markers) and that
     of the full data (reconstruction) or of the original data before spillover (spillover).
@@ -182,8 +183,14 @@ for dataset in datasets:
     xn = x / np.maximum(x.sum(axis=1, keepdims=True), 1e-12) * lib.mean()
     for key, (avg, rows_ok, keep, w, t, noise, true_var) in contrast_ref.items():
       c = local_contrast(xn, avg)[rows_ok][:, keep]
-      r[key] = max(float(np.mean(((c - t) ** 2 - noise) * w)), 0.0)  # noise-corrected error to the true contrast
-      r[key + "_dir"] = float(np.sign(np.mean(c ** 2 * w) - true_var))  # above (+) or below (-) the true size
+      # the pattern: correlation with the true contrast (noise-corrected), so the distance is 1 - r;
+      # an error in size would favour flattening the contrast where it is small next to the noise
+      cw, tw = c * np.sqrt(w), t * np.sqrt(w)
+      cw, tw = cw - cw.mean(), tw - tw.mean()
+      vc, vt = np.mean(cw ** 2), np.mean(tw ** 2) - np.mean(noise * w)
+      corr = np.mean(cw * tw) / np.sqrt(vc * vt) if vc > 0 and vt > 0 else 0.0
+      r[key] = max(1.0 - float(corr), 0.0)
+      r[key + "_dir"] = float(np.sign(np.mean(c ** 2 * w) - true_var))  # its size above (+) or below (-) the true size
     if cell_type is not None and not np.isnan(target[0]):
       f, o = marker_values(x, boundary, markers, cell_type)
       r["marker_leakage"], r["marker_leakage_dir"] = abs(f - target[0]), float(np.sign(f - target[0]))
@@ -272,7 +279,7 @@ def board_figure(board, title, subtitle):
     y = i + (gap if is_c else 0)
     if i % 2 == 0:
       ax.add_patch(plt.Rectangle((0, y - 0.5), fig_w, 1, color="#f3f3f3", zorder=0, lw=0))
-    label = {"original_counts": "original counts (ideal)", "perfect_denoising": "held-out counts"}.get(meth, meth.replace("_", " "))
+    label = {"original_counts": "original counts (before spillover)", "perfect_denoising": "held-out counts"}.get(meth, meth.replace("_", " "))
     ax.text(name_x, y, label, va="center", ha="left", fontsize=9, color="#777777" if is_c else "#111111",
             style="italic" if is_c else "normal")
     val = table.loc[meth, "overall"]
