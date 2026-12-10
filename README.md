@@ -190,10 +190,11 @@ end to end: whenever a change to a component reaches `main` (or by hand under Ac
 > Run workflow), it runs them on the six hosted test datasets, with and without spillover, split
 over twelve jobs, and shows the scores on the run page. Pull requests get the component tests.
 
-On the cloud machine and in GitHub Actions, DenoIST and MIST run on the 2,000 genes with the most
+On the cloud machine and in GitHub Actions, DenoIST and MIST run on the genes with the most
 counts, to keep their run time down; the other genes keep their training counts
-(`scripts/run_benchmark/ci_paramsets.yaml`). That is every gene of most imaging panels and 54 to
-90% of the counts of the other datasets. All other methods use all genes.
+(`scripts/run_benchmark/ci_paramsets.yaml`). MIST uses 2,000 genes: every gene of most imaging
+panels and 54 to 90% of the counts of the other datasets. DenoIST, built for imaging panels, uses
+2,000 genes on them and 500 on whole-transcriptome data. All other methods use all genes.
 
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to

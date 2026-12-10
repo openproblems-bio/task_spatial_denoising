@@ -3202,6 +3202,15 @@ meta = [
         },
         {
           "type" : "integer",
+          "name" : "--max_genes_transcriptome",
+          "description" : "The gene cap for whole-transcriptome data (datasets with more than 10,000 genes, i.e.\nsequencing-based assays), in place of `--max_genes`. By default, `--max_genes` applies to all.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "integer",
           "name" : "--n_inits",
           "description" : "Number of random initialisations of the Poisson mixture of each cell.",
           "default" : [
@@ -3444,7 +3453,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/denoist",
     "viash_version" : "0.9.7",
-    "git_commit" : "605664265185b56cc19cc2567bc17018ba35ef47",
+    "git_commit" : "c766eb25cfca89beba48d8bc5b9ed878693b18fa",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3561,6 +3570,7 @@ par <- list(
   "distance_nn" = $( if [ ! -z ${VIASH_PAR_DISTANCE_NN+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_DISTANCE_NN" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "nbins" = $( if [ ! -z ${VIASH_PAR_NBINS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_NBINS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "max_genes" = $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_MAX_GENES" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
+  "max_genes_transcriptome" = $( if [ ! -z ${VIASH_PAR_MAX_GENES_TRANSCRIPTOME+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_MAX_GENES_TRANSCRIPTOME" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "n_inits" = $( if [ ! -z ${VIASH_PAR_N_INITS+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_N_INITS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "posterior_cutoff" = $( if [ ! -z ${VIASH_PAR_POSTERIOR_CUTOFF+x} ]; then echo -n "as.numeric('"; echo -n "$VIASH_PAR_POSTERIOR_CUTOFF" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "use_transcripts" = $( if [ ! -z ${VIASH_PAR_USE_TRANSCRIPTS+x} ]; then echo -n "as.logical(toupper('"; echo -n "$VIASH_PAR_USE_TRANSCRIPTS" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'))"; else echo NULL; fi )
@@ -3618,8 +3628,14 @@ colnames(mat) <- train\\$obs_names
 # by default all genes; otherwise only the genes with the most counts, the others keep their
 # observed counts
 observed <- mat
-if (!is.null(par\\$max_genes) && par\\$max_genes < nrow(mat)) {
-  mat <- mat[order(Matrix::rowSums(mat), decreasing = TRUE)[seq_len(par\\$max_genes)], , drop = FALSE]
+# whole-transcriptome data (sequencing-based, more than 10,000 genes) can use a gene cap of its own
+max_genes <- par\\$max_genes
+if (!is.null(par\\$max_genes_transcriptome) && nrow(mat) > 10000) {
+  max_genes <- par\\$max_genes_transcriptome
+}
+if (!is.null(max_genes)) cat(">> Using the", min(max_genes, nrow(mat)), "genes with the most counts\\\\n")
+if (!is.null(max_genes) && max_genes < nrow(mat)) {
+  mat <- mat[order(Matrix::rowSums(mat), decreasing = TRUE)[seq_len(max_genes)], , drop = FALSE]
 }
 
 # one row per molecule: the real positions of the training molecules if the dataset has them
