@@ -455,9 +455,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods stagate"
-LABEL org.opencontainers.image.created="2026-12-10T03:02:10Z"
+LABEL org.opencontainers.image.created="2026-12-10T03:13:57Z"
 LABEL org.opencontainers.image.source="https://github.com/QIFEIDKN/STAGATE_pyG"
-LABEL org.opencontainers.image.revision="77e1f454b59904cff90c8b81edece6da617ff771"
+LABEL org.opencontainers.image.revision="605664265185b56cc19cc2567bc17018ba35ef47"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
