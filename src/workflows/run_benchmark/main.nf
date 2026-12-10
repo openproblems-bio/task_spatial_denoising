@@ -23,6 +23,7 @@ methods = [
   scvi,
   resolvi,
   denoist,
+  proseg,
   bipca,
   mist,
   dca,
@@ -36,7 +37,8 @@ metrics = [
   mcv_spatial_knn,
   spatial_contrast,
   spatial_contrast_within_type,
-  marker_leakage
+  marker_leakage,
+  cell_geometry
 ]
 
 // the file names of the outputs that can be stored with --store_steps

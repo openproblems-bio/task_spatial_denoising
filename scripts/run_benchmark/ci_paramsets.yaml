@@ -29,15 +29,23 @@ saver:
     pred_genes: 2000
 denoist:
   # up to 2,000 genes on imaging panels (all their genes but Xenium Prime 5K's), 500 on
-  # whole-transcriptome data, where DenoIST, built for imaging panels, changes little
+  # whole-transcriptome data, where DenoIST, built for imaging panels, changes little. One
+  # initialisation of its mixture model instead of several (a fast setting: DenoIST is the slowest
+  # method on the test datasets). `denoist_centroids` places every molecule at its cell's centre,
+  # `denoist_radius_1nn` counts only the nearest ring of neighbours as sources of contamination.
   denoist_top_genes:
     max_genes: 2000
     max_genes_transcriptome: 500
-    n_inits: 3
+    n_inits: 1
+  denoist_centroids_top_genes:
+    max_genes: 2000
+    max_genes_transcriptome: 500
+    n_inits: 1
+    use_transcripts: false
   denoist_radius_1nn_top_genes:
     max_genes: 2000
     max_genes_transcriptome: 500
-    n_inits: 3
+    n_inits: 1
     distance_nn: 1.05
 mist:
   mist_2000_genes:
