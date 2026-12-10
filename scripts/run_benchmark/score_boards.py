@@ -5,6 +5,7 @@
 """Score a benchmark run on two leaderboards, each with its own ground truth.
 
     uv run scripts/run_benchmark/score_boards.py <run dir>[,<run dir>...] <output dir> [<dataset regex>]
+        [--trace <trace.txt>[,<trace.txt>...]] [--plot-only]
 
 A `<run dir>` is a repository in which `scripts/run_benchmark/run_test_local.sh` ran: the training
 and held-out data in `temp/test_benchmark/<dataset>/` and the predictions in the Nextflow `work/`
@@ -36,12 +37,24 @@ piecewise linear in the distance (if no denoising is within 5% of the shuffled d
 ideal, that 5% is used instead). The overall score is the mean of the six; an assay's the same over
 its datasets. For the marker metrics, the direction (below or above the ideal) is shown by colour.
 
-Experimental: with `HELDOUT_TARGET=replicate`, the truth is instead the replicate-informed held-out
-target (docs/replicate_heldout_target.md), made from the replicate prior that `process_dataset
---replicates` stores in the solution; datasets without it are skipped. The target itself
-(`replicate_target`) is the ideal, and the held-out counts become a control. Use another output dir.
+Each board is drawn twice: `leaderboard_<board>.png` with marks from 0 to 1, and
+`leaderboard_<board>_from_baseline.png` with marks from no denoising (0.5) to 1 and a small cross
+below 0.5. The marks are funkyheatmap's "funkyrect", as on the OpenProblems leaderboards.
+
+Runtime and peak memory: the mean over the board's datasets of each method's `realtime` and
+`peak_rss` in Nextflow's trace (`--trace`; by default `<run dir>/trace.txt` and
+`<run dir>/temp/results/*/trace.txt`), also written to `runtime_memory.tsv`. A method's task is
+matched by its tag `<dataset>/<component>/<paramset>` (paramset `default` means the component's
+name), so paramset variants are told apart; of reruns, the newest counts.
+
+Experimental: with `--heldout-target replicate` (or `HELDOUT_TARGET=replicate`), the truth is instead
+the replicate-informed held-out target (docs/replicate_heldout_target.md), made from the replicate
+prior that `process_dataset --replicates` stores in the solution; datasets without it are skipped.
+The target itself (`replicate_target`) is the ideal, and the held-out counts become a control. Use
+another output dir.
 """
 
+import argparse
 import glob
 import os
 import re
@@ -61,11 +74,26 @@ from spatial_mcv import (  # noqa: E402
   row_normalize, spatial_knn_graph, to_dense,
 )
 
-run_dirs, out_dir = [Path(p) for p in sys.argv[1].split(",")], Path(sys.argv[2])
-only = re.compile(sys.argv[3]) if len(sys.argv) > 3 else None  # optional: only datasets matching this
+parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
+parser.add_argument("run_dirs", help="run directories, comma-separated")
+parser.add_argument("out_dir", help="output directory")
+parser.add_argument("only", nargs="?", default=None, help="only datasets matching this regex")
+parser.add_argument("--trace", default=None,
+                    help="Nextflow trace file(s), comma-separated, for runtime and memory (default: "
+                    "<run dir>/trace.txt and <run dir>/temp/results/*/trace.txt, where they exist)")
+parser.add_argument("--plot-only", action="store_true",
+                    help="skip the scoring and redraw the figures from <out dir>/scaled_scores.tsv")
+parser.add_argument("--heldout-target", choices=["counts", "replicate"],
+                    default=os.environ.get("HELDOUT_TARGET", "counts"),
+                    help="the truth: the held-out counts (default) or, experimental, the replicate-informed "
+                    "target (docs/replicate_heldout_target.md); also set by HELDOUT_TARGET")
+args = parser.parse_args()
+run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_dir)
+only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
 out_dir.mkdir(parents=True, exist_ok=True)
 CONTROLS = ["perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
-REPLICATE = os.environ.get("HELDOUT_TARGET", "counts") == "replicate"  # experimental replicate-informed target
+REPLICATE = args.heldout_target == "replicate"  # experimental replicate-informed target
 IDEAL = "replicate_target" if REPLICATE else "perfect_denoising"
 if REPLICATE:
   CONTROLS = ["replicate_target"] + CONTROLS
@@ -157,7 +185,7 @@ def marker_values(x, boundary, markers, cell_type):
 
 rows = []
 data_dir = {}
-for run_dir in run_dirs:
+for run_dir in [] if args.plot_only else run_dirs:
   base = run_dir / "temp" / "test_benchmark"
   for d in sorted(os.listdir(base)) if base.exists() else []:
     if (base / d / "solution.anndata.zarr").exists() and (only is None or only.fullmatch(d)):
@@ -259,42 +287,149 @@ for dataset, ddir in sorted(data_dir.items()):
     rows.append(r)
   print(dataset, "scored", flush=True)
 
-raw = pd.DataFrame(rows)
-raw.to_csv(out_dir / "raw_scores.tsv", sep="\t", index=False)
+if args.plot_only:
+  scaled = pd.read_csv(out_dir / "scaled_scores.tsv", sep="\t")
+else:
+  if not rows:
+    sys.exit("no dataset scored" + (" (none has a replicate prior)" if REPLICATE else ""))
+  raw = pd.DataFrame(rows)
+  raw.to_csv(out_dir / "raw_scores.tsv", sep="\t", index=False)
 
-# the ideal: the held-out counts for MCV (their own loss), distance 0 for the others
-scaled = []
-for (dataset, board), g in raw.groupby(["dataset", "board"]):
-  g = g.set_index("method")
-  for m in METRICS:
-    if m not in g or g[m].isna().all():
-      continue
-    # the held-out counts' own value is the ideal (they match themselves: 0 for the markers)
-    d = g[m] - (g.loc[IDEAL, m] if m.startswith("mcv") and IDEAL in g.index else 0)
-    d = d.clip(lower=0)
-    d_nd, d_sh = d["no_denoising"], d["shuffled_denoising"]
-    if not d_sh > 0:
-      continue
-    d_nd = max(d_nd, 0.05 * d_sh)
-    near = 1 - 0.5 * d / d_nd
-    far = 0.5 * (1 - (d - d_nd) / max(d_sh - d_nd, 1e-12))
-    sc = pd.Series(np.where(d <= d_nd, near, far), index=d.index).clip(0, 1)
-    for meth in g.index:
-      scaled.append({"dataset": dataset, "board": board, "method": meth, "metric": m, "scaled": sc[meth],
-                     "dir": g.loc[meth, m + "_dir"] if m in TWO_SIDED and m + "_dir" in g else 0.0})
-scaled = pd.DataFrame(scaled)
-scaled["assay"] = scaled["dataset"].map(assay_of)
-scaled.to_csv(out_dir / "scaled_scores.tsv", sep="\t", index=False)
+  # the ideal: the held-out counts for MCV (their own loss), distance 0 for the others
+  scaled = []
+  for (dataset, board), g in raw.groupby(["dataset", "board"]):
+    g = g.set_index("method")
+    for m in METRICS:
+      if m not in g or g[m].isna().all():
+        continue
+      # the held-out counts' own value is the ideal (they match themselves: 0 for the markers)
+      d = g[m] - (g.loc[IDEAL, m] if m.startswith("mcv") and IDEAL in g.index else 0)
+      d = d.clip(lower=0)
+      d_nd, d_sh = d["no_denoising"], d["shuffled_denoising"]
+      if not d_sh > 0:
+        continue
+      d_nd = max(d_nd, 0.05 * d_sh)
+      near = 1 - 0.5 * d / d_nd
+      far = 0.5 * (1 - (d - d_nd) / max(d_sh - d_nd, 1e-12))
+      sc = pd.Series(np.where(d <= d_nd, near, far), index=d.index).clip(0, 1)
+      for meth in g.index:
+        scaled.append({"dataset": dataset, "board": board, "method": meth, "metric": m, "scaled": sc[meth],
+                       "dir": g.loc[meth, m + "_dir"] if m in TWO_SIDED and m + "_dir" in g else 0.0})
+  scaled = pd.DataFrame(scaled)
+  scaled["assay"] = scaled["dataset"].map(assay_of)
+  scaled.to_csv(out_dir / "scaled_scores.tsv", sep="\t", index=False)
+
+# --- runtime and memory, from Nextflow's trace ---------------------------------------------------
+# A method's task is named `...:<method>_process (<dataset>/<method>/<variant>)`, where the variant
+# is the paramset id, or `default` for a component without variants (as in the predictions' paths).
+TIME_UNITS = {"ms": 1e-3, "s": 1, "m": 60, "h": 3600, "d": 86400}
+MEM_UNITS = {"B": 1, "KB": 2 ** 10, "MB": 2 ** 20, "GB": 2 ** 30, "TB": 2 ** 40}
+
+
+def parse_duration(text):
+  """Seconds in a Nextflow duration such as '2.4s', '850ms' or '1h 3m 5s'."""
+  parts = re.findall(r"([\d.]+)\s*(ms|s|m|h|d)", str(text))
+  return sum(float(v) * TIME_UNITS[u] for v, u in parts) if parts else np.nan
+
+
+def parse_memory(text):
+  """Bytes in a Nextflow memory size such as '94.8 MB' or '2 GB'."""
+  m = re.fullmatch(r"([\d.]+)\s*(B|KB|MB|GB|TB)?", str(text).strip())
+  return float(m.group(1)) * MEM_UNITS[m.group(2) or "B"] if m else np.nan
+
+
+def read_traces(paths):
+  """Runtime (s) and peak memory (bytes) per dataset and method, from completed tasks."""
+  found = []
+  for path in paths:
+    t = pd.read_csv(path, sep="\t", dtype=str)
+    t = t[t["status"].isin(["COMPLETED", "CACHED"])]
+    tag = t["name"].str.extract(r"_process \(([^/()]+)/([^/()]+)/([^/()]+)\)$")
+    t = t.assign(dataset=tag[0], component=tag[1], variant=tag[2]).dropna(subset=["dataset"])
+    found.append(t)
+  if not found:
+    return pd.DataFrame(columns=["dataset", "method", "realtime_s", "peak_rss_bytes"])
+  t = pd.concat(found, ignore_index=True)
+  t["method"] = np.where(t["variant"] == "default", t["component"], t["variant"])
+  t["realtime_s"] = t["realtime"].map(parse_duration)
+  t["peak_rss_bytes"] = t["peak_rss"].map(parse_memory)
+  # of reruns of the same method on the same dataset, the newest counts (as for the predictions)
+  t = t.sort_values("submit").drop_duplicates(["dataset", "method"], keep="last")
+  return t[["dataset", "method", "realtime_s", "peak_rss_bytes"]]
+
+
+if args.trace:
+  trace_paths = [Path(p) for p in args.trace.split(",")]
+else:
+  trace_paths = [Path(p) for run_dir in run_dirs
+                 for p in [run_dir / "trace.txt", *sorted((run_dir / "temp" / "results").glob("*/trace.txt"))]
+                 if Path(p).exists()]
+for p in trace_paths:
+  print("trace:", p)
+traces = read_traces(trace_paths)
+resources = []
+for board in ["reconstruction", "spillover"]:
+  datasets = set(scaled.loc[scaled["board"] == board, "dataset"])
+  t = traces[traces["dataset"].isin(datasets)]
+  for meth, g in t.groupby("method"):
+    resources.append({"board": board, "method": meth, "datasets": len(g),
+                      "mean_realtime_s": g["realtime_s"].mean(), "max_realtime_s": g["realtime_s"].max(),
+                      "mean_peak_rss_gb": g["peak_rss_bytes"].mean() / 2 ** 30,
+                      "max_peak_rss_gb": g["peak_rss_bytes"].max() / 2 ** 30})
+resources = pd.DataFrame(resources, columns=["board", "method", "datasets", "mean_realtime_s", "max_realtime_s",
+                                             "mean_peak_rss_gb", "max_peak_rss_gb"])
+if not resources.empty:
+  resources.round(4).to_csv(out_dir / "runtime_memory.tsv", sep="\t", index=False)
 
 # --- figures -------------------------------------------------------------------------------------
 import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import FancyBboxPatch  # noqa: E402
+from matplotlib.transforms import ScaledTranslation  # noqa: E402
 
 LABEL = {"mcv_poisson": "MCV Poisson", "mcv_knn15": "MCV, 15 neighbours", "spatial_contrast": "Spatial contrast",
          "within_type_contrast": "Within-type contrast", "marker_leakage": "Marker leakage",
          "own_marker_retention": "Own-marker retention"}
+COLOURED = ("marker_leakage", "own_marker_retention")  # the size of the contrast is too noisy for a direction
+ROW = 0.34  # row height (inches)
+CELL = 0.9 * ROW  # the largest mark (inches)
+
+
+def funkyrect(ax, x, y, value, color):
+  """funkyheatmap's 'funkyrect' mark: a circle growing with the value up to 0.8, then a square whose
+  corners get sharper up to 1 (as in funkyheatmap's score_to_funky_rectangle)."""
+  if value >= 0.8:
+    width = CELL
+    radius = (0.9 - 0.8 * ((value - 0.8) / 0.2 / 2 + 0.5)) * CELL
+  else:
+    width = (value / 0.8 * 0.9 + 0.1) * CELL
+    radius = width / 2
+  # drawn in inches around the cell's centre, so that circles stay round
+  tr = ax.figure.dpi_scale_trans + ScaledTranslation(x, y, ax.transData)
+  ax.add_patch(FancyBboxPatch((-width / 2, -width / 2), width, width, boxstyle=f"round,pad=0,rounding_size={radius}",
+                              transform=tr, facecolor=color, lw=0, zorder=3))
+
+
+def cross(ax, x, y, color="#a0a0a0"):
+  ax.text(x, y, "×", ha="center", va="center", fontsize=7, color=color, zorder=3)
+
+
+def fmt_time(s):
+  if pd.isna(s):
+    return "n/a"
+  if s < 60:
+    return f"{s:.1f}s" if s < 10 else f"{s:.0f}s"
+  if s < 3600:
+    return f"{s / 60:.1f}m" if s < 600 else f"{s / 60:.0f}m"
+  return f"{s / 3600:.1f}h"
+
+
+def fmt_mem(gb):
+  if pd.isna(gb):
+    return "n/a"
+  return f"{gb * 1024:.0f} MB" if gb < 1 else f"{gb:.1f} GB"
 
 
 def board_figure(board, title, subtitle):
@@ -315,15 +450,28 @@ def board_figure(board, title, subtitle):
   order = ["original_counts", "replicate_target", "perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
   rows_ = methods + [c for c in order if c in ctl]
   table = pd.concat([overall.rename("overall"), by_metric, by_assay.add_prefix("assay: ")], axis=1).loc[rows_]
+  res = resources[resources["board"] == board].set_index("method")
+  if not res.empty:
+    table = table.join(res[["mean_realtime_s", "mean_peak_rss_gb"]])
   table.round(4).to_csv(out_dir / f"leaderboard_{board}.tsv", sep="\t")
+  for from_baseline in [False, True]:
+    draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, rows_, not res.empty, from_baseline)
+  print(table.round(3).to_string())
 
-  ROW = 0.34
+
+def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, rows_, has_res, from_baseline):
+  """One board. `from_baseline`: marks start at no denoising (0.5); scores below it are a small cross."""
+  def size(v):  # the mark's value, 0 to 1
+    return (v - 0.5) / 0.5 if from_baseline else v
+
   cols = metrics + [f"assay: {a}" for a in assays.index]
   grp = [0] * len(metrics) + [1] * len(assays)
   name_x, bar_x, bar_w = 0.1, 2.6, 1.1
   col_x = [bar_x + bar_w + 0.75 + 0.6 * i + 0.3 * g for i, g in enumerate(grp)]
-  fig_w = col_x[-1] + 1.4
-  top, bottom, gap = 5.4, 2.6, 0.5
+  res_cols = ["mean_realtime_s", "mean_peak_rss_gb"] if has_res else []
+  res_x = [col_x[-1] + 0.95 + 0.75 * i for i in range(len(res_cols))]
+  fig_w = (res_x or col_x)[-1] + (0.8 if has_res else 1.4)
+  top, bottom, gap = 5.4, 3.3 + 1.2 * has_res, 0.5
   n_rows = len(rows_) + gap
   fig = plt.figure(figsize=(fig_w, ROW * (top + n_rows + bottom)))
   ax = fig.add_axes([0, 0, 1, 1])
@@ -331,7 +479,13 @@ def board_figure(board, title, subtitle):
   ax.set_ylim(n_rows + bottom - 0.5, -top - 0.5)
   ax.axis("off")
   under, over, plain, green = plt.get_cmap("Blues"), plt.get_cmap("Oranges"), plt.get_cmap("Purples"), plt.get_cmap("Greens")
-  ppr = ROW * 72
+  resource_cmap = plt.get_cmap("YlOrBr")
+  # resources: shade by rank on a log scale over the methods (darker is cheaper), as the scores (darker is better)
+  shade = {}
+  for c in res_cols:
+    v = np.log10(table[c].clip(lower=1e-3))
+    lo, hi = v.min(), v.max()
+    shade[c] = (hi - v) / (hi - lo) if hi > lo else v * 0 + 0.5
   for i, meth in enumerate(rows_):
     is_c = meth in ctl
     y = i + (gap if is_c else 0)
@@ -343,9 +497,14 @@ def board_figure(board, title, subtitle):
             style="italic" if is_c else "normal")
     val = table.loc[meth, "overall"]
     ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w, 0.6, color="#e4e4e4", lw=0, zorder=1))
-    ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w * val, 0.6, color="#9a9a9a" if is_c else "#4a4a4a", lw=0, zorder=2))
+    ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w * max(size(val), 0), 0.6, color="#9a9a9a" if is_c else "#4a4a4a",
+                               lw=0, zorder=2))
     ax.text(bar_x + bar_w + 0.06, y, f"{val:.2f}", va="center", ha="left", fontsize=7.5, color="#333333")
-    ax.plot([bar_x + bar_w * 0.5] * 2, [y - 0.38, y + 0.38], color="#c0392b", lw=1, zorder=3)
+    if from_baseline:
+      if val < 0.5:
+        cross(ax, bar_x + 0.06, y, "#777777")
+    else:
+      ax.plot([bar_x + bar_w * 0.5] * 2, [y - 0.38, y + 0.38], color="#c0392b", lw=1, zorder=3)
     for j, col in enumerate(cols):
       val = table.loc[meth, col]
       if pd.isna(val):
@@ -353,41 +512,77 @@ def board_figure(board, title, subtitle):
         continue
       if grp[j] == 1:
         cmap = green
-      elif col in ("marker_leakage", "own_marker_retention"):  # the size of the contrast is too noisy for a direction
+      elif col in COLOURED:
         dv = direction.loc[meth, col] if meth in direction.index else 0
         cmap = under if dv < -0.2 else over if dv > 0.2 else plain
       else:
         cmap = plain
-      dia = ppr * (0.2 + 0.65 * val)
-      ax.scatter([col_x[j]], [y], s=dia ** 2, color=cmap(0.3 + 0.7 * val), lw=0, zorder=3)
+      v = size(val)
+      if v < 0:
+        cross(ax, col_x[j], y)
+      else:
+        funkyrect(ax, col_x[j], y, v, cmap(0.3 + 0.7 * v))
+    for j, c in enumerate(res_cols):
+      val = table.loc[meth, c] if c in table.columns else np.nan
+      if pd.isna(val):
+        ax.text(res_x[j], y, "n/a", ha="center", va="center", fontsize=6, color="#999999")
+        continue
+      ax.add_patch(FancyBboxPatch((res_x[j] - 0.3, y - 0.33), 0.6, 0.66, boxstyle="round,pad=0,rounding_size=0.08",
+                                  mutation_aspect=1 / ROW, facecolor=resource_cmap(0.05 + 0.45 * shade[c][meth]),
+                                  lw=0, zorder=2))
+      ax.text(res_x[j], y, fmt_time(val) if c == "mean_realtime_s" else fmt_mem(val), ha="center", va="center",
+              fontsize=7, color="#222222", zorder=3)
   hy = -0.75
   ax.text(name_x, hy, "Method", fontsize=9, fontweight="bold", va="bottom")
   ax.text(bar_x, hy, "Overall", fontsize=9, fontweight="bold", va="bottom")
-  labels = [LABEL[m] for m in metrics] + [f"{a} ({n})" for a, n in assays.items()]
-  for j, lab in enumerate(labels):
-    ax.text(col_x[j] - 0.05, hy, lab, rotation=45, fontsize=8, ha="left", va="bottom", rotation_mode="anchor")
+  labels = [LABEL.get(m, m.replace("_", " ").capitalize()) for m in metrics] + [f"{a} ({n})" for a, n in assays.items()]
+  for x, lab in zip(col_x + res_x, labels + ["Runtime", "Peak memory"][:len(res_cols)]):
+    ax.text(x - 0.05, hy, lab, rotation=45, fontsize=8, ha="left", va="bottom", rotation_mode="anchor")
   ax.text(name_x, -top + 0.2, title, fontsize=12, fontweight="bold", va="center")
-  ax.text(name_x, -top + 0.9, subtitle, fontsize=8, color="#555555", va="center")
+  if from_baseline:
+    subtitle = subtitle.replace(" (red line)", "") + " Marks start at no denoising; × is below it."
+  ax.text(name_x, -top + 0.9, subtitle,
+          fontsize=8, color="#555555", va="center")
   ly = n_rows + 0.2
-  for lab, first, last, color in [("Metrics", 0, len(metrics) - 1, plain(0.8)),
-                                  ("Assays (number of datasets)", len(metrics), len(cols) - 1, green(0.8))]:
-    ax.plot([col_x[first] - 0.2, col_x[last] + 0.2], [ly, ly], color=color, lw=3, solid_capstyle="butt")
-    ax.text(col_x[first] - 0.2, ly + 0.55, lab, fontsize=8, color=color, va="center")
-  ax.text(name_x, ly + 1.2, "Dot size: closeness to the held-out counts. Marker metrics: blue below them on average (foreign or "
-          "own markers removed), orange above (leakage added, own markers inflated), purple mixed.",
-          fontsize=7.5, color="#555555", va="center")
-  fig.savefig(out_dir / f"leaderboard_{board}.png", dpi=300)
-  fig.savefig(out_dir / f"leaderboard_{board}.svg")
+  groups = [("Metrics", col_x[0], col_x[len(metrics) - 1], plain(0.8)),
+            ("Assays (number of datasets)", col_x[len(metrics)], col_x[-1], green(0.8))]
+  if has_res:
+    groups.append(("Resources", res_x[0], res_x[-1], resource_cmap(0.6)))
+  for lab, x0, x1, color in groups:
+    ax.plot([x0 - 0.25, x1 + 0.25], [ly, ly], color=color, lw=3, solid_capstyle="butt")
+    ax.text(x0 - 0.25, ly + 0.55, lab, fontsize=8, color=color, va="center")
+  # legend of the marks
+  lx, legy = name_x + 0.05, ly + 1.55
+  ax.text(lx, legy, "Score:", fontsize=7.5, color="#555555", va="center")
+  steps = [0.4, 0.5, 0.625, 0.75, 0.875, 1.0] if from_baseline else [0, 0.2, 0.4, 0.6, 0.8, 1.0]
+  for k, v in enumerate(steps):
+    x = lx + 0.75 + 0.45 * k
+    if size(v) < 0:
+      cross(ax, x, legy)
+    else:
+      funkyrect(ax, x, legy, size(v), plain(0.3 + 0.7 * size(v)))
+    ax.text(x, legy + 0.75, f"<0.5" if from_baseline and v < 0.5 else f"{v:g}", fontsize=6.5, color="#555555",
+            ha="center", va="center")
+  ax.text(lx + 0.75 + 0.45 * len(steps), legy,
+          "Marker metrics: blue below the held-out counts on average (foreign or own markers removed), "
+          "orange above (leakage added, own markers inflated), purple mixed.", fontsize=7.5, color="#555555", va="center")
+  if has_res:
+    ax.text(name_x, legy + 1.5, "Resources: mean per dataset of each method's task (wall time and peak memory "
+            "from Nextflow's trace; CPU memory only), on crops on one machine with an H100 GPU. Darker is less.",
+            fontsize=7.5, color="#555555", va="center")
+  name = f"leaderboard_{board}" + ("_from_baseline" if from_baseline else "")
+  fig.savefig(out_dir / f"{name}.png", dpi=300)
+  fig.savefig(out_dir / f"{name}.svg")
   plt.close(fig)
-  print(table.round(3).to_string())
 
 
 n_rec = scaled.loc[scaled.board == "reconstruction", "dataset"].nunique()
 n_sp = scaled.loc[scaled.board == "spillover", "dataset"].nunique()
+n_metrics = sum(m in set(scaled["metric"]) for m in METRICS)
 TRUTH = ("the replicate-informed held-out target (experimental)", "replicate-informed target") if REPLICATE else \
   ("each cell's held-out molecules", "held-out counts")
 board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it",
-             f"{n_rec} datasets. Truth: {TRUTH[0]}, for all six metrics. "
+             f"{n_rec} datasets. Truth: {TRUTH[0]}, for all {n_metrics} metrics. "
              f"Scaled per dataset: shuffled 0, no denoising 0.5 (red line), {TRUTH[1]} 1.")
 board_figure("spillover", "Spillover removal: denoise counts with 20% of molecules moved to neighbours",
              f"{n_sp} datasets with simulated spillover in the training counts. Truth: {TRUTH[0]} "

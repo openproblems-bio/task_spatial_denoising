@@ -45,6 +45,12 @@ score is a ceiling no method can reach, as they also match their own sampling no
 is how far a method gets above no denoising. The overall score is the mean of the six metrics; an
 assay's the same over its datasets.
 
+**The marks.** As on the OpenProblems leaderboards (funkyheatmap's "funkyrect"), a score is a
+circle that grows with it up to 0.8, then a square whose corners get sharper up to 1. Each board
+also comes in a version "from baseline" (`leaderboard_*_from_baseline.png`), in which the smallest
+mark is no denoising (0.5) and scores below it are a small ×, so the differences between methods
+above no denoising are easier to see.
+
 **Colour.** For the marker metrics, blue means a method has, on average, fewer foreign or own
 markers than the held-out counts (removed), orange more (leakage added, own markers inflated).
 
@@ -52,19 +58,32 @@ markers than the held-out counts (removed), orange more (leakage added, own mark
 counts: training plus held-out, so they contain the target. Shuffled: profiles given to the wrong
 cells. On the spillover board, also the training counts before the spillover, as a reference.
 
+**Runtime and memory.** The last two columns are each method's wall time and peak memory, averaged
+over the board's datasets, from Nextflow's trace (`realtime` and `peak_rss` of the method's task;
+CPU memory only, not GPU memory). They come from crops of at most a few thousand cells, run on one
+machine with an H100 GPU and 16 CPUs, often several tasks at a time, so they are only a rough
+comparison. A darker box is faster or smaller.
+
 ## Files
 
 | File | Contents |
 |---|---|
 | `leaderboard_*.png`, `leaderboard_*.svg` | the figures (300 dpi, and vector) |
-| `leaderboard_*.tsv` | the scaled scores in the figures |
+| `leaderboard_*_from_baseline.png`, `.svg` | the same with marks starting at no denoising |
+| `leaderboard_*.tsv` | the scaled scores, runtime (s) and peak memory (GB) in the figures |
+| `runtime_memory.tsv` | runtime and peak memory per board and method: mean and maximum over datasets |
 | `scaled_scores.tsv` | every scaled score (dataset, board, method, metric) |
 | `raw_scores.tsv` | every raw distance before scaling |
 
 **Updating.** In a repository where `scripts/run_benchmark/run_test_local.sh` has run (it keeps
 the predictions in Nextflow's `work/` directory):
 
-    uv run scripts/run_benchmark/score_boards.py <repository> results/latest
+    uv run scripts/run_benchmark/score_boards.py <repository> results/latest --trace <publish dir>/trace.txt
+
+`run_test_local.sh` writes the trace to `<publish dir>/trace.txt`. Without `--trace`, the script
+uses `<repository>/trace.txt` and `<repository>/temp/results/*/trace.txt` if they exist, and leaves
+out the resource columns if there is none. `--plot-only` redraws the figures from an existing
+`scaled_scores.tsv` in the output directory, without scoring again.
 
 The previous leaderboard, on 43 datasets with the earlier scoring, is in
 [`results/2026-12-09_43_datasets`](../2026-12-09_43_datasets/README.md).

@@ -43,7 +43,8 @@ labels shared by the sections (not clusters).
 * `run_test_local.sh`: `REPLICATE_PRIOR=1` gives each crop in `REPLICATE_GROUPS` the other crops of
   its group. The Stereo-seq mouse embryo crops are time points, not replicates, and are not in the
   default groups.
-* Scoring: `HELDOUT_TARGET=replicate uv run scripts/run_benchmark/score_boards.py <run dir> <out dir>`
+* Scoring: `uv run scripts/run_benchmark/score_boards.py <run dir> <out dir> --heldout-target replicate`
+  (or `HELDOUT_TARGET=replicate`)
   scores only the datasets with a prior, with the target as the ideal (`replicate_target`) and the
   held-out counts as a control. `scripts/run_benchmark/compare_boards.py <board A> <board B>` compares
   the method rankings of two boards.

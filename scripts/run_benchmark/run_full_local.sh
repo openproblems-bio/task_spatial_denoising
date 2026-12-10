@@ -11,16 +11,14 @@ cd "$REPO_ROOT"
 # please refer to the nextflow information for more details:
 # https://www.nextflow.io/docs/latest/
 
-# remove this when you have updated the script for your task
-echo "TODO: update this script to fit your task."
-echo "  Step 1: replace 'task_spatial_denoising' with the name of the task in the commands below."
-echo "  Step 2: update the rename keys to match the run_benchmark workflow inputs."
-echo "  Step 3: remove this message."
-exit 1
-
 set -e
 
-echo "Running benchmark on test data"
+# Runs the full benchmark locally on datasets made by process_datasets (see
+# scripts/create_resources/resources.sh), with the parameter sets of full runs (no gene caps or fast
+# settings). INPUT_STATES (default resources/datasets/**/state.yaml) is where their state files are.
+# labels_ci.config gives each process 2 CPUs and 5 GB, the limits of a GitHub runner; on a larger
+# machine, add a config with its resources (e.g. scripts/run_benchmark/cloud/cloud.config) with -c.
+echo "Running the full benchmark"
 echo "  Make sure to run 'scripts/project/build_all_docker_containers.sh'!"
 
 # generate a unique id
@@ -29,18 +27,20 @@ publish_dir="resources/results/${RUN_ID}"
 
 # write the parameters to file
 cat > /tmp/params.yaml << HERE
-input_states: resources/datasets/**/state.yaml
+input_states: ${INPUT_STATES:-resources/datasets/**/state.yaml}
 rename_keys: 'input_train:output_train;input_solution:output_solution'
+settings: '{"paramsets": "$REPO_ROOT/scripts/run_benchmark/full_paramsets.yaml"}'
 output_state: "state.yaml"
 publish_dir: "$publish_dir"
 HERE
 
 # run the benchmark
-nextflow run openproblems-bio/task_spatial_denoising \
-  -r build/main \
+nextflow run . \
   -main-script target/nextflow/workflows/run_benchmark/main.nf \
   -profile docker \
   -resume \
   -entry auto \
   -c common/nextflow_helpers/labels_ci.config \
+  -c scripts/run_benchmark/continue_on_error.config \
+  -with-trace "$publish_dir/trace.txt" \
   -params-file /tmp/params.yaml
