@@ -60,13 +60,16 @@ Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-ou
 All metrics compare a method's output with the held-out molecules. Those ending in `_rel` are
 relative to no denoising: 0 is no better than leaving the training counts alone, higher is better.
 `mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
-correlations (higher is better). The leaderboard ranks on the metrics marked ✓.
+correlations (higher is better). The leaderboard ranks on the metrics marked ✓. Molecular
+cross-validation counts twice there (per cell and pooled over neighbours), so that its variants
+don't outweigh the other questions.
 
 | Metric | What it measures | Ranked |
 |---|---|---|
-| `mcv_poisson`, `mcv_sqrt_mse` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss, and squared error on the sqrt scale), the standard molecular cross-validation | ✓ |
-| `mcv_knn5_poisson_rel`, `mcv_knn15_poisson_rel` | the same after pooling each cell with its 5 or 15 nearest spatial neighbours, relative to no denoising | ✓ |
-| `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 50 neighbours (where all methods look alike), and on the sqrt scale | |
+| `mcv_poisson` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss), the standard molecular cross-validation | ✓ |
+| `mcv_sqrt_mse` | the same as squared error on the sqrt scale | |
+| `mcv_knn15_poisson_rel` | the same after pooling each cell with its 15 nearest spatial neighbours, relative to no denoising | ✓ |
+| `mcv_knn5_poisson_rel`, `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 5 and 50 neighbours, and on the sqrt scale | |
 | `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
 | `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
 | `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |

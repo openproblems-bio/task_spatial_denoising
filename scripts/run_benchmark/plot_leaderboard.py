@@ -38,8 +38,10 @@ import yaml  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 # the metrics that rank methods (others in the table are left out), in display order
+# (molecular cross-validation twice, per cell and pooled over 15 neighbours, so that its variants
+# don't outweigh the other questions)
 RANKED = [
-  "mcv_poisson", "mcv_sqrt_mse", "mcv_knn5_poisson_rel", "mcv_knn15_poisson_rel",
+  "mcv_poisson", "mcv_knn15_poisson_rel",
   "spatial_contrast_pearson", "within_type_contrast_pearson",
   "marker_leakage_rel", "own_marker_retention_rel",
 ]
