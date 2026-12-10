@@ -154,7 +154,10 @@ table of SpatialData artifacts.
 
 The Zenodo datasets (Slide-tags, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH
 human cortex) are the sources of the `zenodo` loaders in openproblems-bio/datasets
-(10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/`.
+(10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/` with
+`scripts/create_resources/convert_zenodo.py`. The record's licence is not that of every original
+dataset. [docs/dataset_provenance.md](docs/dataset_provenance.md) records the source, licence,
+LaminDB uid and processing code of every dataset, and how its crop is made.
 
 To add a dataset, add it to `crop_datasets.yaml`: it needs raw counts (`layers['counts']`, or name
 the layer), coordinates in `obsm['spatial']` and, with several sections, a column with the section
