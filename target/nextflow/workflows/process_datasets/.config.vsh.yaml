@@ -236,6 +236,35 @@ argument_groups:
     direction: "output"
     multiple: false
     multiple_sep: ";"
+- name: "Processing"
+  description: "Passed on to `data_processors/process_dataset`. A full run processes\
+    \ every dataset twice,\nonce as it is and once with `--spillover_frac 0.2`, for\
+    \ the two boards of the task.\n"
+  arguments:
+  - type: "double"
+    name: "--spillover_frac"
+    description: "Fraction of the training molecules moved to spatial neighbours (simulated\
+      \ spillover).\nWith a value above 0, the `auto` entry adds the suffix `_spillover<percent>`\
+      \ to the id\nof every dataset, as `process_dataset` does to its `dataset_id`,\
+      \ so that the clean and\nthe spillover version of a dataset can be published\
+      \ side by side.\n"
+    info: null
+    default:
+    - 0.0
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "integer"
+    name: "--n_obs_limit"
+    description: "Maximum number of observations; larger datasets are cropped to a\
+      \ spatially contiguous\npatch. By default, the default of `process_dataset`\
+      \ (30,000).\n"
+    info: null
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
 resources:
 - type: "nextflow_script"
   path: "main.nf"
@@ -297,7 +326,7 @@ build_info:
   output: "target/nextflow/workflows/process_datasets"
   executable: "target/nextflow/workflows/process_datasets/main.nf"
   viash_version: "0.9.7"
-  git_commit: "f9631b96cef5375da02e2843db9d452ea0904249"
+  git_commit: "504543e79b0a36cd510182d54412604e1ec5593c"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/validation/check_dataset_with_schema"

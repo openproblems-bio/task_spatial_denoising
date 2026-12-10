@@ -3372,7 +3372,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/stagate",
     "viash_version" : "0.9.7",
-    "git_commit" : "f9631b96cef5375da02e2843db9d452ea0904249",
+    "git_commit" : "504543e79b0a36cd510182d54412604e1ec5593c",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

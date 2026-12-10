@@ -1,0 +1,32 @@
+# Parameter sets for full runs on the full datasets (run_full_seqeracloud.sh, run_full_local.sh).
+# They are the `info.variants` of the method configs, written out so that a full run is explicit
+# about its settings. Unlike ci_paramsets.yaml (the quick check in GitHub Actions), there are no
+# gene caps or fast settings here: every method runs with its own defaults, e.g. SAVER predicts all
+# genes, DenoIST uses all genes with 10 initialisations and MIST uses 5 experts. MIST and resolVI
+# still model only the 2,000 genes with the most counts, which is their default in this task.
+# A --paramsets file replaces the `info.variants` of the methods it lists, so a method with variants
+# that is left out here runs once with its defaults. Keep this file in step with the variants.
+spatial_knn_smoothing:
+  spatial_knn_smoothing_k5:
+    k: 5
+  spatial_knn_smoothing_k10:
+    k: 10
+  spatial_knn_smoothing_k15:
+    k: 15
+magic:
+  magic:
+    solver: exact
+  magic_approx:
+    solver: approximate
+alra:
+  alra:
+    rescale: true
+  alra_no_rescale:
+    rescale: false
+denoist:
+  denoist:
+    use_transcripts: true
+  denoist_centroids:
+    use_transcripts: false
+  denoist_radius_1nn:
+    distance_nn: 1.05

@@ -3361,6 +3361,33 @@ meta = [
           "multiple_sep" : ";"
         }
       ]
+    },
+    {
+      "name" : "Processing",
+      "description" : "Passed on to `data_processors/process_dataset`. A full run processes every dataset twice,\nonce as it is and once with `--spillover_frac 0.2`, for the two boards of the task.\n",
+      "arguments" : [
+        {
+          "type" : "double",
+          "name" : "--spillover_frac",
+          "description" : "Fraction of the training molecules moved to spatial neighbours (simulated spillover).\nWith a value above 0, the `auto` entry adds the suffix `_spillover<percent>` to the id\nof every dataset, as `process_dataset` does to its `dataset_id`, so that the clean and\nthe spillover version of a dataset can be published side by side.\n",
+          "default" : [
+            0.0
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "integer",
+          "name" : "--n_obs_limit",
+          "description" : "Maximum number of observations; larger datasets are cropped to a spatially contiguous\npatch. By default, the default of `process_dataset` (30,000).\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        }
+      ]
     }
   ],
   "resources" : [
@@ -3452,7 +3479,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/process_datasets",
     "viash_version" : "0.9.7",
-    "git_commit" : "f9631b96cef5375da02e2843db9d452ea0904249",
+    "git_commit" : "504543e79b0a36cd510182d54412604e1ec5593c",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3556,6 +3583,13 @@ include { findArgumentSchema } from "${meta.resources_dir}/helper.nf"
 
 workflow auto {
   findStates(params, meta.config)
+    // the spillover version of a dataset gets an id of its own (as process_dataset tags its
+    // dataset_id), so that it is published next to the clean version and not over it
+    | map { id, state ->
+      def frac = (state.spillover_frac ?: 0) as double
+      def suffix = "_spillover" + Math.round(100 * frac)
+      [frac > 0 && !id.endsWith(suffix) ? id + suffix : id, state]
+    }
     | meta.workflow.run(
       auto: [publish: "state"]
     )
@@ -3593,7 +3627,11 @@ workflow run_wf {
     }
 
     | process_dataset.run(
-      fromState: [ input: "dataset" ],
+      fromState: { id, state ->
+        // only the arguments that are set, so process_dataset uses its own defaults otherwise
+        [input: state.dataset, spillover_frac: state.spillover_frac, n_obs_limit: state.n_obs_limit]
+          .findAll { key, value -> value != null }
+      },
       toState: [
         output_train: "output_train",
         output_solution: "output_solution"

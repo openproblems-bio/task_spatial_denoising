@@ -206,8 +206,8 @@ the methods saw them; the held-out molecules were not.
 
 ## Running the benchmark
 
-**Full runs** (all 43 test datasets, each also with simulated spillover) run on the team's cloud
-machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
+**Runs on all test datasets** (43 crops and hosted datasets, each also with simulated spillover)
+run on the team's cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
 more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
 method on all datasets.
 
@@ -237,6 +237,34 @@ leakage metric shows it more clearly.
 
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
+
+### Quick check and full runs
+
+The quick check (GitHub Actions, and `run_test_local.sh` on the cloud machine) is there to show
+that every method and metric runs. It is not the benchmark result:
+
+| | Quick check | Full run |
+|---|---|---|
+| Script | `run_test_local.sh` | `run_full_seqeracloud.sh` (Seqera Cloud, AWS) or `run_full_local.sh` |
+| Datasets | the six hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | every common spatial dataset of OpenProblems, processed by `scripts/create_resources/resources.sh`, cropped only above 30,000 observations |
+| Spillover | `SPILLOVER_FRACS=0.2` | each dataset also as `<id>_spillover20` |
+| Parameters | `ci_paramsets.yaml`: fast settings and gene caps for the slow methods | `full_paramsets.yaml`: the methods' own defaults and variants |
+| Resources | 2 CPUs and 5 GB per process (`labels_ci.config`); on the cloud machine, one H100 | the labels of each method (`labels_tw.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE) run on the GPU queue |
+
+Scores from the quick check can differ from those of a full run: the crops are small, so learned
+models see few cells, and the slow methods see fewer genes, epochs, experts or initialisations.
+
+**Launching a full run** needs the Seqera Platform CLI (`tw`) and access to the OpenProblems
+workspace:
+
+```bash
+scripts/create_resources/resources.sh             # once per dataset version: the task's datasets on S3
+scripts/run_benchmark/run_full_seqeracloud.sh     # the benchmark; REVISION=<branch or tag>, default build/main
+```
+
+Results go to `s3://openproblems-data/resources/task_spatial_denoising/results/run_<date>/`.
+DCA uses TensorFlow 2.4 for CPU (the only version it supports), so it runs on CPU nodes; biPCA,
+SAVER, DenoIST and the other methods do not use a GPU either.
 
 ## Open questions
 
