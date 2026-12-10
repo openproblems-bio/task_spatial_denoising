@@ -1,4 +1,6 @@
-# Latest benchmark results
+# Benchmark results, 10 December 2026 (20 datasets)
+
+Archived: these were the leaderboards in `results/latest` before the run on all 43 test datasets.
 
 **Run:** all methods on 20 test datasets across 11 assays, each also with 20% simulated spillover,
 on the team's cloud machine, 10 December 2026: the six test datasets hosted by OpenProblems
