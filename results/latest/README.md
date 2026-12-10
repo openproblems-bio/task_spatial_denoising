@@ -14,9 +14,11 @@ datasets, per assay over the metrics and datasets of that assay, and overall ove
 controls are shown below the methods. Only the metrics that rank methods are included; the scores
 of all metrics are in `scores.tsv`.
 
-**Spillover columns (orange).** When a run includes datasets with simulated spillover, a third
-group shows each method's overall score and marker leakage on them, outside the overall ranking.
-This run has none; the previous one (Benchmark run 48254181427, 16 datasets) did.
+**Spillover columns (orange).** Each method's overall score and marker leakage on datasets with
+20% of each cell's training molecules moved to its neighbours, outside the overall ranking. Until
+the cloud run of all 43 datasets with spillover is done, they come from the 16 datasets of the
+earlier Benchmark run on `main` ([run 48254181427](https://github.com/openproblems-bio/task_spatial_denoising/actions/runs/48254181427),
+commit de1c400), whose scores for the `_spillover20` datasets are added to `scores.tsv`.
 
 | File | Contents |
 |---|---|
