@@ -1,0 +1,55 @@
+__merge__: ../../api/comp_method.yaml
+name: stagate
+label: STAGATE
+summary: "Graph attention autoencoder over the spatial neighbour graph; the decoder's reconstruction is the denoised expression."
+description: |
+  STAGATE trains an autoencoder whose encoder is a graph attention network over the spatial
+  neighbour graph (each observation and its nearest spatial neighbours), so the latent embedding of
+  an observation borrows from its neighbours, with attention that down-weights neighbours of
+  another type. The decoder reconstructs the log-normalised expression, and STAGATE's
+  reconstruction (`STAGATE_ReX`) is the denoised value: back-transformed from log CP10k and scaled
+  so that each observation keeps its training library size. STAGATE usually trains on 3,000 highly
+  variable genes; here it uses all genes by default, so that every gene is denoised.
+references:
+  doi: 10.1038/s41467-022-29439-6
+links:
+  documentation: https://stagate.readthedocs.io
+  repository: https://github.com/QIFEIDKN/STAGATE_pyG
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--k_neighbors"
+    type: integer
+    default: 6
+    description: Number of nearest spatial neighbours in the graph.
+  - name: "--n_top_genes"
+    type: integer
+    description: |
+      Only train on the most highly variable genes, as in STAGATE's tutorials (3,000); the other
+      genes keep their observed counts. By default, all genes are used.
+  - name: "--n_epochs"
+    type: integer
+    default: 1000
+    description: Number of training epochs.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_pytorch_nvidia:1
+    setup:
+      - type: python
+        pypi: [torch_geometric, scanpy, seaborn, matplotlib, tqdm]
+      # STAGATE_pyG imports torch_sparse (a compiled extension) only for sparse adjacency inputs,
+      # which are not used here; torch_geometric provides a stand-in for the type
+      - type: docker
+        run:
+          - curl -fsSL https://codeload.github.com/QIFEIDKN/STAGATE_pyG/tar.gz/ae1158ca8cf1eb6bb8ee198298552d44c9ac21db | tar xz -C /opt &&
+            cd /opt/STAGATE_pyG-ae1158ca8cf1eb6bb8ee198298552d44c9ac21db &&
+            sed -i 's/^from torch_sparse import SparseTensor, set_diag/from torch_geometric.typing import SparseTensor\nset_diag = None/' STAGATE_pyG/gat_conv.py &&
+            pip install --no-deps .
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [hightime, midmem, lowcpu, gpu]
