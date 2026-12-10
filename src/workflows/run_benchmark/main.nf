@@ -23,6 +23,7 @@ methods = [
   scvi,
   resolvi,
   denoist,
+  proseg,
   bipca,
   mist,
   dca,

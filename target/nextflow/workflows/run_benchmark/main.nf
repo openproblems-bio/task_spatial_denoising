@@ -3486,6 +3486,12 @@ meta = [
       }
     },
     {
+      "name" : "methods/proseg",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "methods/bipca",
       "repository" : {
         "type" : "local"
@@ -3602,7 +3608,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "504543e79b0a36cd510182d54412604e1ec5593c",
+    "git_commit" : "14417b8e8933a250324e008a5dc8a986d04e7135",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3713,6 +3719,7 @@ include { saver } from "${meta.resources_dir}/../../../nextflow/methods/saver/ma
 include { scvi } from "${meta.resources_dir}/../../../nextflow/methods/scvi/main.nf"
 include { resolvi } from "${meta.resources_dir}/../../../nextflow/methods/resolvi/main.nf"
 include { denoist } from "${meta.resources_dir}/../../../nextflow/methods/denoist/main.nf"
+include { proseg } from "${meta.resources_dir}/../../../nextflow/methods/proseg/main.nf"
 include { bipca } from "${meta.resources_dir}/../../../nextflow/methods/bipca/main.nf"
 include { mist } from "${meta.resources_dir}/../../../nextflow/methods/mist/main.nf"
 include { dca } from "${meta.resources_dir}/../../../nextflow/methods/dca/main.nf"
@@ -3751,6 +3758,7 @@ methods = [
   scvi,
   resolvi,
   denoist,
+  proseg,
   bipca,
   mist,
   dca,
