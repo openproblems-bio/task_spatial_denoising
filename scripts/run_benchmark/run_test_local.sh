@@ -41,6 +41,12 @@ DATASETS="$(echo "$DATASETS" | grep -v '^$' | while read -r id input; do
   done
 done)"
 
+# ONLY_DATASETS: optionally an egrep pattern; only the datasets whose id matches are run
+if [ -n "${ONLY_DATASETS:-}" ]; then
+  DATASETS="$(echo "$DATASETS" | grep -v '^$' | awk '{print $1, $0}' | grep -E "^(${ONLY_DATASETS}) " | cut -d' ' -f2-)"
+fi
+
+# METHODS: optionally a ;-separated list of methods (or <method>.<paramset>) to run, the others are not
 # PARAMSETS: optionally a --paramsets file for run_benchmark (e.g. scripts/run_benchmark/ci_paramsets.yaml)
 # with SHARD_COUNT > 1, only every SHARD_COUNT-th dataset from SHARD_INDEX (0-based) on is run, so
 # that several jobs can share the datasets
@@ -85,5 +91,6 @@ nextflow run . \
   -c scripts/run_benchmark/continue_on_error.config \
   -params-file "$params" \
   ${PARAMSETS:+--paramsets "$PARAMSETS"} \
+  ${METHODS:+--methods_include "$METHODS"} \
   --output_state state.yaml \
   --publish_dir "$publish_dir"
