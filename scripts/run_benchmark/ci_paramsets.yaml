@@ -22,6 +22,11 @@ alra:
     rescale: true
   alra_no_rescale:
     rescale: false
+# SAVER takes the longest of all methods; its pred.genes option predicts the 2,000 genes with the
+# most counts from other genes and shrinks the rest towards their mean (all genes are denoised)
+saver:
+  saver:
+    pred_genes: 2000
 denoist:
   # up to 2,000 genes on imaging panels (all their genes but Xenium Prime 5K's), 500 on
   # whole-transcriptome data, where DenoIST, built for imaging panels, changes little

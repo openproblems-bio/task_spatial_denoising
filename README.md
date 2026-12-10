@@ -204,7 +204,9 @@ On the cloud machine and in GitHub Actions, DenoIST and MIST run on the genes wi
 counts, to keep their run time down; the other genes keep their training counts
 (`scripts/run_benchmark/ci_paramsets.yaml`). MIST uses 2,000 genes: every gene of most imaging
 panels and 54 to 90% of the counts of the other datasets. DenoIST, built for imaging panels, uses
-2,000 genes on them and 500 on whole-transcriptome data. All other methods use all genes.
+2,000 genes on them and 500 on whole-transcriptome data. SAVER denoises all genes, but with its own
+speed-up (`pred.genes`) only the 2,000 genes with the most counts are predicted from other genes; the
+rest are shrunk towards their mean. All other methods use all genes.
 
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to

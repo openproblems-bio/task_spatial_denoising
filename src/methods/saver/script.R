@@ -5,7 +5,8 @@ library(Matrix, warn.conflicts = FALSE)
 par <- list(
   input_train = "resources_test/task_spatial_denoising/mouse_brain_coronal/train.anndata.zarr",
   output = "prediction.anndata.zarr",
-  max_genes = NULL
+  max_genes = NULL,
+  pred_genes = NULL
 )
 meta <- list(name = "saver", resources_dir = "src/utils", cpus = NULL)
 ## VIASH END
@@ -33,7 +34,15 @@ genes <- seq_len(nrow(data))
 if (!is.null(par$max_genes) && par$max_genes < nrow(data)) {
   genes <- order(Matrix::rowSums(data), decreasing = TRUE)[seq_len(par$max_genes)]
 }
-estimate <- saver(data[genes, , drop = FALSE], ncores = ncores, estimates.only = TRUE)
+# optionally, SAVER's own speed-up: the regression prediction only for the pred_genes genes with the
+# most counts; the other genes get SAVER's estimate under its null model (shrunk towards their mean)
+x <- data[genes, , drop = FALSE]
+pred <- NULL
+if (!is.null(par$pred_genes) && par$pred_genes < nrow(x)) {
+  pred <- order(Matrix::rowSums(x), decreasing = TRUE)[seq_len(par$pred_genes)]
+  cat(">> Regression prediction for the", par$pred_genes, "genes with the most counts\n")
+}
+estimate <- saver(x, ncores = ncores, estimates.only = TRUE, pred.genes = pred, pred.genes.only = FALSE)
 denoised[keep_obs, which(keep_var)[genes]] <- t(as.matrix(estimate))
 
 cat(">> Write output\n")
