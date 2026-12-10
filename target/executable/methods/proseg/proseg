@@ -452,9 +452,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods proseg"
-LABEL org.opencontainers.image.created="2026-12-10T18:45:01Z"
+LABEL org.opencontainers.image.created="2026-12-10T18:56:08Z"
 LABEL org.opencontainers.image.source="https://github.com/dcjones/proseg"
-LABEL org.opencontainers.image.revision="14417b8e8933a250324e008a5dc8a986d04e7135"
+LABEL org.opencontainers.image.revision="075b4faddae0fb7ea5b1687fd3735ff739deb5e8"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

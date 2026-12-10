@@ -3550,6 +3550,12 @@ meta = [
       "repository" : {
         "type" : "local"
       }
+    },
+    {
+      "name" : "metrics/cell_geometry",
+      "repository" : {
+        "type" : "local"
+      }
     }
   ],
   "repositories" : [
@@ -3608,7 +3614,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "14417b8e8933a250324e008a5dc8a986d04e7135",
+    "git_commit" : "075b4faddae0fb7ea5b1687fd3735ff739deb5e8",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3730,6 +3736,7 @@ include { mcv_spatial_knn } from "${meta.resources_dir}/../../../nextflow/metric
 include { spatial_contrast } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast/main.nf"
 include { spatial_contrast_within_type } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast_within_type/main.nf"
 include { marker_leakage } from "${meta.resources_dir}/../../../nextflow/metrics/marker_leakage/main.nf"
+include { cell_geometry } from "${meta.resources_dir}/../../../nextflow/metrics/cell_geometry/main.nf"
 
 // inner workflow
 // user-provided Nextflow code
@@ -3772,7 +3779,8 @@ metrics = [
   mcv_spatial_knn,
   spatial_contrast,
   spatial_contrast_within_type,
-  marker_leakage
+  marker_leakage,
+  cell_geometry
 ]
 
 // the file names of the outputs that can be stored with --store_steps

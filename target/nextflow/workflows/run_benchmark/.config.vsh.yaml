@@ -382,6 +382,9 @@ dependencies:
 - name: "metrics/marker_leakage"
   repository:
     type: "local"
+- name: "metrics/cell_geometry"
+  repository:
+    type: "local"
 repositories:
 - type: "github"
   name: "openproblems"
@@ -422,7 +425,7 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "14417b8e8933a250324e008a5dc8a986d04e7135"
+  git_commit: "075b4faddae0fb7ea5b1687fd3735ff739deb5e8"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata"
@@ -452,6 +455,7 @@ build_info:
   - "target/nextflow/metrics/spatial_contrast"
   - "target/nextflow/metrics/spatial_contrast_within_type"
   - "target/nextflow/metrics/marker_leakage"
+  - "target/nextflow/metrics/cell_geometry"
 package_config:
   name: "task_spatial_denoising"
   version: "build_main"
