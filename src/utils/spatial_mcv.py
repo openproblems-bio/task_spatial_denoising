@@ -458,13 +458,17 @@ def local_contrast(x, avg):
   return x - np.asarray(avg @ x)
 
 
-def contrast_noise_variance(y, avg):
-  """Poisson noise variance of `local_contrast(y, avg)` for held-out counts y, estimated from y.
+def contrast_noise_variance(y, avg, b=None):
+  """Noise variance of `local_contrast(y, avg)` for held-out counts y, estimated from y.
 
-  With y_ij Poisson and independent, Var(y_ij - sum_n w_in y_nj) = mu_ij + sum_n w_in^2 mu_nj,
-  and y is an unbiased estimate of mu. `avg` must not contain the diagonal.
+  With y_ij independent, Var(y_ij - sum_n w_in y_nj) = v_ij + sum_n w_in^2 v_nj, where v is the
+  noise variance of each count. Poisson (`b` None): v = mu, estimated without bias by y. Negative
+  binomial with size `b` (per gene, var = mu + mu^2 / b), as the held-out counts of a negative
+  binomial split: v is estimated without bias by y + (y^2 - y) / (b + 1), since
+  E[y^2 - y] = mu^2 (b + 1) / b. `avg` must not contain the diagonal.
   """
-  return y + np.asarray(avg.multiply(avg) @ y)
+  v = y if b is None else y + (y * y - y) / (np.asarray(b, dtype=float).reshape(1, -1) + 1)
+  return v + np.asarray(avg.multiply(avg) @ v)
 
 
 def _expected_sqrt_grid(mu_max=64.0, n=4097):

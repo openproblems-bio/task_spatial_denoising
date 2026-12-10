@@ -31,7 +31,7 @@ baseline = rescale_prediction(solution.layers["train_counts"], train_sum, test.s
 print(f">> Local contrast against {K} spatial neighbours", flush=True)
 avg = row_normalize(spatial_knn_graph(np.asarray(solution.obsm["spatial"], dtype=float), K, include_self=False))
 c_test = local_contrast(test, avg)
-noise = contrast_noise_variance(test, avg)
+noise = contrast_noise_variance(test, avg, b=solution.var["nb_size_test"].to_numpy() if "nb_size_test" in solution.var else None)
 
 # scale each gene by its mean held-out count; drop genes without held-out counts
 gene_mean = test.mean(axis=0)

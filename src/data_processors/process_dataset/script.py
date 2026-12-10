@@ -8,7 +8,7 @@ par = {
   "input": "resources_test/common/visium_mouse_brain_coronal/dataset.anndata.zarr",
   "output_train": "train.anndata.zarr",
   "output_solution": "solution.anndata.zarr",
-  "split_method": "poisson",
+  "split_method": "negative_binomial",
   "nb_dispersion": "cluster",
   "nb_n_clusters": 10,
   "train_frac": 0.9,
@@ -88,6 +88,7 @@ if par["n_vars_limit"] and adata.n_vars > par["n_vars_limit"]:
   adata = adata[:, top].copy()
 
 print(f">> Splitting counts ({par['split_method']}, train_frac={par['train_frac']})", flush=True)
+b_test = None
 if par["split_method"] == "poisson":
   X_train, X_test = split_poisson(adata.layers["counts"], par["train_frac"], rng)
 else:
@@ -97,6 +98,8 @@ else:
     b = estimate_nb_overdispersion(adata.layers["counts"])
   print(f">> NB size parameter b ({par['nb_dispersion']}): median {np.median(b):.3g}, IQR {np.quantile(b, 0.25):.3g} to {np.quantile(b, 0.75):.3g}", flush=True)
   X_train, X_test = split_negative_binomial(adata.layers["counts"], par["train_frac"], rng, b=b)
+  # the held-out counts are NB with size (1 - train_frac) * b; metrics use it for their noise
+  b_test = (1 - par["train_frac"]) * np.asarray(b, dtype=float)
 
 # molecule positions of the training set, for methods that use them (datasets with positions only)
 tx_train = None
@@ -163,12 +166,16 @@ if tx_train is not None:
         f"of the training counts), {len(tx_out) - in_cells} outside", flush=True)
   output_train.uns["transcripts"] = tx_out
 
+var_solution = var.copy()
+if b_test is not None:
+  var_solution["nb_size_test"] = b_test[is_expressed]
+
 output_solution = ad.AnnData(
   # the training counts are stored with the solution, so that metrics can compare a prediction
   # to the no-denoising baseline on the same dataset and scale
   layers={"counts": X_test, "train_counts": X_train},
   obs=obs_solution,
-  var=var.copy(),
+  var=var_solution,
   obsm={"spatial": adata.obsm["spatial"]},
   uns={
     "dataset_id": dataset_id,

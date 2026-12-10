@@ -48,7 +48,7 @@ has_nb = np.asarray(adj.sum(axis=1)).ravel() > 0
 print(f"   {has_nb.sum()} of {solution.n_obs} observations have a nearby neighbour of the same type", flush=True)
 avg = row_normalize(adj)
 c_test = local_contrast(test, avg)[has_nb]
-noise = contrast_noise_variance(test, avg)[has_nb]
+noise = contrast_noise_variance(test, avg, b=solution.var["nb_size_test"].to_numpy() if "nb_size_test" in solution.var else None)[has_nb]
 
 # scale each gene by its mean held-out count; drop genes without held-out counts
 gene_mean = test[has_nb].mean(axis=0)

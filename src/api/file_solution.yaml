@@ -27,6 +27,13 @@ info:
           Cell type of each observation: the dataset's labels, or clusters of the observed counts
           if it has none (see `uns['cell_type_source']`). Only for metrics; methods never see it.
         required: false
+    var:
+      - type: double
+        name: nb_size_test
+        description: |
+          With a negative binomial split: the size parameter of each gene's held-out counts
+          (variance = mean + mean^2 / size), used by metrics for the noise of the held-out counts.
+        required: false
     obsm:
       - type: double
         name: spatial

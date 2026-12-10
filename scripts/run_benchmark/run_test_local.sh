@@ -30,7 +30,7 @@ for crop in resources_test/common/cropped/*/dataset.h5ad resources_test/common/c
 $(basename "$(dirname "$crop")") $crop"
 done
 
-# SPLIT_METHOD: how to split the molecules, `poisson` (default) or `negative_binomial`
+# SPLIT_METHOD: how to split the molecules, `negative_binomial` (default) or `poisson`
 # SPILLOVER_FRACS: optionally a space-separated list of fractions (e.g. "0.2"). Every dataset is then
 # also run with that fraction of its training molecules moved to spatial neighbours (simulated
 # spillover); its dataset id gets the suffix "_spillover20". Each line is "<id> <common dataset> <fraction>".
@@ -69,7 +69,7 @@ echo "$DATASETS" | while read -r id input frac; do
     --input "$input" \
     --output_train "$out/train.anndata.zarr" \
     --output_solution "$out/solution.anndata.zarr" \
-    --split_method "${SPLIT_METHOD:-poisson}" \
+    --split_method "${SPLIT_METHOD:-negative_binomial}" \
     --spillover_frac "$frac" \
     --seed 123; then
     echo "WARNING: process_dataset failed on $id; it is left out of the benchmark" >&2

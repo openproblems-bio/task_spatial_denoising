@@ -12,14 +12,18 @@ description: |
   3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only
      the `--n_vars_limit` genes with the most counts are kept.
   4. The counts are split with `--split_method`:
+     * `negative_binomial` (default): beta-binomial count splitting (Neufeld et al. 2023) with a
+       per-gene overdispersion. Train and test are independent if the counts are negative binomial
+       with that overdispersion; with binomial thinning, each observation's own overdispersion (e.g.
+       its capture efficiency, or a gene's bursts) is in both halves, which favours methods that
+       keep it. By default (`--nb_dispersion cluster`) the overdispersion is estimated around
+       cluster-level means, so that differences between cell types or regions are not mistaken for
+       overdispersion; `global` estimates it around one mean per gene, which underestimates it on
+       heterogeneous tissue and makes the split scramble the identity of the observations. The
+       size parameter of the held-out counts is stored in `var['nb_size_test']` of the solution,
+       for the metrics' noise corrections.
      * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).
        Train and test are independent if the counts are Poisson.
-     * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene
-       overdispersion. Train and test are independent if the counts are negative binomial with
-       that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around
-       cluster-level means, so that differences between cell types or regions are not mistaken
-       for overdispersion. `global` estimates it around one mean per gene, which underestimates
-       it on heterogeneous tissue and makes the split scramble the identity of the observations.
   5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only; the
      held-out counts are not changed. With molecule positions (see below), the training molecules
      nearest to another cell (relative to their own cell's centre), `--spillover_frac` of the
@@ -42,7 +46,7 @@ arguments:
     type: string
     description: How to split the molecules into training and held-out sets.
     choices: [poisson, negative_binomial]
-    default: poisson
+    default: negative_binomial
   - name: "--nb_dispersion"
     type: string
     description: How to estimate the per-gene overdispersion for `negative_binomial` splitting.
