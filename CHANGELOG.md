@@ -2,6 +2,12 @@
 
 ## NEW FUNCTIONALITY
 
+* Full runs on Seqera Cloud: `run_full_seqeracloud.sh` runs the benchmark on the task's datasets
+  on S3 with `full_paramsets.yaml` (the methods' own defaults and variants, no gene caps or fast
+  settings). `resources.sh` makes each dataset twice, as it is and with 20% simulated spillover
+  (`<id>_spillover20`), with the new `--spillover_frac` and `--n_obs_limit` of `process_datasets`.
+  DenoIST and Sanity get the `hightime` label. The README explains how the quick check differs.
+
 * 21 more test datasets (43 in all): Zenodo sources of the openproblems-bio/datasets loaders
   (Slide-tags ×3, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH human cortex),
   uploaded to `hackathon/spatial_denoising/`; the Stereo-seq mouse embryo (8 time points); and the
