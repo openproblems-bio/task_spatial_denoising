@@ -6,6 +6,7 @@ par <- list(
   input_train = "resources_test/task_spatial_denoising/mouse_brain_xenium/train.anndata.zarr",
   output = "prediction.anndata.zarr",
   distance = NULL,
+  distance_nn = 5,
   nbins = 200,
   posterior_cutoff = 0.6,
   n_inits = 10,
@@ -25,7 +26,7 @@ colnames(coords) <- c("x", "y")
 distance <- par$distance
 if (is.null(distance)) {
   nn <- dbscan::kNN(coords, k = 1)$dist[, 1]
-  distance <- 5 * median(nn[nn > 0])
+  distance <- par$distance_nn * median(nn[nn > 0])
 }
 cat(">> Neighbourhood radius:", distance, "\n")
 
