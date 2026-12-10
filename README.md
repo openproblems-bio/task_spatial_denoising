@@ -30,30 +30,36 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |
 | `src/api` | the file formats and interfaces every component has to follow |
 
-The metric descriptions in each `config.vsh.yaml` explain how they are computed.
+Every method, metric and control has a README next to its `config.vsh.yaml`.
 
 ## Methods
 
 | Method | What it does |
 |---|---|
-| MAGIC | diffuses expression over a cell-cell affinity graph in expression space (`magic`, exact; `magic_approx`, on PCA) |
-| ALRA | low-rank approximation that keeps likely biological zeros at zero (`alra`, as published; `alra_no_rescale`, without its final rescaling step) |
-| SAVER | empirical Bayes recovery of expression, using other genes as predictors |
-| scVI | posterior mean expression from a variational autoencoder |
-| resolVI | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
-| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
-| biPCA | rescales counts so the noise is homoscedastic, then shrinks the singular values |
-| MIST | region-specific low-rank imputation of zeros |
-| Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
-| DCA | deep count autoencoder: the mean of a negative binomial fitted to the counts by an autoencoder |
-| Sanity | Bayesian inference of each gene's expression in each cell, filtering out Poisson sampling noise |
-| STAGATE | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
-| Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
-| Cell-type-aware spatial smoothing | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
-| Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |
+| [MAGIC](src/methods/magic/README.md) | diffuses expression over a cell-cell affinity graph in expression space (`magic`, exact; `magic_approx`, on PCA) |
+| [ALRA](src/methods/alra/README.md) | low-rank approximation that keeps likely biological zeros at zero (`alra`, as published; `alra_no_rescale`, without its final rescaling step) |
+| [SAVER](src/methods/saver/README.md) | empirical Bayes recovery of expression, using other genes as predictors |
+| [scVI](src/methods/scvi/README.md) | posterior mean expression from a variational autoencoder |
+| [resolVI](src/methods/resolvi/README.md) | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
+| [DenoIST](src/methods/denoist/README.md) | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
+| [biPCA](src/methods/bipca/README.md) | rescales counts so the noise is homoscedastic, then shrinks the singular values |
+| [MIST](src/methods/mist/README.md) | region-specific low-rank imputation of zeros |
+| [Truncated SVD](src/methods/truncated_svd/README.md) | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
+| [DCA](src/methods/dca/README.md) | deep count autoencoder: the mean of a negative binomial fitted to the counts by an autoencoder |
+| [Sanity](src/methods/sanity/README.md) | Bayesian inference of each gene's expression in each cell, filtering out Poisson sampling noise |
+| [STAGATE](src/methods/stagate/README.md) | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
+| [Spatial kNN smoothing](src/methods/spatial_knn_smoothing/README.md) | baseline: averages each cell with its k nearest spatial neighbours |
+| [Cell-type-aware spatial smoothing](src/methods/celltype_spatial_smoothing/README.md) | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
+| [Expression kNN smoothing](src/methods/expression_knn_smoothing/README.md) | baseline: averages each cell with its k nearest neighbours in expression space |
 
-Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-out counts),
-`observed_counts` (all counts) and `shuffled_denoising` (profiles assigned to the wrong cells).
+Each method's README (linked above) explains how it works, its equations, its reference, the
+parameters used here and its caveats.
+
+Controls: [`no_denoising`](src/control_methods/no_denoising/README.md) (the training counts),
+[`perfect_denoising`](src/control_methods/perfect_denoising/README.md) (the held-out counts),
+[`observed_counts`](src/control_methods/observed_counts/README.md) (all counts) and
+[`shuffled_denoising`](src/control_methods/shuffled_denoising/README.md) (profiles assigned to the
+wrong cells).
 
 ## Metrics
 
@@ -70,19 +76,20 @@ other questions.
 
 | Metric | What it measures | Ranked |
 |---|---|---|
-| `mcv_poisson` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss), the standard molecular cross-validation | ✓ |
-| `mcv_sqrt_mse` | the same as squared error on the sqrt scale | |
-| `mcv_knn15_poisson_rel` | the same after pooling each cell with its 15 nearest spatial neighbours, relative to no denoising | ✓ |
-| `mcv_knn5_poisson_rel`, `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 5 and 50 neighbours, and on the sqrt scale | |
-| `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
-| `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
-| `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
-| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
-| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
+| `mcv_poisson` ([mcv](src/metrics/mcv/README.md)) | how well each cell's denoised profile predicts its held-out molecules (Poisson loss), the standard molecular cross-validation | ✓ |
+| `mcv_sqrt_mse` ([mcv](src/metrics/mcv/README.md)) | the same as squared error on the sqrt scale | |
+| `mcv_knn15_poisson_rel` ([mcv_spatial_knn](src/metrics/mcv_spatial_knn/README.md)) | the same after pooling each cell with its 15 nearest spatial neighbours, relative to no denoising | ✓ |
+| `mcv_knn5_poisson_rel`, `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` ([mcv_spatial_knn](src/metrics/mcv_spatial_knn/README.md)) | the same at 5 and 50 neighbours, and on the sqrt scale | |
+| `spatial_contrast_pearson` ([spatial_contrast](src/metrics/spatial_contrast/README.md)) | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
+| `spatial_contrast_mse_rel` ([spatial_contrast](src/metrics/spatial_contrast/README.md)) | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
+| `within_type_contrast_pearson` ([spatial_contrast_within_type](src/metrics/spatial_contrast_within_type/README.md)) | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
+| `marker_leakage_rel` ([marker_leakage](src/metrics/marker_leakage/README.md)) | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
+| `own_marker_retention_rel` ([marker_leakage](src/metrics/marker_leakage/README.md)) | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
 | `cell_geometry_pearson` | whether a method keeps which cells are similar to which: the correlation between the inner products of all pairs of cells' normalised profiles and those of the held-out counts, corrected for their noise. Smoothing that makes cells alike, or kept noise, lowers it ([details](src/metrics/cell_geometry/README.md)) | ✓ |
 
 Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
-`config.vsh.yaml` of each metric describes the computation in full.
+README of each metric component (linked in the table) gives its equations, parameters and caveats,
+and how the leaderboard computes it.
 
 ## Getting started
 
@@ -155,7 +162,10 @@ table of SpatialData artifacts.
 
 The Zenodo datasets (Slide-tags, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH
 human cortex) are the sources of the `zenodo` loaders in openproblems-bio/datasets
-(10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/`.
+(10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/` with
+`scripts/create_resources/convert_zenodo.py`. The record's licence is not that of every original
+dataset. [docs/dataset_provenance.md](docs/dataset_provenance.md) records the source, licence,
+LaminDB uid and processing code of every dataset, and how its crop is made.
 
 To add a dataset, add it to `crop_datasets.yaml`: it needs raw counts (`layers['counts']`, or name
 the layer), coordinates in `obsm['spatial']` and, with several sections, a column with the section
@@ -180,7 +190,11 @@ Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium P
 scored with `scripts/run_benchmark/score_boards.py`. On both, every
 metric compares each cell with its own held-out molecules, as molecular cross-validation does, and
 scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 (red line) and the
-held-out counts at 1. See [results/latest](results/latest/README.md) for how to read them.
+held-out counts at 1. Marks are OpenProblems-style rounded squares that grow with the score;
+the last columns are each method's mean runtime and peak memory per dataset, measured on crops on
+one machine with an H100 GPU. Each board also comes in a version whose smallest mark is no
+denoising (`leaderboard_*_from_baseline.png`). See [results/latest](results/latest/README.md) for
+how to read them.
 
 **Reconstruction:** methods denoise the training counts as they are.
 
@@ -193,8 +207,8 @@ the methods saw them; the held-out molecules were not.
 
 ## Running the benchmark
 
-**Full runs** (all 43 test datasets, each also with simulated spillover) run on the team's cloud
-machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
+**Runs on all test datasets** (43 crops and hosted datasets, each also with simulated spillover)
+run on the team's cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
 more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
 method on all datasets.
 
@@ -224,6 +238,34 @@ leakage metric shows it more clearly.
 
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
+
+### Quick check and full runs
+
+The quick check (GitHub Actions, and `run_test_local.sh` on the cloud machine) is there to show
+that every method and metric runs. It is not the benchmark result:
+
+| | Quick check | Full run |
+|---|---|---|
+| Script | `run_test_local.sh` | `run_full_seqeracloud.sh` (Seqera Cloud, AWS) or `run_full_local.sh` |
+| Datasets | the six hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | every common spatial dataset of OpenProblems, processed by `scripts/create_resources/resources.sh`, cropped only above 30,000 observations |
+| Spillover | `SPILLOVER_FRACS=0.2` | each dataset also as `<id>_spillover20` |
+| Parameters | `ci_paramsets.yaml`: fast settings and gene caps for the slow methods | `full_paramsets.yaml`: the methods' own defaults and variants |
+| Resources | 2 CPUs and 5 GB per process (`labels_ci.config`); on the cloud machine, one H100 | the labels of each method (`labels_tw.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE) run on the GPU queue |
+
+Scores from the quick check can differ from those of a full run: the crops are small, so learned
+models see few cells, and the slow methods see fewer genes, epochs, experts or initialisations.
+
+**Launching a full run** needs the Seqera Platform CLI (`tw`) and access to the OpenProblems
+workspace:
+
+```bash
+scripts/create_resources/resources.sh             # once per dataset version: the task's datasets on S3
+scripts/run_benchmark/run_full_seqeracloud.sh     # the benchmark; REVISION=<branch or tag>, default build/main
+```
+
+Results go to `s3://openproblems-data/resources/task_spatial_denoising/results/run_<date>/`.
+DCA uses TensorFlow 2.4 for CPU (the only version it supports), so it runs on CPU nodes; biPCA,
+SAVER, DenoIST and the other methods do not use a GPU either.
 
 ## Open questions
 

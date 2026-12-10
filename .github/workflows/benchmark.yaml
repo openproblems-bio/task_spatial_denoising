@@ -3,8 +3,10 @@ name: Benchmark
 # A quick check that every method and metric runs end to end: runs them on the six test datasets
 # hosted by OpenProblems, each also with simulated spillover, in several parallel jobs, and shows the
 # scores on the run page (summary) and as a downloadable artifact. Runs on main after a change to a
-# component, and by hand (Actions > Benchmark > Run workflow). Full runs on all test datasets are on
-# the cloud machine (scripts/run_benchmark/cloud). Pull requests are tested by the Test workflow.
+# component, and by hand (Actions > Benchmark > Run workflow). It uses the fast settings of
+# scripts/run_benchmark/ci_paramsets.yaml, so its scores can differ from those of full runs, which
+# use the full datasets and the methods' own settings (scripts/run_benchmark/run_full_seqeracloud.sh,
+# see "Quick check and full runs" in the README). Pull requests are tested by the Test workflow.
 
 on:
   workflow_dispatch:
@@ -100,7 +102,8 @@ jobs:
           SHARD_COUNT: 12
           # every dataset is also run with 20% of its training molecules moved to neighbours
           SPILLOVER_FRACS: "0.2"
-          # a quick check on the six hosted test datasets; full runs are on the cloud machine
+          # a quick check on the six hosted test datasets (fixed LaminDB uids and the OpenProblems
+          # test resources bucket); the crops of run_test_local.sh are not used here
           ONLY_DATASETS: "(mouse_brain_coronal|mouse_brain_xenium|vannan2025_lung_xenium|slidetags_human_cortex|whole_brain_atlas_test|spatialsimbench_mobnew)(_spillover[0-9]+)?"
           PARAMSETS: scripts/run_benchmark/ci_paramsets.yaml
         run: scripts/run_benchmark/run_test_local.sh
