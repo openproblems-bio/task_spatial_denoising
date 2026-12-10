@@ -10,10 +10,11 @@
 and held-out data in `temp/test_benchmark/<dataset>/` and the predictions in the Nextflow `work/`
 directory.
 
-Reconstruction board (datasets as they are): the truth is the held-out molecules and the full data.
-Spillover board (datasets with simulated spillover): the truth is the original data before the
-spillover was added (`layers['train_counts_original']` of the solution); the held-out molecules
-are unchanged by it.
+On both boards, the truth is the held-out molecules, compared cell by cell, as in molecular
+cross-validation. The reconstruction board uses the datasets as they are; the spillover board the
+datasets with simulated spillover in the training counts (the held-out molecules are unchanged by
+it). There, the training counts before the spillover (`layers['train_counts_original']`) are shown
+as a reference.
 
 Six metrics, each a distance to its ideal (lower is better):
   * MCV Poisson: Poisson loss of each cell's prediction on its held-out counts, minus that of the
@@ -25,9 +26,10 @@ Six metrics, each a distance to its ideal (lower is better):
     normalised to the same depth per cell (so differences in depth between neighbours don't count),
     noise-corrected with the held-out counts, so the true contrast is the ideal (correlation 1).
     The colour shows whether the size of the contrast is above or below the true size.
-  * Marker leakage, own-marker retention: at cell-type boundaries, the absolute difference between
-    the prediction's share of other types' markers (its amount of the cell's own markers) and that
-    of the full data (reconstruction) or of the original data before spillover (spillover).
+  * Marker leakage, own-marker retention: for each cell at a cell-type boundary, the squared
+    difference between the prediction's share of other types' markers (its amount of the cell's own
+    markers) and that of the cell's held-out counts (scaled to the training depth), averaged over
+    cells: compared cell by cell, as MCV does. Markers are chosen from the data before any spillover.
 Each is scaled per dataset with shuffled profiles at 0, no denoising at 0.5 and the ideal at 1,
 piecewise linear in the distance (if no denoising is within 5% of the shuffled distance of the
 ideal, that 5% is used instead). The overall score is the mean of the six; an assay's the same over
@@ -97,6 +99,20 @@ def markers_of(observed, cell_type, k=6, fold=3, min_detect=0.1, min_cells=20, c
   return boundary, markers
 
 
+def marker_cells(x, boundary, markers, cell_type):
+  """Per boundary cell (of a type with markers): the foreign-marker share and the own-marker amount."""
+  all_m = np.any(list(markers.values()), axis=0)
+  lib = x.sum(axis=1)
+  f = np.full(len(x), np.nan)
+  o = np.full(len(x), np.nan)
+  for t, m in markers.items():
+    cells = boundary & (cell_type == t)
+    if cells.any():
+      f[cells] = x[cells][:, all_m & ~m].sum(axis=1) / np.where(lib[cells] > 0, lib[cells], np.nan)
+      o[cells] = x[cells][:, m].sum(axis=1)
+  return f, o
+
+
 def marker_values(x, boundary, markers, cell_type):
   """Mean foreign-marker share and mean own-marker amount over boundary cells."""
   if len(markers) < 2:
@@ -135,7 +151,7 @@ for dataset in datasets:
     except Exception as e:  # noqa: BLE001
       print(dataset, name, "skipped:", e, flush=True)
   if spill:
-    preds["original_counts"] = original  # the ideal answer on the spillover board
+    preds["original_counts"] = original  # a reference: the training counts before the spillover
   if "no_denoising" not in preds or "shuffled_denoising" not in preds:
     print(dataset, "lacks controls; skipped", flush=True)
     continue
@@ -170,11 +186,15 @@ for dataset in datasets:
     noise = (v + np.asarray(avg.multiply(avg) @ v))[rows_ok][:, keep]
     true_var = np.mean(t ** 2 * w) - np.mean(noise * w)
     contrast_ref[key] = (avg, rows_ok, keep, w, t, noise, true_var)
-  # markers: from the full data (reconstruction) or the original full data (spillover)
+  # markers (chosen from the data before any spillover); the truth is each boundary cell's held-out
+  # counts, scaled to the training depth, compared cell by cell as for MCV
+  has_markers = False
   if cell_type is not None:
-    full = original + test
-    boundary, markers = markers_of(full, cell_type, coords=coords)
-    target = marker_values(full * (train_sum / full.sum()), boundary, markers, cell_type)
+    boundary, markers = markers_of(original + test, cell_type, coords=coords)
+    if len(markers) >= 2:
+      f_true, o_true = marker_cells(test * (train_sum / test_sum), boundary, markers, cell_type)
+      scored_f, scored_o = ~np.isnan(f_true), ~np.isnan(o_true)
+      has_markers = scored_f.any() and scored_o.any()
   for name, x in preds.items():
     r = {"dataset": dataset, "board": "spillover" if spill else "reconstruction", "method": name}
     xc = rescale_prediction(x, train_sum, test_sum)
@@ -191,11 +211,12 @@ for dataset in datasets:
       corr = np.mean(cw * tw) / np.sqrt(vc * vt) if vc > 0 and vt > 0 else 0.0
       r[key] = max(1.0 - float(corr), 0.0)
       r[key + "_dir"] = float(np.sign(np.mean(c ** 2 * w) - true_var))  # its size above (+) or below (-) the true size
-    if cell_type is not None and not np.isnan(target[0]):
-      f, o = marker_values(x, boundary, markers, cell_type)
-      r["marker_leakage"], r["marker_leakage_dir"] = abs(f - target[0]), float(np.sign(f - target[0]))
-      r["own_marker_retention"] = abs(o - target[1]) / max(target[1], 1e-12)
-      r["own_marker_retention_dir"] = float(np.sign(o - target[1]))
+    if has_markers:
+      f, o = marker_cells(x, boundary, markers, cell_type)
+      ok_f = scored_f & ~np.isnan(f)
+      df_, do_ = f[ok_f] - f_true[ok_f], o[scored_o] - o_true[scored_o]
+      r["marker_leakage"], r["marker_leakage_dir"] = float(np.mean(df_ ** 2)), float(np.sign(df_.mean()))
+      r["own_marker_retention"], r["own_marker_retention_dir"] = float(np.mean(do_ ** 2)), float(np.sign(do_.mean()))
     rows.append(r)
   print(dataset, "scored", flush=True)
 
@@ -209,6 +230,7 @@ for (dataset, board), g in raw.groupby(["dataset", "board"]):
   for m in METRICS:
     if m not in g or g[m].isna().all():
       continue
+    # the held-out counts' own value is the ideal (they match themselves: 0 for the markers)
     d = g[m] - (g.loc["perfect_denoising", m] if m.startswith("mcv") and "perfect_denoising" in g.index else 0)
     d = d.clip(lower=0)
     d_nd, d_sh = d["no_denoising"], d["shuffled_denoising"]
@@ -276,7 +298,7 @@ def board_figure(board, title, subtitle):
     y = i + (gap if is_c else 0)
     if i % 2 == 0:
       ax.add_patch(plt.Rectangle((0, y - 0.5), fig_w, 1, color="#f3f3f3", zorder=0, lw=0))
-    label = {"original_counts": "original counts (before spillover)", "perfect_denoising": "held-out counts"}.get(meth, meth.replace("_", " "))
+    label = {"original_counts": "training counts before spillover", "perfect_denoising": "held-out counts"}.get(meth, meth.replace("_", " "))
     ax.text(name_x, y, label, va="center", ha="left", fontsize=9, color="#777777" if is_c else "#111111",
             style="italic" if is_c else "normal")
     val = table.loc[meth, "overall"]
@@ -311,8 +333,8 @@ def board_figure(board, title, subtitle):
                                   ("Assays (number of datasets)", len(metrics), len(cols) - 1, green(0.8))]:
     ax.plot([col_x[first] - 0.2, col_x[last] + 0.2], [ly, ly], color=color, lw=3, solid_capstyle="butt")
     ax.text(col_x[first] - 0.2, ly + 0.55, lab, fontsize=8, color=color, va="center")
-  ax.text(name_x, ly + 1.2, "Dot size: closeness to the ideal. Marker metrics: blue below the ideal (foreign or own markers "
-          "removed), orange above it (leakage added, own markers inflated), purple mixed.",
+  ax.text(name_x, ly + 1.2, "Dot size: closeness to the held-out counts. Marker metrics: blue below them on average (foreign or "
+          "own markers removed), orange above (leakage added, own markers inflated), purple mixed.",
           fontsize=7.5, color="#555555", va="center")
   fig.savefig(out_dir / f"leaderboard_{board}.png", dpi=200)
   plt.close(fig)
@@ -322,8 +344,8 @@ def board_figure(board, title, subtitle):
 n_rec = scaled.loc[scaled.board == "reconstruction", "dataset"].nunique()
 n_sp = scaled.loc[scaled.board == "spillover", "dataset"].nunique()
 board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it",
-             f"{n_rec} datasets. Truth: the held-out molecules (MCV, contrast) and the full data (markers). "
-             "Scaled per dataset: shuffled 0, no denoising 0.5 (red line), ideal 1.")
-board_figure("spillover", "Spillover removal: undo 20% of molecules moved to neighbours",
-             f"{n_sp} datasets with simulated spillover. Truth: the original data before spillover (markers, "
-             "contrast) and the unchanged held-out molecules (MCV). Scaled: shuffled 0, no denoising 0.5, ideal 1.")
+             f"{n_rec} datasets. Truth: each cell's held-out molecules, for all six metrics. "
+             "Scaled per dataset: shuffled 0, no denoising 0.5 (red line), held-out counts 1.")
+board_figure("spillover", "Spillover removal: denoise counts with 20% of molecules moved to neighbours",
+             f"{n_sp} datasets with simulated spillover in the training counts. Truth: each cell's held-out molecules "
+             "(never spilled). Scaled: shuffled 0, no denoising 0.5, held-out counts 1.")
