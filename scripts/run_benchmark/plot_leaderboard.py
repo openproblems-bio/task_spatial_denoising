@@ -7,8 +7,15 @@
     uv run scripts/run_benchmark/plot_leaderboard.py <scores.tsv> <output_dir> [--title ...]
 
 `scores.tsv` is the table written by summarize_results.py (dataset_id, method, metric_id, value).
-Scores are scaled as on the OpenProblems website: per dataset and metric, between the worst and
-best control method (0 and 1), clipped to [0, 1]; metrics that are minimised are flipped first.
+Scores are scaled per dataset and metric (metrics that are minimised are flipped first), piecewise
+between three controls: shuffled profiles at 0, no denoising at `--anchor` (default 0.5) and the
+held-out counts (perfect denoising) at 1, linear in between and clipped to [0, 1]. A method below
+the anchor is worse than no denoising. Shuffled profiles are far worse than any method, so scaling
+between the worst and best control (as on the OpenProblems website, `--anchor 0`) squeezes the
+methods together. When the held-out counts are not clearly better than no denoising (less than 5%
+of the distance from no denoising to shuffled; for marker leakage and own-marker retention on data
+without simulated spillover, where real spillover is in both halves of the split), improvements
+are scaled over the same distance as harms, mirrored.
 A method's score for a metric is the mean over datasets, its score for an assay the mean over the
 metrics and datasets of that assay, and its overall score the mean over all metrics and datasets.
 Datasets run with simulated spillover (`<id>_spillover20`) are left out of those and shown in a
@@ -54,6 +61,8 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument("scores")
 parser.add_argument("output_dir")
 parser.add_argument("--title", default="Spatial denoising: test benchmark")
+parser.add_argument("--anchor", type=float, default=0.5,
+                    help="Scaled score of no denoising (0: scale between the worst and best control instead)")
 args = parser.parse_args()
 out = Path(args.output_dir)
 out.mkdir(parents=True, exist_ok=True)
@@ -83,15 +92,36 @@ metrics = [m for m in RANKED if m in set(scores["metric_id"])]
 scores = scores[scores["metric_id"].isin(metrics)].copy()
 scores["value"] = pd.to_numeric(scores["value"], errors="coerce")
 
-# scale per dataset and metric between the controls
+CLEAR = 0.05  # the held-out counts count as better than no denoising if at least this share of nd - shuffled
+
+
+def scale(values, methods, anchor):
+  """Scaled scores of one dataset and metric (see the docstring); None if the controls don't allow it."""
+  by = dict(zip(methods, values))
+  controls = values[methods.isin(CONTROLS)].dropna()
+  if len(controls) < 2 or controls.max() == controls.min():
+    return None
+  if anchor <= 0 or any(pd.isna(by.get(c)) for c in ["no_denoising", "shuffled_denoising", "perfect_denoising"]):
+    return ((values - controls.min()) / (controls.max() - controls.min())).clip(0, 1)
+  nd, sh, pf = by["no_denoising"], by["shuffled_denoising"], by["perfect_denoising"]
+  harm = nd - sh
+  if harm <= 0:  # shuffled no worse than no denoising: fall back to the worst control
+    harm = nd - controls.min()
+  if harm <= 0:
+    return None
+  gain = pf - nd if pf - nd >= CLEAR * harm else harm
+  below = anchor * (1 - (nd - values) / harm)
+  above = anchor + (1 - anchor) * (values - nd) / gain
+  return pd.Series(np.where(values >= nd, above, below), index=values.index).clip(0, 1)
+
+
 scaled = []
 for (dataset, metric), group in scores.groupby(["dataset_id", "metric_id"]):
   values = group["value"] if metric_info.get(metric, {}).get("maximize", True) else -group["value"]
-  controls = values[group["method"].isin(CONTROLS)].dropna()
-  if len(controls) < 2 or controls.max() == controls.min():
+  result = scale(values, group["method"], args.anchor)
+  if result is None:
     continue
-  group = group.assign(scaled=((values - controls.min()) / (controls.max() - controls.min())).clip(0, 1))
-  scaled.append(group)
+  scaled.append(group.assign(scaled=result))
 scaled = pd.concat(scaled)
 is_spill = scaled["dataset_id"].str.contains(r"_spillover\d+$")
 spill, scaled = scaled[is_spill], scaled[~is_spill]
@@ -153,6 +183,8 @@ for i, method in enumerate(rows):
   ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w, 0.6, color="#e4e4e4", lw=0, zorder=1))
   ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w * value, 0.6, color="#9a9a9a" if is_control else "#4a4a4a", lw=0, zorder=2))
   ax.text(bar_x + bar_w + 0.06, y, f"{value:.2f}", va="center", ha="left", fontsize=7.5, color="#333333")
+  if args.anchor > 0:  # no denoising
+    ax.plot([bar_x + bar_w * args.anchor] * 2, [y - 0.38, y + 0.38], color="#c0392b", lw=1, zorder=3)
   for j, column in enumerate(value_cols):
     value = table.loc[method, column]
     if pd.isna(value):
@@ -160,6 +192,8 @@ for i, method in enumerate(rows):
     cmap = cmaps[group_of[j]]
     diameter = points_per_row * (0.2 + 0.65 * value)
     ax.scatter([col_x[j]], [y], s=diameter ** 2, color=cmap(0.25 + 0.75 * value), lw=0, zorder=3)
+    if args.anchor > 0 and value < args.anchor and not is_control:  # worse than no denoising
+      ax.scatter([col_x[j]], [y], s=diameter ** 2, facecolors="none", edgecolors="#1a1a1a", lw=0.9, zorder=4)
 
 # column headers
 header_y = -0.75
@@ -171,8 +205,11 @@ labels += ["Overall" if c == "spillover: overall" else "Marker leakage" for c in
 for j, label in enumerate(labels):
   ax.text(col_x[j] - 0.05, header_y, label, rotation=45, fontsize=8, ha="left", va="bottom", rotation_mode="anchor")
 ax.text(name_x, -top + 0.2, args.title, fontsize=12, fontweight="bold", va="center")
-ax.text(name_x, -top + 0.85, f"{n_datasets} datasets{f' (and {n_spill} with simulated spillover)' if n_spill else ''}, {len(methods)} methods. Scores are scaled per dataset and metric "
-        "between the controls (0 to 1) and averaged.", fontsize=8, color="#555555", va="center")
+ax.text(name_x, -top + 0.85, f"{n_datasets} datasets{f' (and {n_spill} with simulated spillover)' if n_spill else ''}, {len(methods)} methods. " + (
+        f"Scores are scaled per dataset and metric: shuffled profiles 0, no denoising {args.anchor:g} (red line), "
+        "held-out counts 1; a method's ringed dots are below no denoising." if args.anchor > 0 else
+        "Scores are scaled per dataset and metric between the controls (0 to 1) and averaged."),
+        fontsize=8, color="#555555", va="center")
 
 # column groups, below the table
 legend_y = n_rows + 0.2
