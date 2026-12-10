@@ -35,6 +35,11 @@ Each is scaled per dataset with shuffled profiles at 0, no denoising at 0.5 and 
 piecewise linear in the distance (if no denoising is within 5% of the shuffled distance of the
 ideal, that 5% is used instead). The overall score is the mean of the six; an assay's the same over
 its datasets. For the marker metrics, the direction (below or above the ideal) is shown by colour.
+
+Experimental: with `HELDOUT_TARGET=replicate`, the truth is instead the replicate-informed held-out
+target (docs/replicate_heldout_target.md), made from the replicate prior that `process_dataset
+--replicates` stores in the solution; datasets without it are skipped. The target itself
+(`replicate_target`) is the ideal, and the held-out counts become a control. Use another output dir.
 """
 
 import glob
@@ -52,14 +57,18 @@ from sklearn.neighbors import NearestNeighbors
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "utils"))
 from spatial_mcv import (  # noqa: E402
-  check_prediction, local_contrast, poisson_deviance, poisson_nll, rescale_prediction, row_normalize,
-  spatial_knn_graph, to_dense,
+  check_prediction, local_contrast, poisson_deviance, poisson_nll, replicate_heldout_target, rescale_prediction,
+  row_normalize, spatial_knn_graph, to_dense,
 )
 
 run_dirs, out_dir = [Path(p) for p in sys.argv[1].split(",")], Path(sys.argv[2])
 only = re.compile(sys.argv[3]) if len(sys.argv) > 3 else None  # optional: only datasets matching this
 out_dir.mkdir(parents=True, exist_ok=True)
 CONTROLS = ["perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
+REPLICATE = os.environ.get("HELDOUT_TARGET", "counts") == "replicate"  # experimental replicate-informed target
+IDEAL = "replicate_target" if REPLICATE else "perfect_denoising"
+if REPLICATE:
+  CONTROLS = ["replicate_target"] + CONTROLS
 METRICS = ["mcv_poisson", "mcv_knn15", "spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"]
 TWO_SIDED = {"spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"}
 import yaml  # noqa: E402
@@ -157,6 +166,14 @@ for dataset, ddir in sorted(data_dir.items()):
   spill = bool(re.search(r"_spillover\d+$", dataset))
   sol = ad.read_zarr(ddir / "solution.anndata.zarr")
   test = to_dense(sol.layers["counts"])
+  counts_test = test
+  test_var = test  # the Poisson noise variance of the held-out counts, estimated by themselves
+  if REPLICATE:
+    if "replicate_mean" not in sol.varm:
+      print(dataset, "has no replicate prior; skipped", flush=True)
+      continue
+    test, test_var, _ = replicate_heldout_target(counts_test, sol.obs["cell_type"], sol.uns["replicate_cell_types"],
+                                                 sol.varm["replicate_mean"], sol.varm["replicate_overdispersion"])
   train = to_dense(sol.layers["train_counts"])
   if spill and "train_counts_original" not in sol.layers:
     print(dataset, "has no original training counts; skipped", flush=True)
@@ -170,6 +187,8 @@ for dataset, ddir in sorted(data_dir.items()):
       preds[name] = np.clip(check_prediction(sol, ad.read_zarr(path)), 0, None)
     except Exception as e:  # noqa: BLE001
       print(dataset, name, "skipped:", e, flush=True)
+  if REPLICATE:
+    preds["replicate_target"] = test * (train.sum() / test.sum())  # at the training depth, as predictions are
   if spill:
     preds["original_counts"] = original  # a reference: the training counts before the spillover
   if "no_denoising" not in preds or "shuffled_denoising" not in preds:
@@ -183,7 +202,7 @@ for dataset, ddir in sorted(data_dir.items()):
   lib = np.maximum(train.sum(axis=1), 1)
   s = (lib.mean() / lib)[:, None]
   test_n = test * s
-  v = s ** 2 * test
+  v = s ** 2 * test_var
   cell_type = np.asarray(sol.obs["cell_type"].astype(str)) if "cell_type" in sol.obs else None
   graphs = {"spatial_contrast": row_normalize(spatial_knn_graph(coords, 10, include_self=False))}
   if cell_type is not None:
@@ -210,7 +229,7 @@ for dataset, ddir in sorted(data_dir.items()):
   # counts, scaled to the training depth, compared cell by cell as for MCV
   has_markers = False
   if cell_type is not None:
-    boundary, markers = markers_of(original + test, cell_type, coords=coords)
+    boundary, markers = markers_of(original + counts_test, cell_type, coords=coords)
     if len(markers) >= 2:
       f_true, o_true = marker_cells(test * (train_sum / test_sum), boundary, markers, cell_type)
       scored_f, scored_o = ~np.isnan(f_true), ~np.isnan(o_true)
@@ -251,7 +270,7 @@ for (dataset, board), g in raw.groupby(["dataset", "board"]):
     if m not in g or g[m].isna().all():
       continue
     # the held-out counts' own value is the ideal (they match themselves: 0 for the markers)
-    d = g[m] - (g.loc["perfect_denoising", m] if m.startswith("mcv") and "perfect_denoising" in g.index else 0)
+    d = g[m] - (g.loc[IDEAL, m] if m.startswith("mcv") and IDEAL in g.index else 0)
     d = d.clip(lower=0)
     d_nd, d_sh = d["no_denoising"], d["shuffled_denoising"]
     if not d_sh > 0:
@@ -293,7 +312,7 @@ def board_figure(board, title, subtitle):
   by_assay = by_assay[assays.index]
   ctl = [c for c in CONTROLS + ["original_counts"] if c in overall.index]
   methods = [m for m in overall.sort_values(ascending=False).index if m not in ctl]
-  order = ["original_counts", "perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
+  order = ["original_counts", "replicate_target", "perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
   rows_ = methods + [c for c in order if c in ctl]
   table = pd.concat([overall.rename("overall"), by_metric, by_assay.add_prefix("assay: ")], axis=1).loc[rows_]
   table.round(4).to_csv(out_dir / f"leaderboard_{board}.tsv", sep="\t")
@@ -318,7 +337,8 @@ def board_figure(board, title, subtitle):
     y = i + (gap if is_c else 0)
     if i % 2 == 0:
       ax.add_patch(plt.Rectangle((0, y - 0.5), fig_w, 1, color="#f3f3f3", zorder=0, lw=0))
-    label = {"original_counts": "training counts before spillover", "perfect_denoising": "held-out counts"}.get(meth, meth.replace("_", " "))
+    label = {"original_counts": "training counts before spillover", "perfect_denoising": "held-out counts",
+             "replicate_target": "replicate-informed target"}.get(meth, meth.replace("_", " "))
     ax.text(name_x, y, label, va="center", ha="left", fontsize=9, color="#777777" if is_c else "#111111",
             style="italic" if is_c else "normal")
     val = table.loc[meth, "overall"]
@@ -364,9 +384,11 @@ def board_figure(board, title, subtitle):
 
 n_rec = scaled.loc[scaled.board == "reconstruction", "dataset"].nunique()
 n_sp = scaled.loc[scaled.board == "spillover", "dataset"].nunique()
+TRUTH = ("the replicate-informed held-out target (experimental)", "replicate-informed target") if REPLICATE else \
+  ("each cell's held-out molecules", "held-out counts")
 board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it",
-             f"{n_rec} datasets. Truth: each cell's held-out molecules, for all six metrics. "
-             "Scaled per dataset: shuffled 0, no denoising 0.5 (red line), held-out counts 1.")
+             f"{n_rec} datasets. Truth: {TRUTH[0]}, for all six metrics. "
+             f"Scaled per dataset: shuffled 0, no denoising 0.5 (red line), {TRUTH[1]} 1.")
 board_figure("spillover", "Spillover removal: denoise counts with 20% of molecules moved to neighbours",
-             f"{n_sp} datasets with simulated spillover in the training counts. Truth: each cell's held-out molecules "
-             "(never spilled). Scaled: shuffled 0, no denoising 0.5, held-out counts 1.")
+             f"{n_sp} datasets with simulated spillover in the training counts. Truth: {TRUTH[0]} "
+             f"(never spilled). Scaled: shuffled 0, no denoising 0.5, {TRUTH[1]} 1.")
