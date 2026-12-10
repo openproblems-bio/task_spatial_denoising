@@ -1,11 +1,10 @@
 name: Benchmark
 
-# Runs every method and metric on the test datasets and shows the scores on the run page (summary)
-# and as a downloadable artifact. The test datasets are those hosted by OpenProblems plus crops of
-# larger OpenProblems datasets (scripts/create_test_resources/crop_datasets.yaml), each also with
-# simulated spillover. They are shared by several jobs, which run in parallel. Runs on main after a
-# change to a component, and by hand (Actions > Benchmark > Run workflow). Pull requests are tested
-# by the Test workflow; benchmark them on a cloud machine (scripts/run_benchmark/cloud).
+# A quick check that every method and metric runs end to end: runs them on the six test datasets
+# hosted by OpenProblems, each also with simulated spillover, in several parallel jobs, and shows the
+# scores on the run page (summary) and as a downloadable artifact. Runs on main after a change to a
+# component, and by hand (Actions > Benchmark > Run workflow). Full runs on all test datasets are on
+# the cloud machine (scripts/run_benchmark/cloud). Pull requests are tested by the Test workflow.
 
 on:
   workflow_dispatch:
@@ -30,7 +29,7 @@ env:
   NXF_VER: 24.10.4
 
 jobs:
-  # download the hosted test datasets and crop the larger ones, once for all benchmark jobs
+  # download the hosted test datasets, once for all benchmark jobs
   prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -50,13 +49,8 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: scripts/sync_resources.sh
 
-      # crops that fail are reported and left out; the benchmark runs on the others
-      - name: Crop larger datasets from LaminDB
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: uv run scripts/create_test_resources/crop_datasets.py
-
       - name: List test datasets
-        run: ls resources_test/common resources_test/common/cropped
+        run: ls resources_test/common
 
   benchmark:
     needs: prepare
@@ -106,6 +100,8 @@ jobs:
           SHARD_COUNT: 12
           # every dataset is also run with 20% of its training molecules moved to neighbours
           SPILLOVER_FRACS: "0.2"
+          # a quick check on the six hosted test datasets; full runs are on the cloud machine
+          ONLY_DATASETS: "(mouse_brain_coronal|mouse_brain_xenium|vannan2025_lung_xenium|slidetags_human_cortex|whole_brain_atlas_test|spatialsimbench_mobnew)(_spillover[0-9]+)?"
           PARAMSETS: scripts/run_benchmark/ci_paramsets.yaml
         run: scripts/run_benchmark/run_test_local.sh
 
