@@ -15,7 +15,9 @@ between the worst and best control (as on the OpenProblems website, `--anchor 0`
 methods together. When the held-out counts are not clearly better than no denoising (less than 5%
 of the distance from no denoising to shuffled; for marker leakage and own-marker retention on data
 without simulated spillover, where real spillover is in both halves of the split), improvements
-are scaled over the same distance as harms, mirrored.
+are scaled over the same distance as harms, mirrored, and the held-out counts get no score there
+(n/a): they are no positive control for it. For marker leakage and own-marker retention on data
+without simulated spillover this is always so; otherwise the 5% rule decides.
 A method's score for a metric is the mean over datasets, its score for an assay the mean over the
 metrics and datasets of that assay, and its overall score the mean over all metrics and datasets.
 Datasets run with simulated spillover (`<id>_spillover20`) are left out of those and shown in a
@@ -95,9 +97,12 @@ scores = scores[scores["metric_id"].isin(metrics)].copy()
 scores["value"] = pd.to_numeric(scores["value"], errors="coerce")
 
 CLEAR = 0.05  # the held-out counts count as better than no denoising if at least this share of nd - shuffled
+# metrics for which the held-out counts are no positive control on data without simulated spillover
+# (real spillover is in both halves of the split)
+NO_POSITIVE_CONTROL = {"marker_leakage_rel", "own_marker_retention_rel"}
 
 
-def scale(values, methods, anchor):
+def scale(values, methods, anchor, no_positive=False):
   """Scaled scores of one dataset and metric (see the docstring); None if the controls don't allow it."""
   by = dict(zip(methods, values))
   controls = values[methods.isin(CONTROLS)].dropna()
@@ -111,16 +116,21 @@ def scale(values, methods, anchor):
     harm = nd - controls.min()
   if harm <= 0:
     return None
-  gain = pf - nd if pf - nd >= CLEAR * harm else harm
+  positive = not no_positive and pf - nd >= CLEAR * harm
+  gain = pf - nd if positive else harm
   below = anchor * (1 - (nd - values) / harm)
   above = anchor + (1 - anchor) * (values - nd) / gain
-  return pd.Series(np.where(values >= nd, above, below), index=values.index).clip(0, 1)
+  result = pd.Series(np.where(values >= nd, above, below), index=values.index).clip(0, 1)
+  if not positive:  # the held-out counts are no positive control here: leave their score out
+    result[methods == "perfect_denoising"] = np.nan
+  return result
 
 
 scaled = []
 for (dataset, metric), group in scores.groupby(["dataset_id", "metric_id"]):
   values = group["value"] if metric_info.get(metric, {}).get("maximize", True) else -group["value"]
-  result = scale(values, group["method"], args.anchor)
+  clean = not re.search(r"_spillover\d+$", dataset)
+  result = scale(values, group["method"], args.anchor, no_positive=clean and metric in NO_POSITIVE_CONTROL)
   if result is None:
     continue
   scaled.append(group.assign(scaled=result))
@@ -161,7 +171,7 @@ name_x, bar_x, bar_w = 0.1, 2.6, 1.1
 group_of = [0] * len(metrics) + [1] * len(assay_order) + [2] * len(spill_cols)
 col_x = [bar_x + bar_w + 0.75 + 0.55 * i + 0.25 * g for i, g in enumerate(group_of)]
 fig_w = col_x[-1] + 1.4  # room for the last rotated header
-top, bottom = 5.2, 1.6  # rows above the first method (title, headers) and below the last (legend)
+top, bottom = 5.7, 1.6  # rows above the first method (title, headers) and below the last (legend)
 gap = 0.5
 n_rows = len(rows) + gap
 fig_h = ROW_IN * (top + n_rows + bottom)
@@ -190,6 +200,7 @@ for i, method in enumerate(rows):
   for j, column in enumerate(value_cols):
     value = table.loc[method, column]
     if pd.isna(value):
+      ax.text(col_x[j], y, "n/a", ha="center", va="center", fontsize=6, color="#999999")
       continue
     cmap = cmaps[group_of[j]]
     diameter = points_per_row * (0.2 + 0.65 * value)
@@ -207,7 +218,7 @@ for j, label in enumerate(labels):
 ax.text(name_x, -top + 0.2, args.title, fontsize=12, fontweight="bold", va="center")
 ax.text(name_x, -top + 0.85, f"{n_datasets} datasets{f' (and {n_spill} with simulated spillover)' if n_spill else ''}, {len(methods)} methods. " + (
         f"Scores are scaled per dataset and metric: shuffled profiles 0, no denoising {args.anchor:g} (red line), "
-        "held-out counts 1." if args.anchor > 0 else
+        "held-out counts 1 (n/a where they are\nno better than no denoising: marker metrics without simulated spillover, where real spillover is in both halves)." if args.anchor > 0 else
         "Scores are scaled per dataset and metric between the controls (0 to 1) and averaged."),
         fontsize=8, color="#555555", va="center")
 

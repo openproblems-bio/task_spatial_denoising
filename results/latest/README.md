@@ -20,8 +20,9 @@ Scaling between the worst and best control, as on the OpenProblems website (`--a
 the methods together, because shuffled profiles are far worse than any method. And on data without
 simulated spillover, the held-out counts are hardly better than no denoising for marker leakage and
 own-marker retention (real spillover is in both halves of the split), so there improvements over no
-denoising are scaled over the same distance as harms, mirrored (`plot_leaderboard.py` describes
-this).
+denoising are scaled over the same distance as harms, mirrored, and the held-out counts show n/a
+there rather than a score (`plot_leaderboard.py` describes this). On the simulated spillover
+datasets they are the ideal answer for marker leakage too.
 
 **Spillover columns (orange).** Each method's overall score and marker leakage on datasets with
 20% of each cell's training molecules moved to its neighbours, outside the overall ranking. Until
