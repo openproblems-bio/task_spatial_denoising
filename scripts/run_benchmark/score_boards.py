@@ -18,7 +18,7 @@ datasets with simulated spillover in the training counts (the held-out molecules
 it). There, the training counts before the spillover (`layers['train_counts_original']`) are shown
 as a reference.
 
-Six metrics, each a distance to its ideal (lower is better):
+Seven metrics, each a distance to its ideal (lower is better):
   * MCV Poisson: Poisson loss of each cell's prediction on its held-out counts, minus that of the
     held-out counts themselves (the ideal).
   * MCV, 15 neighbours: the same as a Poisson deviance after pooling each cell with its 14 nearest
@@ -32,9 +32,12 @@ Six metrics, each a distance to its ideal (lower is better):
     difference between the prediction's share of other types' markers (its amount of the cell's own
     markers) and that of the cell's held-out counts (scaled to the training depth), averaged over
     cells: compared cell by cell, as MCV does. Markers are chosen from the data before any spillover.
+  * Cell-cell geometry: 1 minus the noise-corrected correlation between the inner products of all
+    pairs of cells' normalised profiles in the prediction and in the held-out counts
+    (`src/metrics/cell_geometry`).
 Each is scaled per dataset with shuffled profiles at 0, no denoising at 0.5 and the ideal at 1,
 piecewise linear in the distance (if no denoising is within 5% of the shuffled distance of the
-ideal, that 5% is used instead). The overall score is the mean of the six; an assay's the same over
+ideal, that 5% is used instead). The overall score is the mean of the seven; an assay's the same over
 its datasets. For the marker metrics, the direction (below or above the ideal) is shown by colour.
 
 Each board is drawn twice: `leaderboard_<board>.png` with marks from 0 to 1, and
@@ -64,7 +67,7 @@ from sklearn.neighbors import NearestNeighbors
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "utils"))
 from spatial_mcv import (  # noqa: E402
-  check_prediction, local_contrast, poisson_deviance, poisson_nll, rescale_prediction, row_normalize,
+  check_prediction, geometry_correlation, geometry_reference, local_contrast, poisson_deviance, poisson_nll, rescale_prediction, row_normalize,
   spatial_knn_graph, to_dense,
 )
 
@@ -83,7 +86,8 @@ run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_d
 only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
 out_dir.mkdir(parents=True, exist_ok=True)
 CONTROLS = ["perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
-METRICS = ["mcv_poisson", "mcv_knn15", "spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"]
+METRICS = ["mcv_poisson", "mcv_knn15", "spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention",
+           "cell_geometry"]
 TWO_SIDED = {"spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"}
 import yaml  # noqa: E402
 
@@ -238,6 +242,7 @@ for dataset, ddir in sorted(data_dir.items()):
       f_true, o_true = marker_cells(test * (train_sum / test_sum), boundary, markers, cell_type)
       scored_f, scored_o = ~np.isnan(f_true), ~np.isnan(o_true)
       has_markers = scored_f.any() and scored_o.any()
+  geometry_ref = geometry_reference(test, train)
   for name, x in preds.items():
     r = {"dataset": dataset, "board": "spillover" if spill else "reconstruction", "method": name}
     xc = rescale_prediction(x, train_sum, test_sum)
@@ -254,6 +259,8 @@ for dataset, ddir in sorted(data_dir.items()):
       corr = np.mean(cw * tw) / np.sqrt(vc * vt) if vc > 0 and vt > 0 else 0.0
       r[key] = max(1.0 - float(corr), 0.0)
       r[key + "_dir"] = float(np.sign(np.mean(c ** 2 * w) - true_var))  # its size above (+) or below (-) the true size
+    # cell-cell geometry: distance 1 - r from the noise-corrected correlation (r > 1 for the held-out counts)
+    r["cell_geometry"] = max(1.0 - geometry_correlation(x, geometry_ref), 0.0)
     if has_markers:
       f, o = marker_cells(x, boundary, markers, cell_type)
       ok_f = scored_f & ~np.isnan(f)
@@ -365,7 +372,7 @@ from matplotlib.transforms import ScaledTranslation  # noqa: E402
 
 LABEL = {"mcv_poisson": "MCV Poisson", "mcv_knn15": "MCV, 15 neighbours", "spatial_contrast": "Spatial contrast",
          "within_type_contrast": "Within-type contrast", "marker_leakage": "Marker leakage",
-         "own_marker_retention": "Own-marker retention"}
+         "own_marker_retention": "Own-marker retention", "cell_geometry": "Cell-cell geometry"}
 COLOURED = ("marker_leakage", "own_marker_retention")  # the size of the contrast is too noisy for a direction
 ROW = 0.34  # row height (inches)
 CELL = 0.9 * ROW  # the largest mark (inches)
