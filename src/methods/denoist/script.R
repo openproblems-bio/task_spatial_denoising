@@ -11,6 +11,7 @@ par <- list(
   posterior_cutoff = 0.6,
   n_inits = 10,
   max_genes = NULL,
+  max_genes_transcriptome = NULL,
   use_transcripts = TRUE
 )
 meta <- list(name = "denoist", resources_dir = "src/utils", cpus = NULL)
@@ -38,8 +39,14 @@ colnames(mat) <- train$obs_names
 # by default all genes; otherwise only the genes with the most counts, the others keep their
 # observed counts
 observed <- mat
-if (!is.null(par$max_genes) && par$max_genes < nrow(mat)) {
-  mat <- mat[order(Matrix::rowSums(mat), decreasing = TRUE)[seq_len(par$max_genes)], , drop = FALSE]
+# whole-transcriptome data (sequencing-based, more than 10,000 genes) can use a gene cap of its own
+max_genes <- par$max_genes
+if (!is.null(par$max_genes_transcriptome) && nrow(mat) > 10000) {
+  max_genes <- par$max_genes_transcriptome
+}
+if (!is.null(max_genes)) cat(">> Using the", min(max_genes, nrow(mat)), "genes with the most counts\n")
+if (!is.null(max_genes) && max_genes < nrow(mat)) {
+  mat <- mat[order(Matrix::rowSums(mat), decreasing = TRUE)[seq_len(max_genes)], , drop = FALSE]
 }
 
 # one row per molecule: the real positions of the training molecules if the dataset has them
