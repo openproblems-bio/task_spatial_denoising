@@ -185,10 +185,13 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
-Two leaderboards, from all methods on 20 test datasets across 11 assays (the six hosted test
-datasets, and 14 crops of LaminDB datasets of at most 1,500 cells: MERFISH, Xenium, Visium,
-Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium Prime 5K, seqFISH),
-scored with `scripts/run_benchmark/score_boards.py`. On both, every
+Two leaderboards, from all methods on all 43 test datasets across 11 assays, each also with 20%
+simulated spillover (the six hosted test datasets, and 37 crops of LaminDB datasets: MERFISH,
+Xenium, Visium, Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium
+Prime 5K, seqFISH), scored with `scripts/run_benchmark/score_boards.py`. The run used reduced
+settings so that it fits in one evening on one machine: every dataset cut to 500 cells, DenoIST
+with one initialisation, and gene caps for DenoIST, MIST and SAVER (see
+[results/latest](results/latest/README.md)); rankings may differ at full size. On both, every
 metric compares each cell with its own held-out molecules, as molecular cross-validation does, and
 scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 (red line) and the
 held-out counts at 1. Marks are OpenProblems-style rounded squares that grow with the score;
@@ -287,9 +290,12 @@ SAVER, DenoIST and the other methods do not use a GPU either.
 - **Spot-based assays.** On Visium, a spot at a domain boundary really holds cells of both domains,
   so foreign markers there are partly real. SpotClean would also need the spots outside the
   tissue, which these datasets leave out.
-- **Molecule positions.** Only the Xenium datasets give methods molecule positions (the two hosted
-  test datasets and the kidney crop), and only they get molecule-level spillover. The other crop
-  sources in LaminDB are tables without molecules (CosMx, Xenium ovarian, MERFISH) or spot-based.
+- **Molecule positions.** The Xenium datasets (the two hosted test datasets and the kidney crop)
+  and five of the six CosMx sections (all but 120, whose file on Zenodo is truncated) give methods
+  molecule positions, and only they get molecule-level spillover. The other crop sources in
+  LaminDB are tables without molecules (Xenium ovarian, MERFISH) or spot-based. On CosMx, Proseg
+  removes much more than on Xenium (net 21-42% of the counts on two sections, against +7% on the
+  kidney), likely because CosMx cells there are only 6-7 µm apart.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
 - **Component tests** use the six hosted test datasets only, not the cropped datasets that the
