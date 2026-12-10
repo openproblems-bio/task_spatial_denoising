@@ -1,0 +1,56 @@
+__merge__: ../../api/comp_metric.yaml
+name: cell_geometry
+description: |
+  Whether a method keeps the cell-to-cell geometry of the data: which cells are similar to which,
+  and how strongly. Smoothing over spatial neighbours or over a kNN graph in expression space can
+  make cells look alike that are not, and remove real differences between them; the per-cell
+  losses barely notice this.
+
+  Each cell's profile is normalised to the same depth, centred per gene and scaled by the gene's
+  mean (Pearson-residual-like), on the 2,000 genes with the most held-out counts. The geometry is
+  the matrix of inner products between the profiles of all pairs of cells. For the held-out counts,
+  the off-diagonal inner products are unbiased for those of the true profiles under Poisson noise,
+  as the noise of two different cells is independent. The metric is the correlation between the
+  prediction's and the held-out inner products over all pairs of different cells, with the
+  held-out sum of squares corrected for its expected noise, so it estimates the correlation with
+  the true geometry. Count space is used (not log-normalised data), because the log of sparse
+  counts is biased by depth and sparsity, which both the training and held-out counts share and
+  smoothed predictions do not; a log-based version ranked almost every method below no denoising.
+
+  The noise correction assumes that the prediction is independent of the held-out counts. The
+  positive controls (`perfect_denoising`, `observed_counts`) contain the held-out molecules, so
+  they can exceed 1; the score is clipped to [-1, 1] and the unclipped value is printed in the
+  component log.
+info:
+  metrics:
+    - name: cell_geometry_pearson
+      label: Cell-cell geometry
+      summary: Noise-corrected correlation between the cell-cell similarities of the prediction and the true ones, estimated from the held-out counts.
+      description: |
+        The correlation, over all pairs of different cells, between the inner products of the
+        prediction's normalised profiles and those of the held-out counts, with the noise in the
+        held-out inner products removed from the denominator. 1 is the same geometry up to scale,
+        0 unrelated geometry (as for shuffled profiles). Methods that smooth cells towards their
+        spatial or expression neighbours, or keep much of the training noise, score lower.
+      references:
+        doi:
+          - 10.1101/786269
+          - 10.48550/arXiv.1905.00414
+      maximize: true
+      min: -1
+      max: 1
+resources:
+  - type: python_script
+    path: script.py
+  - path: /src/utils/spatial_mcv.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        packages: [scikit-learn]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu]

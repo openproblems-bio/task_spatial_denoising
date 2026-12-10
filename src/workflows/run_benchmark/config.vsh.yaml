@@ -162,6 +162,7 @@ dependencies:
   - name: metrics/spatial_contrast
   - name: metrics/spatial_contrast_within_type
   - name: metrics/marker_leakage
+  - name: metrics/cell_geometry
 
 runners:
   - type: nextflow

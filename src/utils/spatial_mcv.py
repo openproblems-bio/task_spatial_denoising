@@ -646,3 +646,69 @@ def score_json(solution, prediction, metric_ids, metric_values):
     "metric_ids": list(metric_ids),
     "metric_values": [float(v) for v in metric_values],
   }
+
+
+# ---------------------------------------------------------------------------
+# cell-cell geometry
+# ---------------------------------------------------------------------------
+
+def geometry_reference(test, train, n_genes=2000, max_obs=5000, seed=0):
+  """The held-out side of `geometry_correlation`, computed once per dataset.
+
+  The held-out counts y are scaled to the same depth with factors from the training depth
+  (s_i = mean training depth / training depth of i, so that the scaling does not depend on the
+  held-out noise), centred per gene and scaled by the gene's mean (Pearson-residual-like):
+  z_ij = (s_i y_ij - m_j) / sqrt(m_j). Only the `n_genes` genes with the most held-out counts are
+  used. Their cell-cell inner products G = z z^T are, off the diagonal, unbiased for those of the
+  true profiles under Poisson noise, since the noise of two different cells is independent. The
+  noise still inflates the sum of squares of G; its expected excess, sum_j over each pair
+  (v_ij z_kj^2 + z_ij^2 v_kj - v_ij v_kj) with v_ij = s_i^2 y_ij / m_j the estimated noise
+  variance of z_ij, is subtracted. Datasets with more than `max_obs` observations are scored on
+  a random subset of `max_obs` of them, to keep the (n_obs x n_obs) matrices small.
+  """
+  n_obs = test.shape[0]
+  cells = np.arange(n_obs)
+  if n_obs > max_obs:
+    cells = np.sort(np.random.default_rng(seed).choice(n_obs, max_obs, replace=False))
+  test, train = to_dense(test[cells]), to_dense(train[cells])
+  lib = np.maximum(train.sum(axis=1), 1)
+  s = (lib.mean() / lib)[:, None]
+  gm = (test * s).mean(axis=0)
+  genes = np.where(gm > 0)[0]
+  if len(genes) > n_genes:
+    genes = genes[np.argsort(-gm[genes], kind="stable")[:n_genes]]
+  w = 1.0 / gm[genes]
+  z = (test[:, genes] * s - gm[genes]) * np.sqrt(w)
+  v = s ** 2 * test[:, genes] * w
+  gram = z @ z.T
+  z2 = z ** 2
+  noise = v @ z2.T + z2 @ v.T - v @ v.T
+  true_sq = float((gram ** 2).sum() - (np.diag(gram) ** 2).sum() - (noise.sum() - np.trace(noise)))
+  return {"cells": cells, "genes": genes, "gram": gram, "true_sq": true_sq, "depth": float(lib.mean())}
+
+
+def geometry_correlation(x, ref):
+  """Noise-corrected correlation between the cell-cell inner products of a prediction and the truth.
+
+  The prediction x is normalised to the same depth per cell, centred per gene and scaled by its
+  own gene means, like the held-out counts in `geometry_reference`. The score is
+
+      r = sum_{i != k} Gp_ik Gt_ik / sqrt(sum_{i != k} Gp_ik^2 * (sum_{i != k} Gt_ik^2 - noise))
+
+  an estimate of the (uncentred) correlation between the prediction's and the true cell-cell
+  similarities. 1 is the same geometry up to scale, 0 unrelated (shuffled profiles). Predictions
+  that contain the held-out noise (the held-out counts themselves) can exceed 1.
+  """
+  genes = ref["genes"]
+  x = np.clip(to_dense(x[ref["cells"]]), 0, None)
+  xn = x / np.maximum(x.sum(axis=1, keepdims=True), 1e-12) * ref["depth"]
+  xn = xn[:, genes]
+  m = xn.mean(axis=0)
+  z = (xn - m) * np.sqrt(np.where(m > 0, 1.0 / np.maximum(m, 1e-300), 0.0))
+  gp = z @ z.T
+  gt = ref["gram"]
+  num = float((gp * gt).sum() - (np.diag(gp) * np.diag(gt)).sum())
+  sq = float((gp ** 2).sum() - (np.diag(gp) ** 2).sum())
+  if sq <= 0 or ref["true_sq"] <= 0:
+    return 0.0
+  return num / np.sqrt(sq * ref["true_sq"])
