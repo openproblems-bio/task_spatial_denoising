@@ -164,7 +164,9 @@ of each cell.
 AnnData zarr store) against `src/api/file_common_dataset.yaml`: raw integer counts of a plausible
 size, finite coordinates, the dataset metadata, at most 5,000 observations (`--max_obs` for
 larger, e.g. full sections that the benchmark crops). It then stores it in
-LaminDB. Storing needs write access to the instance; `--dry-run` only runs the checks:
+LaminDB. `--source <url>` records the file it was made from (e.g. the vendor's download) as its
+input, registered by URL without copying it. Storing needs write access to the instance (`lamin
+connect openproblems-bio/openproblems-staging` once); `--dry-run` only runs the checks:
 
 ```bash
 uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
