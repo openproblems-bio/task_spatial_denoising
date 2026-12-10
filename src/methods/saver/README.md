@@ -32,11 +32,11 @@ gene in each cell is predicted from the other genes. It does not use the spatial
 
 | Variant | Parameters | Why |
 |---|---|---|
-| `saver` | `pred_genes: 2000` | SAVER takes the longest of all methods. Its own speed-up keeps the regression for the 2,000 genes with the most counts. All genes are still denoised. |
+| `saver` | `pred_genes: 500` | SAVER takes the longest of all methods. Its own speed-up keeps the regression for the 500 genes with the most counts, a fast setting for the test runs (full runs use SAVER's own settings). All genes are still denoised. |
 
 - `max_genes` is not set in the benchmark, so all genes are used. Its value of 200 in the config
   (`test_arguments`) is only for the component test, to fit the time limit of GitHub Actions.
-- On imaging panels with fewer than 2,000 genes, every gene gets the regression.
+- On imaging panels with fewer than 500 genes, every gene gets the regression.
 - SAVER runs in parallel on all cores the job gets (`highcpu`, `hightime`).
 - SAVER has no seed argument. The cross-validation folds of `glmnet` are random, so repeated runs
   can differ slightly.

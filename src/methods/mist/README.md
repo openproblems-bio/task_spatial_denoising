@@ -36,7 +36,7 @@ uses the spatial coordinates.
 
 | Variant | Parameters | Why |
 |---|---|---|
-| `mist_2000_genes` | `max_genes: 2000`, `n_experts: 3` | With all genes MIST takes one to two hours per test dataset. 2,000 genes cover every gene of most imaging panels and 54 to 90% of the counts elsewhere. Three experts instead of the default five: the paramsets file gives no reason, but fewer experts take less time. |
+| `mist_500_genes` | `max_genes: 500`, `n_experts: 2` | A fast setting for the test runs: with all genes MIST takes one to two hours per test dataset. 500 genes with the most counts, and two experts instead of the default five; full runs use MIST's own settings. |
 
 - Set in `scripts/run_benchmark/ci_paramsets.yaml`, which replaces the config defaults.
 - Other defaults: `n_pcs: 10`, `min_region_size: 40` (at most a tenth of the observations, at
