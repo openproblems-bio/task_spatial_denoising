@@ -3471,7 +3471,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/control_methods/shuffled_denoising",
     "viash_version" : "0.9.7",
-    "git_commit" : "49b416b19a89bfabc01f39951a6fbde6cfe6d8c1",
+    "git_commit" : "f9631b96cef5375da02e2843db9d452ea0904249",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
