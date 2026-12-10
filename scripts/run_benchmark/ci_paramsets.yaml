@@ -1,7 +1,9 @@
 # Parameter sets for the benchmark on the test datasets in GitHub Actions (see run_test_local.sh).
 # A --paramsets file replaces the `info.variants` of the methods it lists, so the methods with
 # variants are listed with their variants. DenoIST and MIST take one to two hours per test dataset
-# with their defaults, so here they use the 500 genes with the most counts; the names say so.
+# with all genes, so here they use the 2,000 genes with the most counts (the other genes keep their
+# training counts); the names say so. On most imaging panels that is every gene, on the other
+# datasets 54 to 90% of the counts. SAVER uses all genes.
 spatial_knn_smoothing:
   spatial_knn_smoothing_k5:
     k: 5
@@ -20,14 +22,14 @@ alra:
   alra_no_rescale:
     rescale: false
 denoist:
-  denoist_500_genes:
-    max_genes: 500
+  denoist_2000_genes:
+    max_genes: 2000
     n_inits: 3
-  denoist_radius_1nn_500_genes:
-    max_genes: 500
+  denoist_radius_1nn_2000_genes:
+    max_genes: 2000
     n_inits: 3
     distance_nn: 1.05
 mist:
-  mist_500_genes:
-    max_genes: 500
+  mist_2000_genes:
+    max_genes: 2000
     n_experts: 3

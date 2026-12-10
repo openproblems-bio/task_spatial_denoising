@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component metrics marker_leakage"
-LABEL org.opencontainers.image.created="2026-12-10T01:08:30Z"
+LABEL org.opencontainers.image.created="2026-12-10T01:23:23Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="db28ad49eb2269c6eb221e04b8d515f15601396b"
+LABEL org.opencontainers.image.revision="3b3e29ce12f99fd0010a21b007fe945b661e675e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
