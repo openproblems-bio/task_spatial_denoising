@@ -153,6 +153,9 @@ dependencies:
   - name: methods/denoist
   - name: methods/bipca
   - name: methods/mist
+  - name: methods/dca
+  - name: methods/sanity
+  - name: methods/stagate
   - name: metrics/mcv
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast

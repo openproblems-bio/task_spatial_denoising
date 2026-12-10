@@ -24,7 +24,10 @@ methods = [
   resolvi,
   denoist,
   bipca,
-  mist
+  mist,
+  dca,
+  sanity,
+  stagate
 ]
 
 // construct list of metrics

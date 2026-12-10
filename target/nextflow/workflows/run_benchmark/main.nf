@@ -3498,6 +3498,24 @@ meta = [
       }
     },
     {
+      "name" : "methods/dca",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "methods/sanity",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "methods/stagate",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "metrics/mcv",
       "repository" : {
         "type" : "local"
@@ -3584,7 +3602,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "3b3e29ce12f99fd0010a21b007fe945b661e675e",
+    "git_commit" : "f206ef5574fba4baff630f60700b477c7573748d",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3697,6 +3715,9 @@ include { resolvi } from "${meta.resources_dir}/../../../nextflow/methods/resolv
 include { denoist } from "${meta.resources_dir}/../../../nextflow/methods/denoist/main.nf"
 include { bipca } from "${meta.resources_dir}/../../../nextflow/methods/bipca/main.nf"
 include { mist } from "${meta.resources_dir}/../../../nextflow/methods/mist/main.nf"
+include { dca } from "${meta.resources_dir}/../../../nextflow/methods/dca/main.nf"
+include { sanity } from "${meta.resources_dir}/../../../nextflow/methods/sanity/main.nf"
+include { stagate } from "${meta.resources_dir}/../../../nextflow/methods/stagate/main.nf"
 include { mcv } from "${meta.resources_dir}/../../../nextflow/metrics/mcv/main.nf"
 include { mcv_spatial_knn } from "${meta.resources_dir}/../../../nextflow/metrics/mcv_spatial_knn/main.nf"
 include { spatial_contrast } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast/main.nf"
@@ -3731,7 +3752,10 @@ methods = [
   resolvi,
   denoist,
   bipca,
-  mist
+  mist,
+  dca,
+  sanity,
+  stagate
 ]
 
 // construct list of metrics
