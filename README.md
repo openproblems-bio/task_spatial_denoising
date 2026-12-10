@@ -169,18 +169,19 @@ The leaderboard of the latest benchmark run on `main`, with scores scaled betwee
 on the OpenProblems website. See [results/latest](results/latest/README.md) for the run, how to
 read it and the full table of scores.
 
-## Results in GitHub Actions
+## Running the benchmark
 
-The **Benchmark** workflow runs every method and metric on all test datasets whenever a change to
-a component reaches `main`, and you can start it by hand on any branch under Actions > Benchmark
-> Run workflow. It crops the datasets once, splits them over twelve jobs that run in parallel, and
-combines their scores into one table on the run page; the full results can be downloaded as the
-`benchmark-results` artifact. To keep it within GitHub's time limits, DenoIST and MIST run on the
-500 genes with the most counts there (`scripts/run_benchmark/ci_paramsets.yaml`).
+**Full runs** (all 43 test datasets, each also with simulated spillover) run on the team's cloud
+machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
+more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
+method on all datasets. The leaderboard in `results/latest` comes from these runs.
 
-Pull requests get the component tests. To benchmark a branch before merging, run it on a cloud
-machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which is faster than
-GitHub's runners and uses a GPU.
+**In GitHub Actions**, the Benchmark workflow is a quick check that every method and metric runs
+end to end: whenever a change to a component reaches `main` (or by hand under Actions > Benchmark
+> Run workflow), it runs them on the six hosted test datasets, with and without spillover, split
+over twelve jobs, and shows the scores on the run page. DenoIST and MIST run on the 500 genes with
+the most counts (`scripts/run_benchmark/ci_paramsets.yaml`), also on the cloud machine. Pull
+requests get the component tests.
 
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
