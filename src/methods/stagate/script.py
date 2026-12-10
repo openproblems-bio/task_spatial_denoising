@@ -28,15 +28,20 @@ adata = ad.AnnData(X=counts[keep_obs][:, keep_var].copy())
 adata.obs_names = [f"o{i}" for i in range(adata.n_obs)]
 adata.var_names = [f"g{i}" for i in range(adata.n_vars)]
 adata.obsm["spatial"] = np.asarray(train.obsm["spatial"], dtype=float)[keep_obs, :2]
+hv = None
 if par["n_top_genes"] and par["n_top_genes"] < adata.n_vars:
   sc.pp.highly_variable_genes(adata, flavor="seurat_v3", n_top_genes=par["n_top_genes"])
+  hv = adata.var["highly_variable"].to_numpy()
 sc.pp.normalize_total(adata, target_sum=1e4)
 sc.pp.log1p(adata)
+if hv is not None:
+  # STAGATE writes its reconstruction for the genes it trains on, so train on those only
+  adata = adata[:, hv].copy()
+  del adata.var["highly_variable"]
 
 STAGATE_pyG.Cal_Spatial_Net(adata, k_cutoff=par["k_neighbors"], model="KNN")
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-print(f">> Train STAGATE on {adata.n_obs} observations and "
-      f"{int(adata.var['highly_variable'].sum()) if 'highly_variable' in adata.var else adata.n_vars} genes ({device})", flush=True)
+print(f">> Train STAGATE on {adata.n_obs} observations and {adata.n_vars} genes ({device})", flush=True)
 adata = STAGATE_pyG.train_STAGATE(
   adata, n_epochs=par["n_epochs"], save_reconstrction=True, random_seed=0, device=device, verbose=False
 )
@@ -44,8 +49,7 @@ adata = STAGATE_pyG.train_STAGATE(
 # back from log CP10k; each observation keeps its training library size
 rex = np.expm1(np.clip(np.asarray(adata.layers["STAGATE_ReX"], dtype=np.float64), 0, None))
 sub = counts[keep_obs][:, keep_var].toarray().astype(np.float64)
-if "highly_variable" in adata.var:
-  hv = adata.var["highly_variable"].to_numpy()
+if hv is not None:
   fitted = sub.copy()
   # the reconstructed genes share the counts of those genes in each observation
   hv_lib = sub[:, hv].sum(axis=1, keepdims=True)
