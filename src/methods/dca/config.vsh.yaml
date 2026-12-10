@@ -1,0 +1,58 @@
+__merge__: ../../api/comp_method.yaml
+name: dca
+label: DCA
+summary: "Deep count autoencoder: the mean of a negative binomial fitted by an autoencoder."
+description: |
+  DCA (deep count autoencoder) fits an autoencoder to the counts whose output layer gives, for
+  every gene in every cell, the mean and dispersion of a negative binomial (by default; with
+  `--ae_type zinb-conddisp` also a dropout probability, as in the zero-inflated model of the
+  paper). The input is the counts normalised by library size, log-transformed and scaled; the
+  denoised value is the fitted mean, on the scale of the counts. Spatial coordinates are not used.
+
+  DCA needs TensorFlow 2.4, which runs on Python 3.8 only, so the published package runs in a
+  Python 3.8 environment of its own; the component passes it the counts as a sparse matrix.
+references:
+  doi: 10.1038/s41467-018-07931-2
+links:
+  documentation: https://github.com/theislab/dca#readme
+  repository: https://github.com/theislab/dca
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--ae_type"
+    type: string
+    choices: ["zinb-conddisp", "zinb", "nb-conddisp", "nb"]
+    default: "nb-conddisp"
+    description: Noise model of the autoencoder (the default of DCA's Python API).
+  - name: "--hidden_size"
+    type: integer
+    multiple: true
+    default: [64, 32, 64]
+    description: Sizes of the hidden layers.
+  - name: "--epochs"
+    type: integer
+    default: 300
+    description: Maximum number of training epochs (training stops earlier when the loss no longer improves).
+resources:
+  - type: python_script
+    path: script.py
+  - path: dca_run.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      - type: python
+        pypi: [uv]
+      # TensorFlow < 2.5 (required by dca) has no wheels for Python > 3.8
+      - type: docker
+        run:
+          - uv venv --python 3.8 /opt/dca &&
+            uv pip install --python /opt/dca/bin/python
+              "dca==0.3.4" "tensorflow-cpu==2.4.4" "keras==2.4.3" "numpy==1.19.5" "h5py==2.10.0"
+              "protobuf==3.20.3" "scanpy==1.7.2" "anndata==0.7.8" "pandas==1.2.5" "scipy==1.6.3"
+              "numba==0.53.1" "llvmlite==0.36.0" "matplotlib==3.3.4" "six==1.15.0" "typing-extensions==3.7.4.3" "pyyaml==5.4.1"
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [hightime, midmem, midcpu]

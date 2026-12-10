@@ -45,6 +45,9 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 | biPCA | rescales counts so the noise is homoscedastic, then shrinks the singular values |
 | MIST | region-specific low-rank imputation of zeros |
 | Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
+| DCA | deep count autoencoder: the mean of a negative binomial fitted to the counts by an autoencoder |
+| Sanity | Bayesian inference of each gene's expression in each cell, filtering out Poisson sampling noise |
+| STAGATE | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
 | Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
 | Cell-type-aware spatial smoothing | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
 | Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |
