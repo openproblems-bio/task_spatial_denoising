@@ -10,7 +10,7 @@
 Scores are scaled per dataset and metric (metrics that are minimised are flipped first), piecewise
 between three controls: shuffled profiles at 0, no denoising at `--anchor` (default 0.5) and the
 held-out counts (perfect denoising) at 1, linear in between and clipped to [0, 1]. A method below
-the anchor is worse than no denoising. Shuffled profiles are far worse than any method, so scaling
+the anchor is worse than no denoising; a line on each bar marks it. Shuffled profiles are far worse than any method, so scaling
 between the worst and best control (as on the OpenProblems website, `--anchor 0`) squeezes the
 methods together. When the held-out counts are not clearly better than no denoising (less than 5%
 of the distance from no denoising to shuffled; for marker leakage and own-marker retention on data
@@ -192,8 +192,6 @@ for i, method in enumerate(rows):
     cmap = cmaps[group_of[j]]
     diameter = points_per_row * (0.2 + 0.65 * value)
     ax.scatter([col_x[j]], [y], s=diameter ** 2, color=cmap(0.25 + 0.75 * value), lw=0, zorder=3)
-    if args.anchor > 0 and value < args.anchor and not is_control:  # worse than no denoising
-      ax.scatter([col_x[j]], [y], s=diameter ** 2, facecolors="none", edgecolors="#1a1a1a", lw=0.9, zorder=4)
 
 # column headers
 header_y = -0.75
@@ -207,7 +205,7 @@ for j, label in enumerate(labels):
 ax.text(name_x, -top + 0.2, args.title, fontsize=12, fontweight="bold", va="center")
 ax.text(name_x, -top + 0.85, f"{n_datasets} datasets{f' (and {n_spill} with simulated spillover)' if n_spill else ''}, {len(methods)} methods. " + (
         f"Scores are scaled per dataset and metric: shuffled profiles 0, no denoising {args.anchor:g} (red line), "
-        "held-out counts 1; a method's ringed dots are below no denoising." if args.anchor > 0 else
+        "held-out counts 1." if args.anchor > 0 else
         "Scores are scaled per dataset and metric between the controls (0 to 1) and averaged."),
         fontsize=8, color="#555555", va="center")
 

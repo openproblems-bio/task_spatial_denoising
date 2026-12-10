@@ -12,7 +12,7 @@ DenoIST with molecule positions or molecule-level spillover. The spillover colum
 profiles at 0, no denoising at 0.5 and the held-out counts (perfect denoising) at 1, linearly in
 between, then averaged: per metric over datasets, per assay over the metrics and datasets of that
 assay, and overall over everything. Below 0.5 is worse than leaving the counts alone: the red line
-on each bar marks it, and a method's dots below it have a dark ring. The controls are shown below
+on each bar marks it. The controls are shown below
 the methods. Only the metrics that rank methods are included; the scores of all metrics are in
 `scores.tsv`.
 
