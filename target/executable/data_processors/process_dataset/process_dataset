@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-10T18:56:07Z"
+LABEL org.opencontainers.image.created="2026-12-10T19:21:49Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="075b4faddae0fb7ea5b1687fd3735ff739deb5e8"
+LABEL org.opencontainers.image.revision="0be90d7681f43b42f2fb9cf9c2517119820d277e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -626,6 +626,15 @@ function ViashHelp {
   echo "   them, otherwise \`--n_cell_type_clusters\` k-means clusters of the observed"
   echo "counts."
   echo "   \`uns['cell_type_source']\` says which (\`labels\` or \`clusters\`)."
+  echo "8. Experimental: with \`--replicates\` (other sections of the same tissue, with"
+  echo "the same cell type"
+  echo "   labels), the solution also gets a prior of each cell type's expression from"
+  echo "those sections"
+  echo "   (\`varm['replicate_mean']\`, \`varm['replicate_overdispersion']\`,"
+  echo "\`uns['replicate_cell_types']\`),"
+  echo "   from which a replicate-informed held-out target can be made (see"
+  echo "   \`docs/replicate_heldout_target.md\`). The split and the held-out counts are"
+  echo "not changed."
   echo "If the input is a SpatialData store with molecule positions"
   echo "(\`points/transcripts\`, e.g. Xenium),"
   echo "the training data also gets the positions of its molecules"
@@ -758,6 +767,20 @@ function ViashHelp {
   echo "    --dataset_id"
   echo "        type: string"
   echo "        Override the dataset id (e.g. to tag a split method or crop)."
+  echo ""
+  echo "    --replicates"
+  echo "        type: file, multiple values allowed, file must exist"
+  echo "        Experimental. Other sections or replicates of the same tissue (common"
+  echo "        datasets, e.g. the other"
+  echo "        crops of the same dataset), with cell type labels in \`--obs_cell_type\`."
+  echo "        Used only for the"
+  echo "        replicate prior stored in the solution; the split is not changed."
+  echo ""
+  echo "    --replicate_min_cells"
+  echo "        type: integer"
+  echo "        default: 20"
+  echo "        Cell types with fewer cells than this in the replicates get no replicate"
+  echo "        prior."
   echo ""
   echo "    --seed"
   echo "        type: integer"
@@ -1023,6 +1046,34 @@ while [[ $# -gt 0 ]]; do
             VIASH_PAR_DATASET_ID=$(ViashRemoveFlags "$1")
             shift 1
             ;;
+        --replicates)
+            if [ -z "$VIASH_PAR_REPLICATES" ]; then
+              VIASH_PAR_REPLICATES="$2"
+            else
+              VIASH_PAR_REPLICATES="$VIASH_PAR_REPLICATES;""$2"
+            fi
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --replicates. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --replicates=*)
+            if [ -z "$VIASH_PAR_REPLICATES" ]; then
+              VIASH_PAR_REPLICATES=$(ViashRemoveFlags "$1")
+            else
+              VIASH_PAR_REPLICATES="$VIASH_PAR_REPLICATES;"$(ViashRemoveFlags "$1")
+            fi
+            shift 1
+            ;;
+        --replicate_min_cells)
+            [ -n "$VIASH_PAR_REPLICATE_MIN_CELLS" ] && ViashError Bad arguments for option \'--replicate_min_cells\': \'$VIASH_PAR_REPLICATE_MIN_CELLS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_REPLICATE_MIN_CELLS="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --replicate_min_cells. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --replicate_min_cells=*)
+            [ -n "$VIASH_PAR_REPLICATE_MIN_CELLS" ] && ViashError Bad arguments for option \'--replicate_min_cells=*\': \'$VIASH_PAR_REPLICATE_MIN_CELLS\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_REPLICATE_MIN_CELLS=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
         --seed)
             [ -n "$VIASH_PAR_SEED" ] && ViashError Bad arguments for option \'--seed\': \'$VIASH_PAR_SEED\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_SEED="$2"
@@ -1284,6 +1335,9 @@ fi
 if [ -z ${VIASH_PAR_N_CELL_TYPE_CLUSTERS+x} ]; then
   VIASH_PAR_N_CELL_TYPE_CLUSTERS="8"
 fi
+if [ -z ${VIASH_PAR_REPLICATE_MIN_CELLS+x} ]; then
+  VIASH_PAR_REPLICATE_MIN_CELLS="20"
+fi
 if [ -z ${VIASH_PAR_SEED+x} ]; then
   VIASH_PAR_SEED="0"
 fi
@@ -1292,6 +1346,18 @@ fi
 if [ ! -z "$VIASH_PAR_INPUT" ] && [ ! -e "$VIASH_PAR_INPUT" ]; then
   ViashError "Input file '$VIASH_PAR_INPUT' does not exist."
   exit 1
+fi
+if [ ! -z "$VIASH_PAR_REPLICATES" ]; then
+  IFS=';'
+  set -f
+  for file in $VIASH_PAR_REPLICATES; do
+    unset IFS
+    if [ ! -e "$file" ]; then
+      ViashError "Input file '$file' does not exist."
+      exit 1
+    fi
+  done
+  set +f
 fi
 
 # check whether parameters values are of the right type
@@ -1340,6 +1406,12 @@ fi
 if [[ -n "$VIASH_PAR_N_CELL_TYPE_CLUSTERS" ]]; then
   if ! [[ "$VIASH_PAR_N_CELL_TYPE_CLUSTERS" =~ ^[-+]?[0-9]+$ ]]; then
     ViashError '--n_cell_type_clusters' has to be an integer. Use "--help" to get more information on the parameters.
+    exit 1
+  fi
+fi
+if [[ -n "$VIASH_PAR_REPLICATE_MIN_CELLS" ]]; then
+  if ! [[ "$VIASH_PAR_REPLICATE_MIN_CELLS" =~ ^[-+]?[0-9]+$ ]]; then
+    ViashError '--replicate_min_cells' has to be an integer. Use "--help" to get more information on the parameters.
     exit 1
   fi
 fi
@@ -1484,6 +1556,17 @@ if [ ! -z "$VIASH_PAR_OUTPUT_SOLUTION" ]; then
   VIASH_PAR_OUTPUT_SOLUTION=$(ViashDockerAutodetectMount "$VIASH_PAR_OUTPUT_SOLUTION")
   VIASH_CHOWN_VARS+=( "$VIASH_PAR_OUTPUT_SOLUTION" )
 fi
+if [ ! -z "$VIASH_PAR_REPLICATES" ]; then
+  VIASH_TEST_REPLICATES=()
+  IFS=';'
+  for var in $VIASH_PAR_REPLICATES; do
+    unset IFS
+    VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$var")" )
+    var=$(ViashDockerAutodetectMount "$var")
+    VIASH_TEST_REPLICATES+=( "$var" )
+  done
+  VIASH_PAR_REPLICATES=$(IFS=';' ; echo "${VIASH_TEST_REPLICATES[*]}")
+fi
 if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
   VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_META_RESOURCES_DIR")" )
   VIASH_META_RESOURCES_DIR=$(ViashDockerAutodetectMount "$VIASH_META_RESOURCES_DIR")
@@ -1578,6 +1661,8 @@ par = {
   'obs_cell_type': $( if [ ! -z ${VIASH_PAR_OBS_CELL_TYPE+x} ]; then echo "r'${VIASH_PAR_OBS_CELL_TYPE//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'n_cell_type_clusters': $( if [ ! -z ${VIASH_PAR_N_CELL_TYPE_CLUSTERS+x} ]; then echo "int(r'${VIASH_PAR_N_CELL_TYPE_CLUSTERS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'replicates': $( if [ ! -z ${VIASH_PAR_REPLICATES+x} ]; then echo "r'${VIASH_PAR_REPLICATES//\'/\'\"\'\"r\'}'.split(';')"; else echo None; fi ),
+  'replicate_min_cells': $( if [ ! -z ${VIASH_PAR_REPLICATE_MIN_CELLS+x} ]; then echo "int(r'${VIASH_PAR_REPLICATE_MIN_CELLS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'seed': $( if [ ! -z ${VIASH_PAR_SEED+x} ]; then echo "int(r'${VIASH_PAR_SEED//\'/\'\"\'\"r\'}')"; else echo None; fi )
 }
 meta = {
@@ -1615,6 +1700,7 @@ from spatial_mcv import (
   fill_dataset_metadata,
   read_anndata,
   read_transcripts,
+  replicate_prior,
   training_transcripts,
   move_edge_molecules,
   spatial_coordinates,
@@ -1726,6 +1812,34 @@ else:
 obs_solution["cell_type"] = cell_type
 print(f">> Cell types from {cell_type_source}: {len(set(cell_type))} types", flush=True)
 
+# experimental: a prior of each cell type's expression from other sections of the same tissue, from
+# which the metrics can make a replicate-informed held-out target (the split itself is unchanged)
+replicate_uns, replicate_varm = {}, {}
+if par.get("replicates"):
+  if cell_type_source != "labels":
+    print(">> WARNING: --replicates needs cell type labels (clusters differ between sections); no replicate prior", flush=True)
+  else:
+    reps, names = [], []
+    for path in par["replicates"]:
+      rep = read_anndata(path)
+      rep.var_names_make_unique()
+      if par["obs_cell_type"] not in rep.obs:
+        print(f">> WARNING: replicate {path} has no '{par['obs_cell_type']}'; skipped", flush=True)
+        continue
+      rc = to_csr_int(rep.X if par["layer_counts"] == "X" else rep.layers[par["layer_counts"]])
+      ok = (np.asarray(rc.sum(axis=1)).ravel() >= par["min_counts_per_obs"]) & rep.obs[par["obs_cell_type"]].notna().to_numpy()
+      reps.append((rc[ok], rep.obs[par["obs_cell_type"]].astype(str).to_numpy()[ok], rep.var_names))
+      names.append(str(rep.uns.get("dataset_id", path)))
+      print(f">> Replicate {names[-1]}: {ok.sum()} cells", flush=True)
+    if reps:
+      types, m, phi = replicate_prior(reps, var.index, min_cells=par["replicate_min_cells"])
+      covered = np.isin(cell_type, types).mean()
+      print(f">> Replicate prior: {len(types)} cell types (covering {covered:.0%} of the cells), "
+            f"{int((~np.isnan(m[:, 0])).sum()) if len(types) else 0} of {len(var)} genes, "
+            f"median overdispersion {np.nanmedian(phi) if len(types) else float('nan'):.3g}", flush=True)
+      replicate_varm = {"replicate_mean": m, "replicate_overdispersion": phi}
+      replicate_uns = {"replicate_cell_types": np.asarray(types, dtype=object), "replicate_sections": np.asarray(names, dtype=object)}
+
 output_train = ad.AnnData(
   layers={"counts": X_train},
   obs=adata.obs[[]].copy(),
@@ -1751,7 +1865,9 @@ output_solution = ad.AnnData(
   obs=obs_solution,
   var=var.copy(),
   obsm={"spatial": adata.obsm["spatial"]},
+  varm=replicate_varm,
   uns={
+    **replicate_uns,
     "dataset_id": dataset_id,
     "normalization_id": "counts",
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
@@ -1788,6 +1904,19 @@ if [[ "$VIASH_ENGINE_TYPE" == "docker" ]]; then
   fi
   if [ ! -z "$VIASH_PAR_OUTPUT_SOLUTION" ]; then
     VIASH_PAR_OUTPUT_SOLUTION=$(ViashDockerStripAutomount "$VIASH_PAR_OUTPUT_SOLUTION")
+  fi
+  if [ ! -z "$VIASH_PAR_REPLICATES" ]; then
+    unset VIASH_TEST_REPLICATES
+    IFS=';'
+    for var in $VIASH_PAR_REPLICATES; do
+      unset IFS
+      if [ -z "$VIASH_TEST_REPLICATES" ]; then
+      VIASH_TEST_REPLICATES="$(ViashDockerStripAutomount "$var")"
+    else
+      VIASH_TEST_REPLICATES="$VIASH_TEST_REPLICATES;""$(ViashDockerStripAutomount "$var")"
+    fi
+    done
+    VIASH_PAR_REPLICATES="$VIASH_TEST_REPLICATES"
   fi
   if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
     VIASH_META_RESOURCES_DIR=$(ViashDockerStripAutomount "$VIASH_META_RESOURCES_DIR")

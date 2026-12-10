@@ -390,6 +390,104 @@ def split_negative_binomial(counts, train_frac, random_state, b=None):
 
 
 # ---------------------------------------------------------------------------
+# replicate-informed held-out target (experimental)
+# ---------------------------------------------------------------------------
+
+def replicate_prior(replicates, var_names, min_cells=20, min_counts=20, min_phi=0.01, max_phi=100.0):
+  """Per cell type and gene: expression share and overdispersion beyond Poisson, from other sections.
+
+  `replicates` is a list of (counts, cell_type, var_names), one per section of the same tissue
+  that is NOT the evaluated one. Cells of all sections are pooled. With n_i the counts of cell i
+  over the genes shared with `var_names`, and x_ij ~ NB(n_i m_tj, phi_tj) (variance mu + phi mu^2)
+  for a cell of type t:
+
+      m_tj   = (sum_i x_ij + a p_j) / (sum_i n_i + a)
+      phi_tj = sum_i ((x_ij - n_i m_tj)^2 - n_i m_tj) / sum_i (n_i m_tj)^2   (clipped to [min_phi, max_phi])
+
+  with p_j the share of gene j in all cells and a the median n_i (a pseudo-cell, so that a gene
+  never seen in a type keeps a small mean). Where a type has fewer than `min_counts` counts of a
+  gene, the method-of-moments phi is too noisy and the type's median phi over the other genes is
+  used. Differences in a type's mean between sections count as overdispersion, as they should for
+  a prior used on a new section. Returns (types, m, phi) with m and phi of shape (genes, types),
+  NaN for genes missing from a section and types with fewer than `min_cells` cells.
+  """
+  var_names = np.asarray(var_names).astype(str)
+  shared = set(var_names)
+  for _, _, names in replicates:
+    shared &= set(np.asarray(names).astype(str))
+  genes = np.array([g for g in var_names if g in shared])
+  if len(genes) == 0:
+    raise ValueError("no genes are shared with the replicate sections")
+  xs, cts = [], []
+  for counts, cell_type, names in replicates:
+    pos = {g: i for i, g in enumerate(np.asarray(names).astype(str))}
+    xs.append(sp.csr_matrix(counts, dtype=np.float64)[:, [pos[g] for g in genes]])
+    cts.append(np.asarray(cell_type).astype(str))
+  x = sp.vstack(xs).tocsr()
+  cell_type = np.concatenate(cts)
+  n = np.asarray(x.sum(axis=1)).ravel()
+  ok = n > 0
+  x, cell_type, n = x[ok], cell_type[ok], n[ok]
+  types = np.array(sorted(t for t in set(cell_type) if (cell_type == t).sum() >= min_cells))
+  p_all = np.asarray(x.sum(axis=0)).ravel() / n.sum()
+  a = float(np.median(n))
+  m = np.full((len(var_names), len(types)), np.nan)
+  phi = np.full((len(var_names), len(types)), np.nan)
+  pos = {g: i for i, g in enumerate(var_names)}
+  rows = np.array([pos[g] for g in genes])
+  for k, t in enumerate(types):
+    sel = cell_type == t
+    xt, nt = x[sel], n[sel]
+    st = np.asarray(xt.sum(axis=0)).ravel()
+    mt = (st + a * p_all) / (nt.sum() + a)
+    sum_x2 = np.asarray(xt.multiply(xt).sum(axis=0)).ravel()
+    sum_nx = np.asarray(xt.T @ nt).ravel()
+    sum_n2 = (nt ** 2).sum()
+    excess = sum_x2 - 2 * mt * sum_nx + mt ** 2 * sum_n2 - mt * nt.sum()
+    with np.errstate(divide="ignore", invalid="ignore"):
+      ph = np.clip(np.nan_to_num(excess / (mt ** 2 * sum_n2), nan=0.0, posinf=0.0), min_phi, max_phi)
+    enough = st >= min_counts
+    ph[~enough] = np.median(ph[enough]) if enough.any() else np.median(ph)
+    m[rows, k] = mt
+    phi[rows, k] = ph
+  return types, m, phi
+
+
+def replicate_heldout_target(test, cell_type, types, m, phi):
+  """Shrink each cell's held-out counts toward the replicate-informed expectation (empirical Bayes).
+
+  For cell i of type t and gene j, the prior mean of its held-out count is mu_ij = d_i m_tj, with
+  d_i the cell's held-out counts over the genes with a prior. With a gamma prior of the rate
+  (mean mu_ij, overdispersion phi_tj) and Poisson held-out counts y_ij, the posterior mean is
+
+      T_ij = w_ij y_ij + (1 - w_ij) mu_ij,   w_ij = mu_ij phi_tj / (1 + mu_ij phi_tj).
+
+  Where the cell type varies a lot between cells (large phi) or the gene is well covered (large
+  mu), the target stays close to the counts; where the held-out counts are mostly sampling noise,
+  it moves toward the type's mean in the other sections. Its noise variance around the true rate,
+  w_ij^2 times the Poisson variance, is estimated by w_ij^2 T_ij. Cells of a type without a prior
+  and genes without a prior keep their counts (w = 1). Returns (T, noise variance, w).
+  """
+  test = to_dense(test)
+  cell_type = np.asarray(cell_type).astype(str)
+  w = np.ones_like(test)
+  mu = test.copy()
+  has_gene = ~np.isnan(m).all(axis=1) if m.shape[1] else np.zeros(test.shape[1], bool)
+  d = test[:, has_gene].sum(axis=1)
+  for k, t in enumerate(types):
+    cells = cell_type == t
+    if not cells.any():
+      continue
+    mt, pt = m[has_gene, k], phi[has_gene, k]
+    mu_t = d[cells, None] * mt[None, :]
+    w_t = np.where(mt[None, :] > 0, mu_t * pt / (1 + mu_t * pt), 1.0)  # a gene never seen in the replicates keeps its counts
+    w[np.ix_(cells, has_gene)] = w_t
+    mu[np.ix_(cells, has_gene)] = mu_t
+  target = w * test + (1 - w) * mu
+  return target, w ** 2 * target, w
+
+
+# ---------------------------------------------------------------------------
 # spatial graphs
 # ---------------------------------------------------------------------------
 

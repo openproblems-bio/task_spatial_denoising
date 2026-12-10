@@ -412,6 +412,30 @@ argument_groups:
     direction: "input"
     multiple: false
     multiple_sep: ";"
+  - type: "file"
+    name: "--replicates"
+    description: "Experimental. Other sections or replicates of the same tissue (common\
+      \ datasets, e.g. the other\ncrops of the same dataset), with cell type labels\
+      \ in `--obs_cell_type`. Used only for the\nreplicate prior stored in the solution;\
+      \ the split is not changed.\n"
+    info: null
+    must_exist: true
+    create_parent: true
+    required: false
+    direction: "input"
+    multiple: true
+    multiple_sep: ";"
+  - type: "integer"
+    name: "--replicate_min_cells"
+    description: "Cell types with fewer cells than this in the replicates get no replicate\
+      \ prior."
+    info: null
+    default:
+    - 20
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
   - type: "integer"
     name: "--seed"
     description: "A seed for the crop and the split."
@@ -458,12 +482,18 @@ description: "Prepares a common spatial dataset for the task and splits its mole
   \ solution (never in the training data), for metrics that compare\n   cells of the\
   \ same or of different types: the labels in `--obs_cell_type` if the dataset has\n\
   \   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n\
-  \   `uns['cell_type_source']` says which (`labels` or `clusters`).\nIf the input\
-  \ is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),\n\
-  the training data also gets the positions of its molecules (`uns['transcripts']`):\
-  \ for each\nobservation and gene, as many of its molecules as it has training counts,\
-  \ chosen at random, and\nthe molecules outside the observations, thinned like the\
-  \ counts. Held-out molecules are never\nincluded.\n"
+  \   `uns['cell_type_source']` says which (`labels` or `clusters`).\n8. Experimental:\
+  \ with `--replicates` (other sections of the same tissue, with the same cell type\n\
+  \   labels), the solution also gets a prior of each cell type's expression from\
+  \ those sections\n   (`varm['replicate_mean']`, `varm['replicate_overdispersion']`,\
+  \ `uns['replicate_cell_types']`),\n   from which a replicate-informed held-out target\
+  \ can be made (see\n   `docs/replicate_heldout_target.md`). The split and the held-out\
+  \ counts are not changed.\nIf the input is a SpatialData store with molecule positions\
+  \ (`points/transcripts`, e.g. Xenium),\nthe training data also gets the positions\
+  \ of its molecules (`uns['transcripts']`): for each\nobservation and gene, as many\
+  \ of its molecules as it has training counts, chosen at random, and\nthe molecules\
+  \ outside the observations, thinned like the counts. Held-out molecules are never\n\
+  included.\n"
 test_resources:
 - type: "python_script"
   path: "test_component.py"
@@ -569,7 +599,7 @@ build_info:
   output: "target/nextflow/data_processors/process_dataset"
   executable: "target/nextflow/data_processors/process_dataset/main.nf"
   viash_version: "0.9.7"
-  git_commit: "075b4faddae0fb7ea5b1687fd3735ff739deb5e8"
+  git_commit: "0be90d7681f43b42f2fb9cf9c2517119820d277e"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
 package_config:
   name: "task_spatial_denoising"

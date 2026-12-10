@@ -32,6 +32,11 @@ description: |
      cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has
      them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.
      `uns['cell_type_source']` says which (`labels` or `clusters`).
+  8. Experimental: with `--replicates` (other sections of the same tissue, with the same cell type
+     labels), the solution also gets a prior of each cell type's expression from those sections
+     (`varm['replicate_mean']`, `varm['replicate_overdispersion']`, `uns['replicate_cell_types']`),
+     from which a replicate-informed held-out target can be made (see
+     `docs/replicate_heldout_target.md`). The split and the held-out counts are not changed.
   If the input is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),
   the training data also gets the positions of its molecules (`uns['transcripts']`): for each
   observation and gene, as many of its molecules as it has training counts, chosen at random, and
@@ -117,6 +122,18 @@ arguments:
     type: string
     description: Override the dataset id (e.g. to tag a split method or crop).
     required: false
+  - name: "--replicates"
+    type: file
+    multiple: true
+    required: false
+    description: |
+      Experimental. Other sections or replicates of the same tissue (common datasets, e.g. the other
+      crops of the same dataset), with cell type labels in `--obs_cell_type`. Used only for the
+      replicate prior stored in the solution; the split is not changed.
+  - name: "--replicate_min_cells"
+    type: integer
+    default: 20
+    description: Cell types with fewer cells than this in the replicates get no replicate prior.
   - name: "--seed"
     type: integer
     description: A seed for the crop and the split.

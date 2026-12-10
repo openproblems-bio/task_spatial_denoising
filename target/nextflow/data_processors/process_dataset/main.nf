@@ -3554,6 +3554,29 @@ meta = [
           "multiple_sep" : ";"
         },
         {
+          "type" : "file",
+          "name" : "--replicates",
+          "description" : "Experimental. Other sections or replicates of the same tissue (common datasets, e.g. the other\ncrops of the same dataset), with cell type labels in `--obs_cell_type`. Used only for the\nreplicate prior stored in the solution; the split is not changed.\n",
+          "must_exist" : true,
+          "create_parent" : true,
+          "required" : false,
+          "direction" : "input",
+          "multiple" : true,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "integer",
+          "name" : "--replicate_min_cells",
+          "description" : "Cell types with fewer cells than this in the replicates get no replicate prior.",
+          "default" : [
+            20
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
           "type" : "integer",
           "name" : "--seed",
           "description" : "A seed for the crop and the split.",
@@ -3581,7 +3604,7 @@ meta = [
   ],
   "label" : "Molecular cross-validation split",
   "summary" : "Split the molecules of each cell or spot into training and held-out sets.",
-  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only; the\n   held-out counts are not changed. With molecule positions (see below), the training molecules\n   nearest to another cell (relative to their own cell's centre), `--spillover_frac` of the\n   training counts, are reassigned to that cell, as a misplaced segmentation boundary would. Without\n   positions, that fraction of each observation's training molecules is moved to its\n   `--spillover_k` nearest neighbours, mostly to the closest ones (`--spillover_kernel`).\n   `uns['spillover_mode']` of the solution says which (`molecules` or `counts`).\n6. Genes without any training counts are removed.\n7. Cell types are stored in the solution (never in the training data), for metrics that compare\n   cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']` says which (`labels` or `clusters`).\nIf the input is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),\nthe training data also gets the positions of its molecules (`uns['transcripts']`): for each\nobservation and gene, as many of its molecules as it has training counts, chosen at random, and\nthe molecules outside the observations, thinned like the counts. Held-out molecules are never\nincluded.\n",
+  "description" : "Prepares a common spatial dataset for the task and splits its molecules into a training and\na held-out (solution) set.\n\n1. If `obs.batch` is present, only the largest batch (e.g. tissue section) is kept.\n2. Optionally, a spatially contiguous patch of `--n_obs_limit` observations is kept (the\n   observations closest to a random centre), so that spatial neighbourhoods stay intact.\n3. Observations with fewer than `--min_counts_per_obs` counts are removed, and optionally only\n   the `--n_vars_limit` genes with the most counts are kept.\n4. The counts are split with `--split_method`:\n   * `poisson`: binomial thinning, as in molecular cross-validation (Batson et al. 2019).\n     Train and test are independent if the counts are Poisson.\n   * `negative_binomial`: beta-binomial count splitting (Neufeld et al. 2023) with a per-gene\n     overdispersion. Train and test are independent if the counts are negative binomial with\n     that overdispersion. By default (`--nb_dispersion cluster`) it is estimated around\n     cluster-level means, so that differences between cell types or regions are not mistaken\n     for overdispersion. `global` estimates it around one mean per gene, which underestimates\n     it on heterogeneous tissue and makes the split scramble the identity of the observations.\n5. Optionally (`--spillover_frac` > 0), spillover is simulated in the training counts only; the\n   held-out counts are not changed. With molecule positions (see below), the training molecules\n   nearest to another cell (relative to their own cell's centre), `--spillover_frac` of the\n   training counts, are reassigned to that cell, as a misplaced segmentation boundary would. Without\n   positions, that fraction of each observation's training molecules is moved to its\n   `--spillover_k` nearest neighbours, mostly to the closest ones (`--spillover_kernel`).\n   `uns['spillover_mode']` of the solution says which (`molecules` or `counts`).\n6. Genes without any training counts are removed.\n7. Cell types are stored in the solution (never in the training data), for metrics that compare\n   cells of the same or of different types: the labels in `--obs_cell_type` if the dataset has\n   them, otherwise `--n_cell_type_clusters` k-means clusters of the observed counts.\n   `uns['cell_type_source']` says which (`labels` or `clusters`).\n8. Experimental: with `--replicates` (other sections of the same tissue, with the same cell type\n   labels), the solution also gets a prior of each cell type's expression from those sections\n   (`varm['replicate_mean']`, `varm['replicate_overdispersion']`, `uns['replicate_cell_types']`),\n   from which a replicate-informed held-out target can be made (see\n   `docs/replicate_heldout_target.md`). The split and the held-out counts are not changed.\nIf the input is a SpatialData store with molecule positions (`points/transcripts`, e.g. Xenium),\nthe training data also gets the positions of its molecules (`uns['transcripts']`): for each\nobservation and gene, as many of its molecules as it has training counts, chosen at random, and\nthe molecules outside the observations, thinned like the counts. Held-out molecules are never\nincluded.\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3725,7 +3748,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "075b4faddae0fb7ea5b1687fd3735ff739deb5e8",
+    "git_commit" : "0be90d7681f43b42f2fb9cf9c2517119820d277e",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3854,6 +3877,8 @@ par = {
   'obs_cell_type': $( if [ ! -z ${VIASH_PAR_OBS_CELL_TYPE+x} ]; then echo "r'${VIASH_PAR_OBS_CELL_TYPE//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'n_cell_type_clusters': $( if [ ! -z ${VIASH_PAR_N_CELL_TYPE_CLUSTERS+x} ]; then echo "int(r'${VIASH_PAR_N_CELL_TYPE_CLUSTERS//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'replicates': $( if [ ! -z ${VIASH_PAR_REPLICATES+x} ]; then echo "r'${VIASH_PAR_REPLICATES//\\'/\\'\\"\\'\\"r\\'}'.split(';')"; else echo None; fi ),
+  'replicate_min_cells': $( if [ ! -z ${VIASH_PAR_REPLICATE_MIN_CELLS+x} ]; then echo "int(r'${VIASH_PAR_REPLICATE_MIN_CELLS//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'seed': $( if [ ! -z ${VIASH_PAR_SEED+x} ]; then echo "int(r'${VIASH_PAR_SEED//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi )
 }
 meta = {
@@ -3891,6 +3916,7 @@ from spatial_mcv import (
   fill_dataset_metadata,
   read_anndata,
   read_transcripts,
+  replicate_prior,
   training_transcripts,
   move_edge_molecules,
   spatial_coordinates,
@@ -4002,6 +4028,34 @@ else:
 obs_solution["cell_type"] = cell_type
 print(f">> Cell types from {cell_type_source}: {len(set(cell_type))} types", flush=True)
 
+# experimental: a prior of each cell type's expression from other sections of the same tissue, from
+# which the metrics can make a replicate-informed held-out target (the split itself is unchanged)
+replicate_uns, replicate_varm = {}, {}
+if par.get("replicates"):
+  if cell_type_source != "labels":
+    print(">> WARNING: --replicates needs cell type labels (clusters differ between sections); no replicate prior", flush=True)
+  else:
+    reps, names = [], []
+    for path in par["replicates"]:
+      rep = read_anndata(path)
+      rep.var_names_make_unique()
+      if par["obs_cell_type"] not in rep.obs:
+        print(f">> WARNING: replicate {path} has no '{par['obs_cell_type']}'; skipped", flush=True)
+        continue
+      rc = to_csr_int(rep.X if par["layer_counts"] == "X" else rep.layers[par["layer_counts"]])
+      ok = (np.asarray(rc.sum(axis=1)).ravel() >= par["min_counts_per_obs"]) & rep.obs[par["obs_cell_type"]].notna().to_numpy()
+      reps.append((rc[ok], rep.obs[par["obs_cell_type"]].astype(str).to_numpy()[ok], rep.var_names))
+      names.append(str(rep.uns.get("dataset_id", path)))
+      print(f">> Replicate {names[-1]}: {ok.sum()} cells", flush=True)
+    if reps:
+      types, m, phi = replicate_prior(reps, var.index, min_cells=par["replicate_min_cells"])
+      covered = np.isin(cell_type, types).mean()
+      print(f">> Replicate prior: {len(types)} cell types (covering {covered:.0%} of the cells), "
+            f"{int((~np.isnan(m[:, 0])).sum()) if len(types) else 0} of {len(var)} genes, "
+            f"median overdispersion {np.nanmedian(phi) if len(types) else float('nan'):.3g}", flush=True)
+      replicate_varm = {"replicate_mean": m, "replicate_overdispersion": phi}
+      replicate_uns = {"replicate_cell_types": np.asarray(types, dtype=object), "replicate_sections": np.asarray(names, dtype=object)}
+
 output_train = ad.AnnData(
   layers={"counts": X_train},
   obs=adata.obs[[]].copy(),
@@ -4027,7 +4081,9 @@ output_solution = ad.AnnData(
   obs=obs_solution,
   var=var.copy(),
   obsm={"spatial": adata.obsm["spatial"]},
+  varm=replicate_varm,
   uns={
+    **replicate_uns,
     "dataset_id": dataset_id,
     "normalization_id": "counts",
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},
