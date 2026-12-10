@@ -218,9 +218,6 @@ for (dataset, board), g in raw.groupby(["dataset", "board"]):
     near = 1 - 0.5 * d / d_nd
     far = 0.5 * (1 - (d - d_nd) / max(d_sh - d_nd, 1e-12))
     sc = pd.Series(np.where(d <= d_nd, near, far), index=d.index).clip(0, 1)
-    if m in ("spatial_contrast", "within_type_contrast"):
-      # the held-out counts are the contrast target itself, and the observed counts contain them
-      sc[[c for c in ("perfect_denoising", "observed_counts") if c in sc.index]] = np.nan
     for meth in g.index:
       scaled.append({"dataset": dataset, "board": board, "method": meth, "metric": m, "scaled": sc[meth],
                      "dir": g.loc[meth, m + "_dir"] if m in TWO_SIDED and m + "_dir" in g else 0.0})
