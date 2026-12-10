@@ -4,11 +4,12 @@
 # ///
 """Score a benchmark run on two leaderboards, each with its own ground truth.
 
-    uv run scripts/run_benchmark/score_boards.py <run dir> <output dir>
+    uv run scripts/run_benchmark/score_boards.py <run dir>[,<run dir>...] <output dir> [<dataset regex>]
 
-`<run dir>` is a repository in which `scripts/run_benchmark/run_test_local.sh` ran: the training
+A `<run dir>` is a repository in which `scripts/run_benchmark/run_test_local.sh` ran: the training
 and held-out data in `temp/test_benchmark/<dataset>/` and the predictions in the Nextflow `work/`
-directory.
+directory. Several runs (comma-separated) are combined: each dataset's data come from the first run
+that has it, and of predictions of the same method, the newest is used.
 
 On both boards, the truth is the held-out molecules, compared cell by cell, as in molecular
 cross-validation. The reconstruction board uses the datasets as they are; the spillover board the
@@ -55,19 +56,34 @@ from spatial_mcv import (  # noqa: E402
   spatial_knn_graph, to_dense,
 )
 
-run_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
+run_dirs, out_dir = [Path(p) for p in sys.argv[1].split(",")], Path(sys.argv[2])
 only = re.compile(sys.argv[3]) if len(sys.argv) > 3 else None  # optional: only datasets matching this
 out_dir.mkdir(parents=True, exist_ok=True)
 CONTROLS = ["perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
 METRICS = ["mcv_poisson", "mcv_knn15", "spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"]
 TWO_SIDED = {"spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"}
+import yaml  # noqa: E402
+
 HOSTED = {"mouse_brain_coronal": "Visium", "spatialsimbench_mobnew": "Visium", "mouse_brain_xenium": "Xenium",
           "vannan2025_lung_xenium": "Xenium", "slidetags_human_cortex": "Slide-tags", "whole_brain_atlas_test": "MERFISH"}
 
 
+for spec in yaml.safe_load((ROOT / "scripts" / "create_test_resources" / "crop_datasets.yaml").read_text())["datasets"]:
+  HOSTED.setdefault(spec["id"], spec.get("assay", spec["id"]))
+
+
+def assay_of(dataset_id):
+  dataset_id = re.sub(r"_spillover\d+$", "", dataset_id)
+  for prefix in sorted(HOSTED, key=len, reverse=True):
+    if dataset_id == prefix or dataset_id.startswith(prefix):
+      return HOSTED[prefix]
+  return "other"
+
+
 def predictions(dataset):
   found = {}
-  for path in glob.glob(str(run_dir / "work" / "*" / "*" / dataset / "*" / "*.output.zarr")):
+  paths = [p for run_dir in run_dirs for p in glob.glob(str(run_dir / "work" / "*" / "*" / dataset / "*" / "*.output.zarr"))]
+  for path in paths:
     method, paramset = path.split("/")[-2], os.path.basename(path).split(".")[0]
     name = method if paramset == "default" else paramset
     if name not in found or os.path.getmtime(path) > os.path.getmtime(found[name]):
@@ -131,11 +147,15 @@ def marker_values(x, boundary, markers, cell_type):
 
 
 rows = []
-datasets = sorted(d for d in os.listdir(run_dir / "temp" / "test_benchmark")
-                  if (run_dir / "temp" / "test_benchmark" / d / "solution.anndata.zarr").exists() and (only is None or only.fullmatch(d)))
-for dataset in datasets:
+data_dir = {}
+for run_dir in run_dirs:
+  base = run_dir / "temp" / "test_benchmark"
+  for d in sorted(os.listdir(base)) if base.exists() else []:
+    if (base / d / "solution.anndata.zarr").exists() and (only is None or only.fullmatch(d)):
+      data_dir.setdefault(d, base / d)
+for dataset, ddir in sorted(data_dir.items()):
   spill = bool(re.search(r"_spillover\d+$", dataset))
-  sol = ad.read_zarr(run_dir / "temp" / "test_benchmark" / dataset / "solution.anndata.zarr")
+  sol = ad.read_zarr(ddir / "solution.anndata.zarr")
   test = to_dense(sol.layers["counts"])
   train = to_dense(sol.layers["train_counts"])
   if spill and "train_counts_original" not in sol.layers:
@@ -244,7 +264,7 @@ for (dataset, board), g in raw.groupby(["dataset", "board"]):
       scaled.append({"dataset": dataset, "board": board, "method": meth, "metric": m, "scaled": sc[meth],
                      "dir": g.loc[meth, m + "_dir"] if m in TWO_SIDED and m + "_dir" in g else 0.0})
 scaled = pd.DataFrame(scaled)
-scaled["assay"] = scaled["dataset"].map(lambda d: HOSTED.get(re.sub(r"_spillover\d+$", "", d), "other"))
+scaled["assay"] = scaled["dataset"].map(assay_of)
 scaled.to_csv(out_dir / "scaled_scores.tsv", sep="\t", index=False)
 
 # --- figures -------------------------------------------------------------------------------------

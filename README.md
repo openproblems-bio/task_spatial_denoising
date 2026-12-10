@@ -173,8 +173,10 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
-Two leaderboards, from all methods on the six hosted test datasets (Xenium 2, Visium 2,
-Slide-tags 1, MERFISH 1), scored with `scripts/run_benchmark/score_boards.py`. On both, every
+Two leaderboards, from all methods on 20 test datasets across 11 assays (the six hosted test
+datasets, and 14 crops of LaminDB datasets of at most 1,500 cells: MERFISH, Xenium, Visium,
+Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium Prime 5K, seqFISH),
+scored with `scripts/run_benchmark/score_boards.py`. On both, every
 metric compares each cell with its own held-out molecules, as molecular cross-validation does, and
 scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 (red line) and the
 held-out counts at 1. See [results/latest](results/latest/README.md) for how to read them.
@@ -204,7 +206,9 @@ On the cloud machine and in GitHub Actions, DenoIST and MIST run on the genes wi
 counts, to keep their run time down; the other genes keep their training counts
 (`scripts/run_benchmark/ci_paramsets.yaml`). MIST uses 2,000 genes: every gene of most imaging
 panels and 54 to 90% of the counts of the other datasets. DenoIST, built for imaging panels, uses
-2,000 genes on them and 500 on whole-transcriptome data. All other methods use all genes.
+2,000 genes on them and 500 on whole-transcriptome data. SAVER denoises all genes, but with its own
+speed-up (`pred.genes`) only the 2,000 genes with the most counts are predicted from other genes; the
+rest are shrunk towards their mean. All other methods use all genes.
 
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to

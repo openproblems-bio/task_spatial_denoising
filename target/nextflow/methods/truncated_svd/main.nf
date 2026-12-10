@@ -3359,7 +3359,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/truncated_svd",
     "viash_version" : "0.9.7",
-    "git_commit" : "c7671645f00150cd74871ab12638f2f9d49c4d44",
+    "git_commit" : "49b416b19a89bfabc01f39951a6fbde6cfe6d8c1",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

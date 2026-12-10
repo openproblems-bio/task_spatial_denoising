@@ -3160,6 +3160,15 @@ meta = [
         },
         {
           "type" : "integer",
+          "name" : "--pred_genes",
+          "description" : "SAVER's own speed-up: only the genes with the most counts get the regression prediction\nfrom other genes; the others get SAVER's estimate under its null model (shrunk towards the\ngene's mean). All genes are still denoised. By default, all genes get the prediction.\n",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "integer",
           "name" : "--max_genes",
           "description" : "Only use and recover the genes with the most counts; the other genes keep their observed\ncounts. By default, all genes are used.\n",
           "required" : false,
@@ -3343,7 +3352,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/saver",
     "viash_version" : "0.9.7",
-    "git_commit" : "c7671645f00150cd74871ab12638f2f9d49c4d44",
+    "git_commit" : "49b416b19a89bfabc01f39951a6fbde6cfe6d8c1",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3456,6 +3465,7 @@ library(Matrix, warn.conflicts = FALSE)
 par <- list(
   "input_train" = $( if [ ! -z ${VIASH_PAR_INPUT_TRAIN+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_INPUT_TRAIN" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
   "output" = $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo -n "'"; echo -n "$VIASH_PAR_OUTPUT" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "'"; else echo NULL; fi ),
+  "pred_genes" = $( if [ ! -z ${VIASH_PAR_PRED_GENES+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_PRED_GENES" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi ),
   "max_genes" = $( if [ ! -z ${VIASH_PAR_MAX_GENES+x} ]; then echo -n "as.integer('"; echo -n "$VIASH_PAR_MAX_GENES" | sed "s#['\\\\]#\\\\\\\\&#g"; echo "')"; else echo NULL; fi )
 )
 meta <- list(
@@ -3512,7 +3522,15 @@ genes <- seq_len(nrow(data))
 if (!is.null(par\\$max_genes) && par\\$max_genes < nrow(data)) {
   genes <- order(Matrix::rowSums(data), decreasing = TRUE)[seq_len(par\\$max_genes)]
 }
-estimate <- saver(data[genes, , drop = FALSE], ncores = ncores, estimates.only = TRUE)
+# optionally, SAVER's own speed-up: the regression prediction only for the pred_genes genes with the
+# most counts; the other genes get SAVER's estimate under its null model (shrunk towards their mean)
+x <- data[genes, , drop = FALSE]
+pred <- NULL
+if (!is.null(par\\$pred_genes) && par\\$pred_genes < nrow(x)) {
+  pred <- order(Matrix::rowSums(x), decreasing = TRUE)[seq_len(par\\$pred_genes)]
+  cat(">> Regression prediction for the", par\\$pred_genes, "genes with the most counts\\\\n")
+}
+estimate <- saver(x, ncores = ncores, estimates.only = TRUE, pred.genes = pred, pred.genes.only = FALSE)
 denoised[keep_obs, which(keep_var)[genes]] <- t(as.matrix(estimate))
 
 cat(">> Write output\\\\n")
