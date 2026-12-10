@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["lamindb==2.12.2", "pyyaml"]
+# dependencies = ["lamindb==2.12.2", "pyyaml", "pyarrow"]
 # ///
 """Crop the datasets listed in crop_datasets.yaml into test datasets.
 
@@ -82,10 +82,20 @@ def write_spatialdata_crop(crop, points_dir, cell_ids, all_cell_ids, out):
   """Write the crop as a SpatialData store: `tables/table` and the molecules of the crop."""
   import pandas as pd
 
-  tx = pd.read_parquet(points_dir / "points.parquet")
+  import pyarrow.dataset as pads
+
+  xy = crop.obsm["spatial"]
+  # only read the molecules near the crop (a margin of 10% of its size for the kept cells' own
+  # molecules), so that stores with molecules of many sections need not fit in memory
+  margin = 0.1 * max(np.ptp(xy[:, 0]), np.ptp(xy[:, 1]))
+  ds = pads.dataset(str(points_dir / "points.parquet"), format="parquet")
+  near = ((pads.field("x") >= xy[:, 0].min() - margin) & (pads.field("x") <= xy[:, 0].max() + margin)
+          & (pads.field("y") >= xy[:, 1].min() - margin) & (pads.field("y") <= xy[:, 1].max() + margin))
+  if "section_id" in ds.schema.names and "section_id" in crop.obs:
+    near = near & pads.field("section_id").isin(sorted(set(crop.obs["section_id"].astype(str))))
+  tx = ds.to_table(filter=near).to_pandas()
   tx_cells = tx["cell_id"].astype(str)
   in_crop = tx_cells.isin(set(cell_ids))
-  xy = crop.obsm["spatial"]
   in_box = tx["x"].between(xy[:, 0].min(), xy[:, 0].max()) & tx["y"].between(xy[:, 1].min(), xy[:, 1].max())
   tx = tx[in_crop | (~tx_cells.isin(set(all_cell_ids)) & in_box)]
   tmp = out.with_name(out.name + ".tmp")
