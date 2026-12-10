@@ -71,7 +71,7 @@ correlations (higher is better). The leaderboard ranks on the metrics marked ✓
 | `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
 | `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
 | `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
-| `own_marker_retention_rel` | whether those cells keep their own markers, a check that `marker_leakage_rel` is not won by removing everything | ✓ |
+| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
 
 Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
 `config.vsh.yaml` of each metric describes the computation in full.
