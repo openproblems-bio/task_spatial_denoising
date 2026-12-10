@@ -31,7 +31,7 @@ Six metrics, each a distance to its ideal (lower is better):
 Each is scaled per dataset with shuffled profiles at 0, no denoising at 0.5 and the ideal at 1,
 piecewise linear in the distance (if no denoising is within 5% of the shuffled distance of the
 ideal, that 5% is used instead). The overall score is the mean of the six; an assay's the same over
-its datasets. For the two-sided metrics, the direction (below or above the ideal) is shown by colour.
+its datasets. For the marker metrics, the direction (below or above the ideal) is shown by colour.
 """
 
 import glob
@@ -265,7 +265,7 @@ def board_figure(board, title, subtitle):
   name_x, bar_x, bar_w = 0.1, 2.6, 1.1
   col_x = [bar_x + bar_w + 0.75 + 0.6 * i + 0.3 * g for i, g in enumerate(grp)]
   fig_w = col_x[-1] + 1.4
-  top, bottom, gap = 5.4, 2.0, 0.5
+  top, bottom, gap = 5.4, 2.6, 0.5
   n_rows = len(rows_) + gap
   fig = plt.figure(figsize=(fig_w, ROW * (top + n_rows + bottom)))
   ax = fig.add_axes([0, 0, 1, 1])
@@ -294,7 +294,7 @@ def board_figure(board, title, subtitle):
         continue
       if grp[j] == 1:
         cmap = green
-      elif col in TWO_SIDED:
+      elif col in ("marker_leakage", "own_marker_retention"):  # the size of the contrast is too noisy for a direction
         dv = direction.loc[meth, col] if meth in direction.index else 0
         cmap = under if dv < -0.2 else over if dv > 0.2 else plain
       else:
@@ -314,8 +314,8 @@ def board_figure(board, title, subtitle):
                                   ("Assays (number of datasets)", len(metrics), len(cols) - 1, green(0.8))]:
     ax.plot([col_x[first] - 0.2, col_x[last] + 0.2], [ly, ly], color=color, lw=3, solid_capstyle="butt")
     ax.text(col_x[first] - 0.2, ly + 0.55, lab, fontsize=8, color=color, va="center")
-  ax.text(name_x, ly + 1.2, "Dot size: closeness to the ideal. Colour of the two-sided metrics: blue below the ideal "
-          "(removed too much, oversmoothed), orange above it (added leakage, noisy contrast), purple mixed or one-sided.",
+  ax.text(name_x, ly + 1.2, "Dot size: closeness to the ideal. Marker metrics: blue below the ideal (foreign or own markers "
+          "removed), orange above it (leakage added, own markers inflated), purple mixed.",
           fontsize=7.5, color="#555555", va="center")
   fig.savefig(out_dir / f"leaderboard_{board}.png", dpi=200)
   plt.close(fig)
