@@ -58,6 +58,11 @@ arguments:
       Only use the genes with the most counts; the other genes keep their observed counts.
       DenoIST is designed for imaging gene panels of a few hundred genes. By default, all genes
       are used.
+  - name: "--max_genes_transcriptome"
+    type: integer
+    description: |
+      The gene cap for whole-transcriptome data (datasets with more than 10,000 genes, i.e.
+      sequencing-based assays), in place of `--max_genes`. By default, `--max_genes` applies to all.
   - name: "--n_inits"
     type: integer
     default: 10
