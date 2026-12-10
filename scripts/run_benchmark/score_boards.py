@@ -336,7 +336,8 @@ def board_figure(board, title, subtitle):
   ax.text(name_x, ly + 1.2, "Dot size: closeness to the held-out counts. Marker metrics: blue below them on average (foreign or "
           "own markers removed), orange above (leakage added, own markers inflated), purple mixed.",
           fontsize=7.5, color="#555555", va="center")
-  fig.savefig(out_dir / f"leaderboard_{board}.png", dpi=200)
+  fig.savefig(out_dir / f"leaderboard_{board}.png", dpi=300)
+  fig.savefig(out_dir / f"leaderboard_{board}.svg")
   plt.close(fig)
   print(table.round(3).to_string())
 
