@@ -3452,7 +3452,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/process_datasets",
     "viash_version" : "0.9.7",
-    "git_commit" : "c766eb25cfca89beba48d8bc5b9ed878693b18fa",
+    "git_commit" : "c7671645f00150cd74871ab12638f2f9d49c4d44",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

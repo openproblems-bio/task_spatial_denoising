@@ -60,12 +60,13 @@ Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-ou
 All metrics compare a method's output with the held-out molecules. Those ending in `_rel` are
 relative to no denoising: 0 is no better than leaving the training counts alone, higher is better.
 `mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
-correlations (higher is better). The leaderboard ranks on the metrics marked ✓. Molecular
-cross-validation counts twice there (per cell and pooled over neighbours), so that its variants
-don't outweigh the other questions. The marker metrics are ranked on the datasets with simulated
-spillover, where the held-out counts are the ideal answer, scored by the distance to it; on the
-datasets as they are, real spillover is in both halves of the split, so there they only show
-whether a method adds leakage (not ranked).
+correlations (higher is better). The leaderboards use the six metrics marked ✓, scored by
+`scripts/run_benchmark/score_boards.py` cell by cell against the held-out molecules: MCV per cell
+and pooled over 15 neighbours, spatial and within-type contrast on profiles normalised to the same
+depth per cell (so differences in depth between neighbours don't count), and the marker metrics as
+each boundary cell's share of other types' markers and amount of its own, compared with its
+held-out counts. Molecular cross-validation counts twice, so that its variants don't outweigh the
+other questions.
 
 | Metric | What it measures | Ranked |
 |---|---|---|
@@ -76,8 +77,8 @@ whether a method adds leakage (not ranked).
 | `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
 | `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
 | `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
-| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ on spillover data |
-| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ on spillover data |
+| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
+| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
 
 Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
 `config.vsh.yaml` of each metric describes the computation in full.
@@ -172,18 +173,27 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
-[![Leaderboard](results/latest/leaderboard.png)](results/latest/README.md)
+Two leaderboards, from all methods on the six hosted test datasets (Xenium 2, Visium 2,
+Slide-tags 1, MERFISH 1), scored with `scripts/run_benchmark/score_boards.py`. On both, every
+metric compares each cell with its own held-out molecules, as molecular cross-validation does, and
+scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 (red line) and the
+held-out counts at 1. See [results/latest](results/latest/README.md) for how to read them.
 
-The leaderboard of the latest benchmark run on `main`, with scores scaled between the controls as
-on the OpenProblems website. See [results/latest](results/latest/README.md) for the run, how to
-read it and the full table of scores.
+**Reconstruction:** methods denoise the training counts as they are.
+
+[![Reconstruction leaderboard](results/latest/leaderboard_reconstruction.png)](results/latest/leaderboard_reconstruction.svg)
+
+**Spillover removal:** 20% of each cell's training molecules were moved to its neighbours before
+the methods saw them; the held-out molecules were not.
+
+[![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
 
 ## Running the benchmark
 
 **Full runs** (all 43 test datasets, each also with simulated spillover) run on the team's cloud
 machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
 more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
-method on all datasets. The leaderboard in `results/latest` comes from these runs.
+method on all datasets.
 
 **In GitHub Actions**, the Benchmark workflow is a quick check that every method and metric runs
 end to end: whenever a change to a component reaches `main` (or by hand under Actions > Benchmark

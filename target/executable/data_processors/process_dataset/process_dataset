@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-10T06:13:34Z"
+LABEL org.opencontainers.image.created="2026-12-10T06:24:57Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="c766eb25cfca89beba48d8bc5b9ed878693b18fa"
+LABEL org.opencontainers.image.revision="c7671645f00150cd74871ab12638f2f9d49c4d44"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1683,7 +1683,10 @@ if transcripts is not None:
   )
 
 spillover_mode = "none"
+X_train_original = None
 if par["spillover_frac"] and par["spillover_frac"] > 0:
+  # the training counts before spillover: the ideal answer, for metrics on spillover data
+  X_train_original = X_train.copy()
   if tx_train is not None:
     # with molecule positions: the molecules nearest to another cell are assigned to it
     X_train, tx_train, ratio = move_edge_molecules(
@@ -1743,7 +1746,8 @@ if tx_train is not None:
 output_solution = ad.AnnData(
   # the training counts are stored with the solution, so that metrics can compare a prediction
   # to the no-denoising baseline on the same dataset and scale
-  layers={"counts": X_test, "train_counts": X_train},
+  layers={"counts": X_test, "train_counts": X_train,
+          **({"train_counts_original": X_train_original[:, is_expressed]} if X_train_original is not None else {})},
   obs=obs_solution,
   var=var.copy(),
   obsm={"spatial": adata.obsm["spatial"]},
