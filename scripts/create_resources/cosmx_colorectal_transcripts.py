@@ -8,7 +8,7 @@ The LaminDB artifact `4KawUGShluIXdEDl0000` (hackathon/spatial_perturbation/colo
 has the counts of 2,000 genes for 6 sections, but no molecule positions. The positions are in the
 authors' Napari bundles on Zenodo, one `targets.hdf5` per slide (CC BY 4.0):
 
-  slide 12 (section 120)       10.5281/zenodo.15585754  12-targets.hdf5.gz
+  slide 12 (section 120)       10.5281/zenodo.15585754  12-targets.hdf5.gz (truncated, see below)
   slide 21 (section 210)       10.5281/zenodo.15556207  targets.hdf5.gz
   slide 22 (section 221)       10.5281/zenodo.15555405  targets.hdf5.gz
   slide 23 (sections 231, 232) 10.5281/zenodo.15552301  targets.hdf5.gz
@@ -24,6 +24,10 @@ global pixels (x = FOV x + local x, y = FOV y - local y), times the pixel size (
 matches the table's cell centres. Molecules outside cells are kept (DenoIST estimates the background
 from them). Only the table's 2,000 genes are kept; negative probes, false codes and other genes are
 counted and dropped.
+
+The file of slide 12 on Zenodo is incomplete: its md5 matches the record, but the gzip stream ends
+early and the HDF5 file inside is 27.6 of 57.3 GB, without its metadata. Section 120 therefore has
+no molecule positions; the other five sections have them.
 
 Step 1, per slide (writes <out>/parts/<section>.parquet and <out>/stats_<slide>.json):
     uv run scripts/create_resources/cosmx_colorectal_transcripts.py slide \\
@@ -169,7 +173,8 @@ else:  # assemble
   stats = [json.loads(p.read_text()) for p in sorted(out.glob("stats_*.json"))]
   table.uns["dataset_description"] = str(table.uns.get("dataset_description", "")) + (
     " Molecule positions (points/transcripts, the table's 2,000 genes, in µm) from the authors' Napari bundles "
-    "(Zenodo 15552301, 17927477, 15555405, 15556207, 15585754), matched to the cells by FOV and cell id.")
+    "(Zenodo 15552301, 17927477, 15555405, 15556207), matched to the cells by FOV and cell id, for all sections "
+    "but 120 (its file on Zenodo is truncated).")
   table.write_zarr(store / "tables" / "table")
   pts = store / "points" / "transcripts" / "points.parquet"
   pts.mkdir(parents=True)

@@ -97,6 +97,8 @@ def write_spatialdata_crop(crop, points_dir, cell_ids, all_cell_ids, out):
   tx_cells = tx["cell_id"].astype(str)
   in_crop = tx_cells.isin(set(cell_ids))
   in_box = tx["x"].between(xy[:, 0].min(), xy[:, 0].max()) & tx["y"].between(xy[:, 1].min(), xy[:, 1].max())
+  if not in_crop.any():  # e.g. a section without molecule positions: the caller writes the table only
+    return 0
   tx = tx[in_crop | (~tx_cells.isin(set(all_cell_ids)) & in_box)]
   tmp = out.with_name(out.name + ".tmp")
   shutil.rmtree(tmp, ignore_errors=True)
@@ -175,12 +177,16 @@ for spec in CONFIG["datasets"]:
       crop.uns["dataset_name"] = f"{name}{where} ({what})"
       crop.uns["dataset_assay"] = spec.get("assay", "")
       out.parent.mkdir(parents=True, exist_ok=True)
-      if has_points:
-        n_tx = write_spatialdata_crop(crop, points_tmp / "transcripts", all_cell_ids[idx], all_cell_ids, out)
+      n_tx = write_spatialdata_crop(crop, points_tmp / "transcripts", all_cell_ids[idx], all_cell_ids, out) if has_points else 0
+      if n_tx:
         positions = f", {n_tx} molecules with positions"
       else:
+        out = out.with_name("dataset.h5ad")
+        positions = ", no molecule positions" if has_points else ""
+        if out.exists():
+          print(f"   {dataset_id}: exists", flush=True)
+          continue
         crop.write_h5ad(out)
-        positions = ""
       done.append(dataset_id)
       print(f"   {dataset_id}: {crop.n_obs} cells x {crop.n_vars} genes{positions}", flush=True)
     except Exception as e:
