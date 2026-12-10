@@ -3227,7 +3227,7 @@ meta = [
   ],
   "label" : "MIST",
   "summary" : "Region-specific low-rank imputation of zeros in spatial transcriptomics data.",
-  "description" : "MIST (Missing data Imputation for Spatially resolved Transcriptomics) first finds tissue\nregions: connected groups of spatial neighbours whose expression is similar enough, with the\nsimilarity threshold chosen automatically. Within each region, an ensemble of rank-minimisation\nexperts, each also seeing a share of the observations outside the region, fills in the zeros\nof the CPM values. Non-zero values are kept as observed.\n\nMIST was written for Visium spots on an integer grid. Here, spatial neighbours are those within\na radius in the units of the coordinates (by default 1.5 times the median nearest-neighbour\ndistance). Only the `max_genes` genes with the most counts are imputed, as rank minimisation\nrepeats a full SVD; the other genes keep their observed counts. When too few regions are found\nfor the ensemble, rank minimisation runs on all observations at once.\n\nMIST is not a package; the image downloads a fixed commit of its source.\n",
+  "description" : "MIST (Missing data Imputation for Spatially resolved Transcriptomics) first finds tissue\nregions: connected groups of spatial neighbours whose expression is similar enough, with the\nsimilarity threshold chosen automatically. Within each region, an ensemble of rank-minimisation\nexperts, each also seeing a share of the observations outside the region, fills in the zeros\nof the CPM values. Non-zero values are kept as observed.\n\nMIST was written for Visium spots on an integer grid. Here, spatial neighbours are those within\na radius in the units of the coordinates (by default 1.5 times the median nearest-neighbour\ndistance). Only the `max_genes` genes with the most counts are imputed, as rank minimisation\nrepeats a full SVD; the other genes keep their observed counts. When too few regions are found\nfor the ensemble, rank minimisation runs on all observations at once.\n\nMIST is not a package; the image downloads a fixed commit of its source. Its rank minimisation,\nwhich repeats full SVDs hundreds of times, runs on the GPU when there is one: the wrapper replaces\n`rankMinImpute` with a PyTorch version that takes the same steps in double precision (the same\nupdates, soft threshold, penalty schedule and stopping rules).\n",
   "test_resources" : [
     {
       "type" : "python_script",
@@ -3320,7 +3320,8 @@ meta = [
         "label" : [
           "hightime",
           "midmem",
-          "midcpu"
+          "midcpu",
+          "gpu"
         ],
         "tag" : "$id"
       },
@@ -3352,7 +3353,7 @@ meta = [
     {
       "type" : "docker",
       "id" : "docker",
-      "image" : "openproblems/base_python:1",
+      "image" : "openproblems/base_pytorch_nvidia:1",
       "namespace_separator" : "/",
       "setup" : [
         {
@@ -3400,7 +3401,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/mist",
     "viash_version" : "0.9.7",
-    "git_commit" : "f206ef5574fba4baff630f60700b477c7573748d",
+    "git_commit" : "feea07aadd31bf358fe31fdcda35f6f1a3898ddc",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3554,6 +3555,55 @@ import detect_regions  # noqa: E402
 import MIST2  # noqa: E402
 import neighbors  # noqa: E402
 
+_rank_min_impute_cpu = MIST2.rankMinImpute
+
+
+def rank_min_impute_gpu(param):
+  """MIST2.rankMinImpute on the GPU, step for step.
+
+  The same updates, soft threshold, schedule of the penalty and stopping rules as MIST's NumPy
+  code, in double precision; only the (full) SVDs and matrix products run on the GPU. Without a
+  GPU, MIST's own function is used.
+  """
+  import torch
+
+  if not torch.cuda.is_available():
+    return _rank_min_impute_cpu(param)
+  data, flag = param
+  print(f"[{flag}] imputation (GPU) started with {data.shape[0]} observations and {data.shape[1]} variables.", flush=True)
+  D = torch.as_tensor(np.ascontiguousarray(data.to_numpy(dtype=np.float64)), device="cuda")
+  known = D != 0
+  y = D[known]
+  x = torch.zeros_like(D)
+  err, tol, decfac, alpha = 1e-12, 1e-4, 0.7, 1.1
+  lam_ini = decfac * float(y.abs().max())
+  lam = lam_ini
+  f1 = float(torch.linalg.norm(y - x[known]) + x.abs().sum() * lam)
+  X = x
+  while lam > lam_ini * tol:
+    for _ in range(20):
+      f0 = f1
+      z = torch.zeros_like(D)
+      z[known] = y - x[known]
+      B = x + z / alpha
+      U, S, Vh = torch.linalg.svd(B, full_matrices=False)
+      s = torch.sign(S) * torch.abs(S - lam / (2 * alpha))  # MIST's softThreshold
+      X = (U * s) @ Vh
+      X.clamp_(min=0)
+      x = X
+      f1 = float(torch.linalg.norm(y - x[known]) + x.abs().sum() * lam)
+      if abs(f1 - f0) / abs(f1 + f0) < tol:
+        break
+    if float(torch.linalg.norm(y - x[known])) < err:
+      break
+    lam = decfac * lam
+  return pd.DataFrame(X.cpu().numpy(), index=data.index, columns=data.columns)
+
+
+# MIST's experts run in processes started with "spawn", which import this script again, so they
+# use this function too
+MIST2.rankMinImpute = rank_min_impute_gpu
+
 
 def construct_graph(meta_data, radius=2):
   """neighbors.construct_graph with a KD-tree instead of comparing every pair of observations."""
@@ -3645,7 +3695,7 @@ def main():
     # too few regions for the region-wise ensemble: MIST's rank minimisation on the whole slide
     print(">> Too few regions for MIST's ensemble; rank minimisation on all observations", flush=True)
     df = pd.DataFrame(np.round(cpm, 2), index=ids)
-    imputed = np.array(MIST2.rankMinImpute([df, "all"]), dtype=np.float64)
+    imputed = np.array(rank_min_impute_gpu([df, "all"]), dtype=np.float64)
     known = df.to_numpy() != 0
     imputed[known] = df.to_numpy()[known]
 
@@ -4056,7 +4106,8 @@ meta["defaults"] = [
   "label" : [
     "hightime",
     "midmem",
-    "midcpu"
+    "midcpu",
+    "gpu"
   ],
   "tag" : "$id"
 }'''),

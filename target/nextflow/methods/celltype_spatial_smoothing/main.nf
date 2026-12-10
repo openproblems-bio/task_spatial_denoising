@@ -3377,7 +3377,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/celltype_spatial_smoothing",
     "viash_version" : "0.9.7",
-    "git_commit" : "f206ef5574fba4baff630f60700b477c7573748d",
+    "git_commit" : "feea07aadd31bf358fe31fdcda35f6f1a3898ddc",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
