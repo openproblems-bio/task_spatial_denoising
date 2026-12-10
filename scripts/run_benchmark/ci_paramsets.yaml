@@ -23,6 +23,10 @@ denoist:
   denoist_500_genes:
     max_genes: 500
     n_inits: 3
+  denoist_radius_1nn_500_genes:
+    max_genes: 500
+    n_inits: 3
+    distance_nn: 1.05
 mist:
   mist_500_genes:
     max_genes: 500
