@@ -15,7 +15,10 @@ description: |
   repeats a full SVD; the other genes keep their observed counts. When too few regions are found
   for the ensemble, rank minimisation runs on all observations at once.
 
-  MIST is not a package; the image downloads a fixed commit of its source.
+  MIST is not a package; the image downloads a fixed commit of its source. Its rank minimisation,
+  which repeats full SVDs hundreds of times, runs on the GPU when there is one: the wrapper replaces
+  `rankMinImpute` with a PyTorch version that takes the same steps in double precision (the same
+  updates, soft threshold, penalty schedule and stopping rules).
 references:
   doi: 10.1038/s41467-022-34567-0
 links:
@@ -50,7 +53,7 @@ resources:
     path: script.py
 engines:
   - type: docker
-    image: openproblems/base_python:1
+    image: openproblems/base_pytorch_nvidia:1
     setup:
       - type: python
         packages: [scanpy, statsmodels, seaborn, imageio, tqdm, joblib, scikit-learn]
@@ -68,4 +71,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [hightime, midmem, midcpu]
+      label: [hightime, midmem, midcpu, gpu]
