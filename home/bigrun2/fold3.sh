@@ -10,10 +10,10 @@ all_runs="$HOME/runs/bigrun,$(ls -d "$HOME"/runs/bigrun2* | paste -sd, -),$new_r
 new_traces=$(for r in ${new_runs//,/ }; do ls "$HOME"/bigrun2/$(basename $r)/results/trace_*.txt; done | paste -sd, -)
 all_traces="$(ls "$HOME"/bigrun/results/trace_*.txt "$HOME"/bigrun2/bigrun2*/results/trace_*.txt | paste -sd, -),$new_traces"
 cd "$HOME/work/task_spatial_denoising"  # main: its crop_datasets.yaml gives the assays
-uv run -q scripts/run_benchmark/score_boards.py "$new_runs" "$OUT/new" '(?!stpuppeteer_).*' --trace "$new_traces" > "$OUT/new.log" 2>&1
+[ -n "${SKIP_SCORE:-}" ] || uv run -q scripts/run_benchmark/score_boards.py "$new_runs" "$OUT/new" '(?!stpuppeteer_).*' --trace "$new_traces" > "$OUT/new.log" 2>&1
 uv run -q --with pandas python - "$OUT" <<'PY'
 import sys, pandas as pd
-out = sys.argv[1]; base = "/home/spacehack/results/base_a3"
+out = sys.argv[1]; import os; base = os.environ.get("BASE", "/home/spacehack/results/base_a3")
 for f in ["scaled_scores.tsv", "raw_scores.tsv"]:
   old = pd.read_csv(f"{base}/{f}", sep="\t"); new = pd.read_csv(f"{out}/new/{f}", sep="\t")
   old = old[~old["dataset"].isin(set(new["dataset"]))]

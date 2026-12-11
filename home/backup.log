@@ -627,3 +627,73 @@
 [93m![0m no run & transform got linked, call `ln.track()` & re-run
 ... uploading xenium_mouse_brain_rep3_spillover20.tar:  0.0%... uploading xenium_mouse_brain_rep3_spillover20.tar: 100.0%
 2026-12-11T17:49:15 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_mouse_brain_rep3_spillover20.tar
+2026-12-11T18:33:04Z github backup pushed
+2026-12-11T18:33:29Z lamindb: 21 datasets to upload
+[92m→[0m connected lamindb: openproblems-bio/openproblems-staging
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+[92m→[0m returning artifact with same hash: Artifact(uid='qu6UJe4xdRJklaY20000', key='hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_mouse_brain_rep3_spillover20.tar', description='Predictions and solution of xenium_mouse_brain_rep3_spillover20 in run bigrun3s (backup 2026-12-11)', suffix='.tar', kind=None, otype=None, size=17377280, hash='HOtkDak0ZjDDCC6senjIsQ', n_files=None, n_observations=None, extra_data=None, branch_id=1, created_on_id=1, space_id=1, storage_id=1, run_id=None, schema_id=None, created_by_id=30, created_at=2026-12-11 17:49:14 UTC, is_locked=False, version_tag=None, is_latest=True); to track this artifact as an input, use: ln.Artifact.get()
+/home/spacehack/backup_upload.py:18: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(datetime.datetime.utcnow().isoformat(timespec="seconds"), "uploaded", key, flush=True)
+2026-12-11T18:33:39 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_mouse_brain_rep3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_human_liver_cancer.tar:  0.0%... uploading cosmx_human_liver_cancer.tar: 100.0%
+/home/spacehack/backup_upload.py:18: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(datetime.datetime.utcnow().isoformat(timespec="seconds"), "uploaded", key, flush=True)
+2026-12-11T18:33:43 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/cosmx_human_liver_cancer.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_human_liver_cancer_spillover20.tar:  0.0%... uploading cosmx_human_liver_cancer_spillover20.tar: 100.0%
+2026-12-11T18:33:46 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/cosmx_human_liver_cancer_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_human_liver_normal.tar:  0.0%... uploading cosmx_human_liver_normal.tar: 100.0%
+2026-12-11T18:33:48 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/cosmx_human_liver_normal.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_human_liver_normal_spillover20.tar:  0.0%... uploading cosmx_human_liver_normal_spillover20.tar: 100.0%
+2026-12-11T18:33:50 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/cosmx_human_liver_normal_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel1_rep1.tar:  0.0%... uploading st_human_melanoma_mel1_rep1.tar: 33.8%... uploading st_human_melanoma_mel1_rep1.tar: 66.2%... uploading st_human_melanoma_mel1_rep1.tar: 100.0%
+2026-12-11T18:33:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel1_rep1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel1_rep1_spillover20.tar:  0.0%... uploading st_human_melanoma_mel1_rep1_spillover20.tar: 17.9%... uploading st_human_melanoma_mel1_rep1_spillover20.tar: 82.1%... uploading st_human_melanoma_mel1_rep1_spillover20.tar: 100.0%
+2026-12-11T18:33:57 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel1_rep1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel1_rep2.tar:  0.0%... uploading st_human_melanoma_mel1_rep2.tar:  9.9%... uploading st_human_melanoma_mel1_rep2.tar: 45.9%... uploading st_human_melanoma_mel1_rep2.tar: 100.0%
+2026-12-11T18:34:00 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel1_rep2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel1_rep2_spillover20.tar:  0.0%... uploading st_human_melanoma_mel1_rep2_spillover20.tar:  6.1%... uploading st_human_melanoma_mel1_rep2_spillover20.tar: 100.0%
+2026-12-11T18:34:04 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel1_rep2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel2_rep1.tar:  0.0%... uploading st_human_melanoma_mel2_rep1.tar:  1.8%... uploading st_human_melanoma_mel2_rep1.tar: 14.1%... uploading st_human_melanoma_mel2_rep1.tar: 100.0%
+2026-12-11T18:34:08 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel2_rep1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel2_rep1_spillover20.tar:  0.0%... uploading st_human_melanoma_mel2_rep1_spillover20.tar:  7.0%... uploading st_human_melanoma_mel2_rep1_spillover20.tar: 30.2%... uploading st_human_melanoma_mel2_rep1_spillover20.tar: 100.0%
+2026-12-11T18:34:11 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel2_rep1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel2_rep2.tar:  0.0%... uploading st_human_melanoma_mel2_rep2.tar: 24.3%... uploading st_human_melanoma_mel2_rep2.tar: 100.0%
+2026-12-11T18:34:14 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel2_rep2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel2_rep2_spillover20.tar:  0.0%... uploading st_human_melanoma_mel2_rep2_spillover20.tar: 25.1%... uploading st_human_melanoma_mel2_rep2_spillover20.tar: 100.0%
+2026-12-11T18:34:17 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel2_rep2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel3_rep1.tar:  0.0%... uploading st_human_melanoma_mel3_rep1.tar: 26.6%... uploading st_human_melanoma_mel3_rep1.tar: 63.3%... uploading st_human_melanoma_mel3_rep1.tar: 100.0%
+2026-12-11T18:34:20 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel3_rep1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel3_rep1_spillover20.tar:  0.0%... uploading st_human_melanoma_mel3_rep1_spillover20.tar: 27.3%... uploading st_human_melanoma_mel3_rep1_spillover20.tar: 100.0%
+2026-12-11T18:34:22 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel3_rep1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel3_rep2.tar:  0.0%... uploading st_human_melanoma_mel3_rep2.tar:  5.7%... uploading st_human_melanoma_mel3_rep2.tar: 37.2%... uploading st_human_melanoma_mel3_rep2.tar: 100.0%
+2026-12-11T18:34:25 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel3_rep2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel3_rep2_spillover20.tar:  0.0%... uploading st_human_melanoma_mel3_rep2_spillover20.tar: 16.7%... uploading st_human_melanoma_mel3_rep2_spillover20.tar: 100.0%
+2026-12-11T18:34:28 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel3_rep2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel4_rep1.tar:  0.0%... uploading st_human_melanoma_mel4_rep1.tar: 25.6%... uploading st_human_melanoma_mel4_rep1.tar: 100.0%
+2026-12-11T18:34:32 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel4_rep1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel4_rep1_spillover20.tar:  0.0%... uploading st_human_melanoma_mel4_rep1_spillover20.tar: 25.2%... uploading st_human_melanoma_mel4_rep1_spillover20.tar: 100.0%
+2026-12-11T18:34:35 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel4_rep1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel4_rep2.tar:  0.0%... uploading st_human_melanoma_mel4_rep2.tar:  7.6%... uploading st_human_melanoma_mel4_rep2.tar: 38.4%... uploading st_human_melanoma_mel4_rep2.tar: 100.0%
+2026-12-11T18:34:37 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel4_rep2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_human_melanoma_mel4_rep2_spillover20.tar:  0.0%... uploading st_human_melanoma_mel4_rep2_spillover20.tar:  0.1%... uploading st_human_melanoma_mel4_rep2_spillover20.tar: 16.8%... uploading st_human_melanoma_mel4_rep2_spillover20.tar: 100.0%
+2026-12-11T18:34:41 uploaded hackathon/spatial_denoising/results/predictions/bigrun3t/st_human_melanoma_mel4_rep2_spillover20.tar

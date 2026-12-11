@@ -250,3 +250,30 @@ the same code.
 - The helpers record such limits in each method's README.
 
 Assignment 3 is done when A-F are finished or skipped with reasons.
+
+## G. Ready for full runs on OpenProblems' cloud (added 11 Dec 18:50 UTC, from the user)
+
+**Goal:** once merged into OpenProblems, maintainers can run the whole benchmark on their own cloud
+compute (Seqera/AWS) with untruncated datasets, with no further work from us. A supervisor helper
+(`h_fullrun`) does this.
+
+**Gaps found:**
+
+1. `scripts/create_resources/resources.sh` reads only OpenProblems' common spatial datasets
+   (`s3://openproblems-data/resources/datasets/spatial/`). The ~90 LaminDB datasets, including the
+   molecule-position ones, are used only through the crop script.
+2. `full_paramsets.yaml` does not list the new methods (sparc, decontx, sedr, spotclean). Resource
+   labels are untested at full size; spARC builds dense cell x cell matrices.
+3. Nothing has run at full size (up to 30,000 cells per dataset). The user decided: no full-size measurement runs now; labels are set from crop measurements and marked unmeasured, for whoever runs the full benchmark first.
+
+## H. More simulations across tissues and technologies (added 11 Dec 19:05 UTC, from the user)
+
+A supervisor helper (`h_sims`) builds, runs and scores these:
+
+- **STpuppeteer** on 5-6 more imaging datasets with molecule positions.
+- **scDesign3** on 4-5 spot and sequencing datasets.
+- Each with known true expression, 2 seeds and several leakage or spillover levels.
+- The simulated-truth boards get base-dataset, assay and simulator columns.
+
+**Lead:** do not run these yourself. Leave Nextflow capacity free when the helper asks in
+`~/work/STATUS_h_sims.md`.

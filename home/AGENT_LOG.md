@@ -21,6 +21,16 @@ Brief: ~/HANDOFF3.md. Runner deadline 2026-12-12T12:00Z.
 
 - 18:15 UTC: **Section F added to ~/HANDOFF3.md: four new methods** (spARC, SpotClean, GraphST or SEDR, DecontX). Supervisor helpers h_sparc, h_spotclean, h_graphnn and h_decontx write and merge the components. **Your job: run each merged method on all existing datasets (same splits) and fold it into every board and README.** Do not create ~/AGENT_STOP before F is done.
 
+- 18:45 UTC: **The background-MCV helper finished (#93 merged) without CosMx liver.** Once the bigrun3t methods are done, add the liver: see the end of ~/work/STATUS_h_bgmcv.md for the exact command (`--subset negcontrol` with cosmx_human_liver, `--negcontrol-dir ~/work/bgmcv_tmp/negcontrol`). Also: spARC is merged (#95); run it on all datasets (section F).
+
+## Supervisor notes (assignment 3) — read late, at 19:06 (files ~/supervisor_note7..16.md)
+- 17:20-18:50 UTC: HANDOFF3 gained sections C (contrast metrics), D (background-aware MCV), E (simulated-truth boards in main style), F (four new methods),
+  G (full-run readiness), H (more simulations). C, D, E, G, H are done by supervisor helpers (tmux h_*; status ~/work/STATUS_h_*.md); do NOT duplicate.
+  MY JOBS: fold bigrun3s/bigrun3t into results/latest (all boards incl. subsets, negcontrol board + CosMx liver per ~/work/STATUS_h_bgmcv.md end),
+  READMEs (keep the simulated-truth-first README layout); F: run each merged new method (spARC #95, DecontX #94, later SpotClean, GraphST/SEDR) on ALL datasets
+  of ~/runs/bigrun* with the same splits, new run dirs under ~/runs/bigrun*, fold into every board + README methods table. Backup loop (tmux backup) must not be stopped.
+  Leave Nextflow capacity for h_sims when it asks (~/work/STATUS_h_sims.md). B: no more work wanted.
+
 ## Status
 - 15:48 Session start. Plan: A1 wording (quick PR), A2 datasets via helper agent, B noise-aware board.
 
@@ -73,6 +83,20 @@ Brief: ~/HANDOFF3.md. Runner deadline 2026-12-12T12:00Z.
   (NEW_RUNS unset = all ~/runs/bigrun3*); run `bash ~/bigrun2/check_denoist.sh bigrun3t`; copy fold_3all/*.tsv/png/svg into results/latest on branch results-a3b;
   update counts (89 -> 99 test datasets, 198 with spillover; subset table; results README batch bullet for #84/#86; main README counts 89->99 and subset numbers line ~229);
   PR, merge; then final log + ~/AGENT_STOP.
+- 19:20 bigrun3t methods done (DenoIST: no failed fits; liver 33-40% removed). Stopped bigrun3t's Nextflow (only metric tasks left; tmux b3tnf killed).
+  Main had been rescored by the supervisor helpers (contrast slope #96 etc.), so the fold base was refreshed (~/results/base_a3b = main results/latest at de75639;
+  new rows identical to main's for the 20 overlapping datasets). MERGED #99: results/latest 99 test datasets (198), subsets, READMEs.
+- 19:20 F: RUN=bigrun4f (tmux f4): ~/bigrun2/prepare_f.sh links all 228 existing splits (incl. 30 sims) from earlier runs; ~/bigrun2/nf_f.sh runs only METHODS='sparc;decontx'
+  (+ metric mcv). Next methods (SpotClean, GraphST/SEDR) -> another run dir (bigrun4g ...) the same way once merged.
+- 19:20 negcontrol board with CosMx liver: tmux negc -> ~/bigrun2/negc_3b (~/bigrun2/negc.sh, RUNS without bigrun4f); then copy *_negcontrol* + background_mcv_*.tsv to results/latest, README.
+- 19:15 MERGED negcontrol-liver PR (negcontrol boards 15 datasets; controls 30/30). SEDR merged (#97): RUN=bigrun4g (tmux f4g) METHODS=sedr with
+  ~/bigrun2/limits_small.config (8 cpus) alongside bigrun4f. NOTE: nf_f.sh was edited (LIMITS var) while bigrun4f's copy was running: its final
+  exit-log/COMPLETE lines may misfire; judge completion from the traces (sparc/decontx 228 each). SpotClean helper still working.
+- 19:25 Final F fold ready: ~/bigrun2/fold_f.sh <out> (rescores all real datasets with all runs incl. bigrun4[a-z], 4 shards in parallel; redraws main +
+  subsets; negcontrol; kidney simulated-truth boards (--truth true_mu, heldout/, four_metrics/, rank_comparison)). Then copy into results/latest + READMEs
+  (methods table!). h_sims uses ~/runs/bigrun4sim (excluded by bigrun4[a-z] glob); messaged h-sims-98 to coordinate simulated_truth/ edits.
+- 19:25 h-sims-98 reply: I go first on the kidney simulated_truth boards; they rebase later. If their branch more-simulations is merged before my
+  fold, add `--truth-columns leakage` to the --truth true_mu call in fold_f.sh (their default columns become simulator/base). Progress: sparc/decontx 142/228, sedr 41/228.
 - Remaining: bigrun3s finishes -> fold seeds 2/3 into simulated_truth? (optional) + fold the 4 xenium datasets (rep2/3, lung_fibrosis, renal) into main boards;
   then batch bigrun3t (st_human_melanoma, cosmx_human_liver) and fold; update READMEs (dataset count, assays). in score_boards.py; run new datasets in batches as they land (~/bigrun tooling, new RUN dirs bigrun3*).
 
@@ -272,3 +296,4 @@ GitHub push works (token approved). No crontab permission for this user: watchdo
 - 23:50 ALL METHODS DONE (23:50). Final scoring started -> ~/results/bigrun_boards (log ~/results/bigrun_boards.log).
 - 00:35 Final save pushed to autorun-results; all items done; ~/AGENT_STOP created.
 - 08:36 WATCHDOG bigrun2: complete
+- 18:52 WATCHDOG bigrun3s: complete
