@@ -68,6 +68,14 @@ benchmark weaker than one at full size; rankings may change at full size.
 - Reconstruction: SAVER 0.69, MAGIC (approximate) 0.67, biPCA 0.67, MAGIC 0.67, expression kNN
   smoothing 0.62, Sanity 0.62; no denoising 0.53. Spillover removal: SAVER 0.68, MAGIC (approximate)
   0.66, MAGIC 0.66, biPCA 0.65, Sanity 0.64; no denoising 0.51.
+- Four methods added on 11 December (#94, #95, #97, #103), run on all datasets at the same settings
+  and scored with the same split (predictions restored from the LaminDB backup and scored with
+  `score_boards.py --raw-only` / `--from-raw` after the cloud machine went down): **spARC** 0.61 in
+  reconstruction (8th, close behind DCA; 0.61 in spillover removal), **SpotClean** 0.50 (it changes
+  only Visium-type spot data and returns the training counts elsewhere), **DecontX** 0.47 and **SEDR**
+  0.43, both below no denoising: DecontX removes counts as contamination, which costs it on MCV, and
+  SEDR's reconstruction smooths cells strongly. The background-aware MCV and simulated-truth boards do
+  not include these four yet.
 - The contrast metrics are the calibration slope since 11 December
   ([docs/contrast_metrics.md](../../docs/contrast_metrics.md)): whether a method shrinks the noisy
   observed contrast to its true size. Most denoisers do so well (SAVER 0.96, MAGIC and biPCA about

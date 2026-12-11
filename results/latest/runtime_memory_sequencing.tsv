@@ -4,6 +4,7 @@ reconstruction	alra_no_rescale	66	31.4833	81.0	0.9833	1.9
 reconstruction	bipca	64	223.5609	1622.0	1.5657	2.0
 reconstruction	celltype_spatial_smoothing	66	7.65	15.5	0.5475	0.9391
 reconstruction	dca	66	117.3364	392.0	0.9719	1.3
+reconstruction	decontx	66	32.2091	50.5	1.1591	1.5
 reconstruction	denoist_centroids_top_genes	66	87.9424	1138.0	1.9182	2.8
 reconstruction	denoist_radius_1nn_top_genes	66	89.8697	1245.0	2.147	3.3
 reconstruction	denoist_top_genes	66	84.9212	1104.0	2.1333	3.3
@@ -19,10 +20,13 @@ reconstruction	resolvi	66	83.8333	133.0	2.5758	2.7
 reconstruction	sanity	66	201.0545	630.0	0.2853	0.8468
 reconstruction	saver	66	353.9545	1519.0	0.7639	1.4
 reconstruction	scvi	66	39.8333	74.0	3.1015	5.1
+reconstruction	sedr	66	44.8	58.4	2.2273	2.7
 reconstruction	shuffled_denoising	66	3.9303	7.8	0.3054	0.4855
+reconstruction	sparc	66	18.1576	32.9	0.7097	1.1
 reconstruction	spatial_knn_smoothing_k10	66	4.4288	8.9	0.4094	0.7372
 reconstruction	spatial_knn_smoothing_k15	66	4.5682	8.3	0.4202	0.738
 reconstruction	spatial_knn_smoothing_k5	66	4.1742	7.6	0.4023	0.7373
+reconstruction	spotclean	66	24.9318	60.0	1.0303	1.4
 reconstruction	stagate	66	22.897	39.5	1.8682	2.4
 reconstruction	truncated_svd	66	26.1242	67.0	0.9737	1.7
 spillover	alra	66	31.2015	88.0	0.9017	1.8
@@ -30,6 +34,7 @@ spillover	alra_no_rescale	66	30.9955	87.0	0.9403	1.9
 spillover	bipca	65	182.6785	1155.0	1.5944	2.3
 spillover	celltype_spatial_smoothing	66	7.5939	16.9	0.5491	0.9708
 spillover	dca	66	118.7712	401.0	0.9705	1.3
+spillover	decontx	66	32.103	53.5	1.1637	1.5
 spillover	denoist_centroids_top_genes	66	82.7515	900.0	1.9045	2.9
 spillover	denoist_radius_1nn_top_genes	66	90.6848	926.0	2.1333	3.2
 spillover	denoist_top_genes	66	82.4152	820.0	2.1364	3.2
@@ -45,9 +50,12 @@ spillover	resolvi	66	83.0318	138.0	2.5894	2.7
 spillover	sanity	66	195.7667	490.0	0.2898	0.8769
 spillover	saver	66	340.7273	929.0	0.7836	1.3
 spillover	scvi	66	40.5	84.0	3.0	5.1
+spillover	sedr	66	44.6394	58.9	2.2364	2.7
 spillover	shuffled_denoising	66	3.9045	7.6	0.2889	0.4881
+spillover	sparc	66	18.5273	35.5	0.6653	1.3
 spillover	spatial_knn_smoothing_k10	66	4.4682	8.8	0.4189	0.7387
 spillover	spatial_knn_smoothing_k15	66	4.5076	9.0	0.4222	0.7393
 spillover	spatial_knn_smoothing_k5	66	4.1909	7.9	0.4139	0.7386
+spillover	spotclean	66	24.9439	48.0	1.0271	1.4
 spillover	stagate	66	22.6636	37.0	1.8712	2.5
 spillover	truncated_svd	66	26.3894	81.0	0.9494	1.7
