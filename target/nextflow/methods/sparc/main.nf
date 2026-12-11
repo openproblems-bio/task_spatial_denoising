@@ -3417,7 +3417,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/sparc",
     "viash_version" : "0.9.7",
-    "git_commit" : "bae49c7599c8f7c43b952b0b455d589ccd164dff",
+    "git_commit" : "a4ccb682312799256f139621c230f8978bd23471",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
