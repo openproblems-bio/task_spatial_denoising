@@ -30,7 +30,8 @@ methods = [
   sanity,
   stagate,
   sparc,
-  decontx
+  decontx,
+  sedr
 ]
 
 // construct list of metrics
