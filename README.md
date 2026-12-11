@@ -311,20 +311,24 @@ that every method and metric runs. It is not the benchmark result:
 | | Quick check | Full run |
 |---|---|---|
 | Script | `run_test_local.sh` | `run_full_seqeracloud.sh` (Seqera Cloud, AWS) or `run_full_local.sh` |
-| Datasets | the six hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | every common spatial dataset of OpenProblems, processed by `scripts/create_resources/resources.sh`, cropped only above 30,000 observations |
+| Datasets | the six hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | the same LaminDB datasets (`crop_datasets.yaml`) at full size, whole sections with their molecule positions, exported by `scripts/create_resources/full_datasets.sh` and processed by `resources.sh`, cropped only above 30,000 observations |
 | Spillover | `SPILLOVER_FRACS=0.2` | each dataset also as `<id>_spillover20` |
-| Parameters | `ci_paramsets.yaml`: fast settings and gene caps for the slow methods | `full_paramsets.yaml`: the methods' own defaults and variants |
+| Parameters | `ci_paramsets.yaml`: fast settings and gene caps for the slow methods | `full_paramsets.yaml`: the methods' own defaults and variants, with 2,000-gene caps for SAVER's prediction and DenoIST |
 | Resources | 2 CPUs and 5 GB per process (`labels_ci.config`); on the cloud machine, one H100 | the labels of each method (`labels_tw.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE, SEDR) run on the GPU queue |
 
 Scores from the quick check can differ from those of a full run: the crops are small, so learned
 models see few cells, and the slow methods see fewer genes, epochs, experts or initialisations.
 
 **Launching a full run** needs the Seqera Platform CLI (`tw`) and access to the OpenProblems
-workspace:
+workspace, and the AWS CLI. **[docs/running_full_benchmark.md](docs/running_full_benchmark.md)**
+is the guide for OpenProblems maintainers: prerequisites, expected runtime and memory per method
+(estimated, not yet measured at full size), scoring a full run, and adding datasets and methods.
 
 ```bash
-scripts/create_resources/resources.sh             # once per dataset version: the task's datasets on S3
+scripts/create_resources/full_datasets.sh         # once per dataset version: export from LaminDB, upload to S3
+scripts/create_resources/resources.sh             # train and held-out data, clean and with spillover
 scripts/run_benchmark/run_full_seqeracloud.sh     # the benchmark; REVISION=<branch or tag>, default build/main
+scripts/run_benchmark/fetch_full_run.sh <run id>  # then score_boards.py on it for the leaderboards
 ```
 
 Results go to `s3://openproblems-data/resources/task_spatial_denoising/results/run_<date>/`.

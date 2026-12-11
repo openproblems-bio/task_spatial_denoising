@@ -1,11 +1,29 @@
 # Parameter sets for full runs on the full datasets (run_full_seqeracloud.sh, run_full_local.sh).
 # They are the `info.variants` of the method configs, written out so that a full run is explicit
 # about its settings. Unlike ci_paramsets.yaml (the quick check in GitHub Actions), there are no
-# gene caps or fast settings here: every method runs with its own defaults, e.g. SAVER predicts all
-# genes, DenoIST uses all genes with 10 initialisations and MIST uses 5 experts. MIST and resolVI
-# still model only the 2,000 genes with the most counts, which is their default in this task.
+# fast settings here: every method runs with its own defaults, e.g. DenoIST uses 10
+# initialisations and MIST uses 5 experts. MIST and resolVI model only the 2,000 genes with the
+# most counts, which is their default in this task.
+#
+# Two gene caps keep the slowest methods within about a day per dataset at full size (up to
+# 30,000 observations); they are estimates from the 500-cell runs, not measured at full size, see
+# docs/running_full_benchmark.md:
+# - SAVER: the 2,000 genes with the most counts get SAVER's regression prediction (`pred_genes`),
+#   the others its null-model estimate; all genes are denoised. With every gene predicted, a
+#   whole-transcriptome dataset of 30,000 cells would take several days on 30 CPUs.
+# - DenoIST: at most 2,000 genes (`max_genes`, `max_genes_transcriptome`), the others keep their
+#   observed counts: every gene of imaging panels of up to 2,000 genes, the 2,000 with the most
+#   counts of Xenium Prime 5K and whole-transcriptome data.
+#
 # A --paramsets file replaces the `info.variants` of the methods it lists, so a method with variants
-# that is left out here runs once with its defaults. Keep this file in step with the variants.
+# that is left out here runs once with its defaults. Keep this file in step with the variants:
+# scripts/run_benchmark/check_paramsets.py (run by the Test workflow) checks it.
+#
+# The methods without variants that are not listed here run once with their defaults: bipca,
+# celltype_spatial_smoothing, dca, decontx, expression_knn_smoothing, mist, proseg, resolvi, sanity,
+# scvi, sedr, sparc, stagate, truncated_svd. spARC builds dense observation x observation matrices
+# (about 7 GB each at 30,000 observations, highmem); with a larger `n_obs_limit` in resources.sh it
+# would need more memory than any label gives.
 spatial_knn_smoothing:
   spatial_knn_smoothing_k5:
     k: 5
@@ -23,10 +41,19 @@ alra:
     rescale: true
   alra_no_rescale:
     rescale: false
+saver:
+  saver:
+    pred_genes: 2000
 denoist:
   denoist:
     use_transcripts: true
+    max_genes: 2000
+    max_genes_transcriptome: 2000
   denoist_centroids:
     use_transcripts: false
+    max_genes: 2000
+    max_genes_transcriptome: 2000
   denoist_radius_1nn:
     distance_nn: 1.05
+    max_genes: 2000
+    max_genes_transcriptome: 2000
