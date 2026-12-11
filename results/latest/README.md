@@ -2,7 +2,7 @@
 
 
 **Run:** all methods on all 43 test datasets across 11 assays, each also with 20% simulated
-spillover (86 datasets), on the team's cloud machine, 10 to 11 December 2026 (`main` at 5a4abd4):
+spillover (86 datasets), on the team's cloud machine, 10 to 11 December 2026 (`main` at 5a4abd4; settings in `scripts/run_benchmark/ci_paramsets.yaml`):
 the six test datasets hosted by OpenProblems and 37 crops of LaminDB datasets
 (`scripts/create_test_resources/crop_datasets.yaml`). Molecule positions: the Xenium datasets and
 five of the six CosMx sections (all but 120). Scored with `scripts/run_benchmark/score_boards.py`.
@@ -14,10 +14,25 @@ benchmark weaker than one at full size; rankings may change at full size.
 - DenoIST: one initialisation of its mixture model (its default is 10), the 2,000 genes with the
   most counts (500 on whole-transcriptome data); three variants (molecule positions, cell
   centroids, a radius of one neighbour spacing).
-- MIST: the 2,000 genes with the most counts and 3 experts. SAVER: predicts the 2,000 genes with
-  the most counts from other genes (`pred_genes`). Proseg: its default iterations.
+- MIST: the 500 genes with the most counts and 2 experts. SAVER: predicts the 500 genes with the
+  most counts from other genes (`pred_genes`) and shrinks the rest towards their mean. Proseg: its
+  default iterations. The other genes of DenoIST and MIST keep their training counts.
 - Every task counted as 2 CPUs and had a 45-minute limit; a method that failed or ran out of time
   on a dataset only loses that dataset (the leaderboard shows the mean over the datasets it has).
+
+**Summary.**
+- Reconstruction: SAVER 0.59, biPCA 0.54, MAGIC 0.54, ALRA without rescaling 0.54; no denoising
+  0.53. Spillover removal: SAVER 0.58, MAGIC 0.53, biPCA 0.53; no denoising 0.52.
+- Most methods gain on MCV but lose on spatial contrast and cell-cell geometry, where smoothing
+  makes neighbouring or similar cells too alike; SAVER is the only method well above no denoising
+  on the contrast metrics.
+- DenoIST at cell centroids and Proseg change little on datasets without molecule positions
+  (Proseg returns the training counts there), so they sit near no denoising. With positions,
+  DenoIST removes 13-38% of the counts on four CosMx sections (none on section 221) and 26-29% on
+  the Xenium kidney; Proseg removes net 21-42% on CosMx.
+- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 577 of 578
+  cases; the exception is own-marker retention on one glioblastoma crop, where shuffled profiles
+  score 0.51.
 
 ## Reconstruction
 
