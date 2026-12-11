@@ -224,6 +224,34 @@ spectrum becomes a column if it meets (a)-(d) and isn't redundant with cell-cell
   question twice. Both stay in raw_scores.tsv (`spatial_spectrum`, `spectrum_slope`). `--spectrum`
   adds the band-wise slope to the boards, and `--contrast-metrics` adds all the candidates.
 
+## Effect on the boards
+
+All 178 datasets of the main boards were rescored. Only the two contrast columns change; the other
+five metrics are identical.
+
+- **Simulated-truth boards** (`results/latest/simulated_truth/`, the main boards' seven metrics
+  against `true_mu`): Spearman between the methods' scores on the held-out board and on the truth
+  board, on the same 30 simulations (reconstruction / spillover):
+
+  | | earlier correlation | calibration slope |
+  |---|---|---|
+  | spatial contrast | 0.72 / 0.62 | 0.96 / 0.93 |
+  | within-type contrast | 0.27 / 0.43 | 0.82 / 0.80 |
+  | overall board | 0.83 / 0.78 | 0.97 / 0.97 |
+  | overall, real-data boards against the truth board | 0.62 / 0.64 | 0.86 / 0.85 |
+
+- **Real data** (reconstruction, mean scaled score):
+  - Spatial contrast: SAVER 0.96, MAGIC and biPCA about 0.90 (slightly over-smoothed, blue), DCA,
+    Sanity, scVI and truncated SVD 0.73-0.82. Spatial kNN smoothing with 10 and 15 neighbours scores
+    0.28 and 0.18, and DenoIST and Proseg about 0.5.
+  - With the correlation, only SAVER was well above no denoising (0.65).
+  - The overall scores rise (SAVER 0.61 to 0.69). Ranks move in the middle: expression kNN smoothing
+    rises from 11th to 5th and Proseg drops from 7th to 14th, as do the other methods near no
+    denoising.
+- **Controls** on the main boards: shuffled < no denoising < held-out holds in 1,205 of 1,214 cases
+  (1,208 before). The three new exceptions are the held-out counts' slopes on two low-depth spillover
+  sections (see (b)).
+
 ## Caveats
 
 - On the simulations, the held-out counts contain the simulated Gamma variation and leakage, which

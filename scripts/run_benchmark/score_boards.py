@@ -902,8 +902,8 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
   ax.text(lx + 0.75 + 0.45 * len(steps), legy,
           f"Marker metrics: blue below the {TRUTH[1]} on average (foreign or own markers removed),\n"
           "orange above (leakage added, own markers inflated), purple mixed."
-          + ("\nContrast and spectrum: blue smaller than the true contrast (over-smoothed), orange larger (noise kept)."
-             if args.contrast != "correlation" or args.spectrum else ""), fontsize=7.5, color="#555555", va="center")
+          + (f"\nContrast{' and spectrum' if args.spectrum else ''}: blue smaller than the true contrast "
+             "(over-smoothed), orange larger (noise kept)." if args.contrast != "correlation" or args.spectrum else ""), fontsize=7.5, color="#555555", va="center")
   if has_res:
     ax.text(name_x, legy + 1.5, "Resources: mean per dataset of each method's task (wall time and peak memory "
             "from Nextflow's trace; CPU memory only), on crops on one machine with an H100 GPU. Darker is less.",

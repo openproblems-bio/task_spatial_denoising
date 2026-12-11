@@ -213,8 +213,10 @@ molecules leaking into its neighbours (0 to 40%). The true expression per cell a
 exactly from the simulation's parameters. The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md)
 are the main boards' figure and seven metrics with that true expression as the truth, with the
 leakage levels as columns (3 seeds each). On the same simulations, the held-out metrics rank the
-methods much as the truth does (Spearman 0.83 reconstruction, 0.78 spillover; per metric 0.27 for
-within-type contrast to 0.98 for MCV Poisson).
+methods much as the truth does (Spearman 0.97 on both boards; per metric 0.80 for within-type
+contrast to 0.98 for MCV Poisson), and the real-data boards rank them similarly too (0.86 and 0.85).
+That agreement was 0.83 and 0.78 (0.62 and 0.64 on real data) before the contrast metrics became the
+calibration slope ([docs/contrast_metrics.md](docs/contrast_metrics.md)).
 
 [![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
 
