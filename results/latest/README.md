@@ -6,6 +6,9 @@ spillover (86 datasets), on the team's cloud machine, 10 to 11 December 2026 (`m
 the six test datasets hosted by OpenProblems and 37 crops of LaminDB datasets
 (`scripts/create_test_resources/crop_datasets.yaml`). Molecule positions: the Xenium datasets and
 five of the six CosMx sections (all but 120). Scored with `scripts/run_benchmark/score_boards.py`.
+On CosMx section 221, DenoIST's fit failed for every cell with its random seed and returned the
+training counts; its two molecule-position variants were rerun there with the fix of #68 (seed 1)
+and the boards rescored on 11 December (DenoIST's overall score drops by about 0.005).
 
 **Reduced settings, so that the run fits in one evening on one machine.** These make the
 benchmark weaker than one at full size; rankings may change at full size.
@@ -28,7 +31,7 @@ benchmark weaker than one at full size; rankings may change at full size.
   on the contrast metrics.
 - DenoIST at cell centroids and Proseg change little on datasets without molecule positions
   (Proseg returns the training counts there), so they sit near no denoising. With positions,
-  DenoIST removes 13-38% of the counts on four CosMx sections (none on section 221) and 26-29% on
+  DenoIST removes 13-38% of the counts on the five CosMx sections with positions and 26-29% on
   the Xenium kidney; Proseg removes net 21-42% on CosMx.
 - Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 577 of 578
   cases; the exception is own-marker retention on one glioblastoma crop, where shuffled profiles
