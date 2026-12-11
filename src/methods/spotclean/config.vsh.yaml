@@ -19,6 +19,36 @@ links:
   repository: https://github.com/zijianni/SpotClean
 info:
   preferred_normalization: counts
+arguments:
+  - name: "--bleeding_rate"
+    type: double
+    default: 0.3
+    description: |
+      Share of each spot's molecules that bleeds to other spots. SpotClean estimates it from the
+      tissue-free spots of a slide, which the crops do not have; the default is SpotClean's estimate
+      on its own example slide (10x Visium adult mouse brain).
+  - name: "--distal_rate"
+    type: double
+    default: 0.1
+    description: |
+      Share of the bled molecules spread uniformly over the slide (the rest follows the Gaussian
+      kernel). Default: SpotClean's estimate on its example slide.
+  - name: "--contamination_radius"
+    type: double
+    default: 5
+    description: |
+      Radius, in spot spacings, within which 95% of the kernel bleeding falls (Gaussian kernel with
+      a standard deviation of half the radius). Default: SpotClean's estimate on its example slide.
+  - name: "--maxit"
+    type: integer
+    default: 30
+    description: Maximum number of EM iterations (SpotClean's default).
+  - name: "--tol"
+    type: double
+    default: 1
+    description: |
+      The EM stops when no decontaminated expression changes by more than this (SpotClean's
+      default).
 resources:
   - type: r_script
     path: script.R
