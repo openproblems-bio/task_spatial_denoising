@@ -132,3 +132,9 @@ datasets:
   - id: visium_human_breast_dcis_ffpe
     uid: BoLj50EyZ7nTpmz30000  # spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr
     assay: Visium
+  # Xenium mouse brain replicate 1 used by DenoIST (Kwok et al. 2025, Table 1), as loaded by
+  # openproblems-bio/datasets (whole section, with the molecule positions); the hosted test dataset
+  # mouse_brain_xenium is a smaller crop of the same section
+  - id: xenium_mouse_brain_rep1
+    uid: 8GgB2WDltDsOEvJ90000  # spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr
+    assay: Xenium

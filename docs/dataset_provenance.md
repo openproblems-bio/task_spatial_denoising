@@ -115,6 +115,7 @@ full-resolution image pixels. `cell_type` is the Space Ranger graph-based cluste
 | `visium_human_glioblastoma` | Visium v1, fresh frozen | [Glioblastoma: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-glioblastoma-whole-transcriptome-analysis-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_Glioblastoma`) | MIST (HG) | CC BY 4.0 | `lS2zSrr4i74NpFNm0000` | 3,468 x 25,281 |
 | `visium_human_colorectal_cancer_wta` | Visium v1, fresh frozen | [Colorectal Cancer: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-colorectal-cancer-whole-transcriptome-analysis-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_ColorectalCancer`) | MIST (HCC) | CC BY 4.0 | `eULALB1U8tVXYt9M0000` | 3,138 x 23,233 |
 | `visium_human_breast_dcis_ffpe` | Visium for FFPE (probes) | [Breast Cancer: Ductal Carcinoma In Situ, Invasive Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-breast-cancer-ductal-carcinoma-in-situ-invasive-carcinoma-ffpe-1-standard-1-3-0) | MIST (HBCDC) | CC BY 4.0 | `BoLj50EyZ7nTpmz30000` (`spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_visium.py`; spots with < 200 genes, genes in < 50 spots and mitochondrial genes removed) | at most 2,518 spots x 13,311 genes; no labels |
+| `xenium_mouse_brain_rep1` | Xenium (248-gene mouse brain panel), with molecule positions | [Fresh Frozen Mouse Brain Replicate 1](https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard) | DenoIST (Table 1) | CC BY 4.0 | `8GgB2WDltDsOEvJ90000` (`spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_xenium.py`; whole section, `points/transcripts` in µm with a scale of 4.7059 to the table's pixel coordinates) | 162,033 cells x 248 genes; no labels. The hosted test dataset `mouse_brain_xenium` is a smaller crop of the same section |
 
 ## 3. How the crops are made
 
@@ -129,9 +130,10 @@ run by `scripts/run_benchmark/cloud/bench.sh` before every run:
    kept whole.
 3. Keeps `layer` (default `counts`) as `layers['counts']`, the coordinates, the section and the
    label column, and the `dataset_*` metadata.
-4. For artifacts with molecule positions (`points/transcripts` and a `cell_id` column; so far only the
-   Xenium kidney), also keeps the molecules of the kept cells and the unassigned molecules inside
-   their bounding box, and writes `dataset.spatialdata.zarr`; otherwise `dataset.h5ad`.
+4. For artifacts with molecule positions (`points/transcripts` and a `cell_id` column), also keeps the molecules of the kept cells and the unassigned molecules inside
+   their bounding box, and writes `dataset.spatialdata.zarr`; otherwise `dataset.h5ad`. A scale
+   transformation of the points (the openproblems-bio/datasets Xenium stores have positions in µm and
+   the table in pixels) is applied when selecting the molecules, and kept in the crop.
 
 Then `src/data_processors/process_dataset` (run by `run_test_local.sh`) keeps a spatially contiguous
 patch of `--n_obs_limit` observations if the dataset is larger (`N_OBS_LIMIT`, 1,500 in the recent

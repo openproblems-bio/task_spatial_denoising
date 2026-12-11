@@ -84,7 +84,17 @@ def write_spatialdata_crop(crop, points_dir, cell_ids, all_cell_ids, out):
 
   import pyarrow.dataset as pads
 
-  xy = crop.obsm["spatial"]
+  # the molecule positions times the scale of the points (e.g. µm to pixels in the stores of
+  # openproblems-bio/datasets) are in the coordinates of the table; the crop keeps them unscaled,
+  # with the same transformation
+  scale = 1.0
+  for meta in ["zarr.json", ".zattrs"]:
+    if (points_dir / meta).exists():
+      found = json.loads((points_dir / meta).read_text())
+      for tr in found.get("attributes", found).get("coordinateTransformations", []):
+        if tr.get("type") == "scale":
+          scale = float(tr["scale"][0])
+  xy = crop.obsm["spatial"] / scale
   # only read the molecules near the crop (a margin of 10% of its size for the kept cells' own
   # molecules), so that stores with molecules of many sections need not fit in memory
   margin = 0.1 * max(np.ptp(xy[:, 0]), np.ptp(xy[:, 1]))
