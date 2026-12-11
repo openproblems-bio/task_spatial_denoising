@@ -287,7 +287,7 @@ for information.
 | `starmap_mouse_visual_cortex` (1) | original (authors' Dropbox, deleted): none stated; CC BY 4.0 only on a third-party Zenodo copy (10.5281/zenodo.10698912) | 11 Dec |
 | `slideseqv2_mouse_hippocampus` (1) | Single Cell Portal terms (SCP815); file from Zenodo 12785822 (record CC BY 4.0) | 11 Dec |
 | `stpuppeteer_kidney_leak*_seed{1,2,3}` (15, simulated-truth boards only) | simulation: no licence stated; the base 10x Xenium data are CC BY 4.0 | 11 Dec |
-| `stpuppeteer_xenium_lung_fibrosis_*`, `stpuppeteer_cosmx_liver_*`, `scdesign3_slideseqv2_hippocampus_*`, `scdesign3_stereoseq_olfactory_bulb_*`, `scdesign3_visiumhd_lung_metastasis_*` (simulated-truth boards only) | simulations (STpuppeteer and scDesign3: MIT) of base datasets listed in this table or in section 2; the status is the base dataset's | 11 Dec |
+| `stpuppeteer_xenium_lung_fibrosis_*`, `stpuppeteer_cosmx_liver_*`, `scdesign3_slideseqv2_hippocampus_*`, `scdesign3_stereoseq_olfactory_bulb_*`, `scdesign3_visiumhd_lung_metastasis_*` (simulated-truth boards only) | simulations (STpuppeteer and scDesign3: MIT) of base datasets in this table; the status is the base dataset's | 11 Dec |
 | `vannan2025_lung_xenium` (hosted test dataset) | GEO GSE250346: not stated (NOASSERTION in the openproblems-bio/datasets audit) | before |
 | `spatialsimbench_mobnew` (hosted test dataset) | figshare 10.6084/m9.figshare.26054188: none stated; original study not recorded | before |
 | `stereoseq_mouse_embryo` (8) | unknown provenance (section 5) | before |
