@@ -103,3 +103,26 @@ datasets:
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna
+  # STpuppeteer simulations on the Xenium kidney crop, with known leakage (0 to 40% of each cell's
+  # molecules counted in a neighbour) and the true expression in layers['true_mu'], kept in the crop
+  # for scripts/run_benchmark/score_simulated_truth.py (scripts/create_resources/stpuppeteer_leakage_truth.py)
+  - id: stpuppeteer_kidney_leak00_seed1
+    uid: Y3IGGGphryhQwMC10000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak05_seed1
+    uid: Gz0xuX5iwK4Tqe6J0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak10_seed1
+    uid: uCLNnsZZg8iPLCsX0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak20_seed1
+    uid: uh3w8UCQa8z2JIyK0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak40_seed1
+    uid: Olcacdbun2px0sTj0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
