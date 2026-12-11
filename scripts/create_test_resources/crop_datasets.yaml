@@ -185,6 +185,14 @@ datasets:
     assay: Xenium
     section_column: section_id
     label_column: cluster_10x
+  - id: xenium_human_renal_cancer
+    # hackathon/spatial_denoising/xenium_human_renal_cancer.spatialdata.zarr: the clear-cell renal cell
+    # carcinoma Xenium data of the Proseg paper (figshare 10.6084/m9.figshare.29886158), one region of each
+    # of 4 patients, 14,000 cells each, with molecule positions and the original Xenium segmentation
+    # (scripts/create_resources/xenium_sections.py --dataset renal_cancer)
+    uid: EqiyBBIPi2B1pMyd0000
+    assay: Xenium
+    section_column: section_id
   # STpuppeteer simulations on the Xenium kidney crop, with known leakage (0 to 40% of each cell's
   # molecules counted in a neighbour) and the true expression in layers['true_mu'], kept in the crop
   # for scripts/run_benchmark/score_simulated_truth.py (scripts/create_resources/stpuppeteer_leakage_truth.py)
