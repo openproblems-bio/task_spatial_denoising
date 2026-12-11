@@ -147,7 +147,7 @@ runs it on all six, so a component that breaks on one assay fails in GitHub Acti
 | Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
 
 **The benchmark** uses those six plus crops of larger OpenProblems datasets in LaminDB: one crop
-of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 89 datasets in
+of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 99 datasets in
 all. The datasets to crop are listed in `scripts/create_test_resources/crop_datasets.yaml`;
 `crop_datasets.py` reads AnnData artifacts lazily (only the cells it keeps) and downloads only the
 table of SpatialData artifacts.
@@ -234,7 +234,7 @@ The spillover version is in [results/latest/simulated_truth](results/latest/simu
 
 **On the real data**, where the truth is each cell's held-out molecules:
 
-Two leaderboards, from all methods on all 89 test datasets across 14 assays, each also with 20%
+Two leaderboards, from all methods on all 99 test datasets across 14 assays, each also with 20%
 simulated spillover (the six hosted test datasets, and 73 crops of LaminDB datasets: MERFISH,
 Xenium, Visium, Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium
 Prime 5K, seqFISH, STARmap, Visium HD, Spatial Transcriptomics), scored with `scripts/run_benchmark/score_boards.py`. The run used reduced
@@ -258,8 +258,8 @@ the methods saw them; the held-out molecules were not.
 
 [![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
 
-**Boards on subsets of the datasets:** imaging-based assays (21 datasets), sequencing-based assays
-(58), and imaging datasets with molecule positions (12, where DenoIST and Proseg use them), in
+**Boards on subsets of the datasets:** imaging-based assays (33 datasets), sequencing-based assays
+(66), and imaging datasets with molecule positions (24, where DenoIST and Proseg use them), in
 [results/latest](results/latest/README.md#boards-on-subsets-of-the-datasets).
 
 **Background-aware MCV:** the 13 Xenium datasets that count negative controls per cell also have
@@ -270,7 +270,7 @@ overall): [results/latest](results/latest/README.md#background-aware-mcv-on-data
 
 ## Running the benchmark
 
-**Runs on all test datasets** (89 crops and hosted datasets, each also with simulated spillover)
+**Runs on all test datasets** (99 crops and hosted datasets, each also with simulated spillover)
 run on the team's cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
 more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
 method on all datasets.
@@ -342,7 +342,7 @@ SAVER, DenoIST and the other methods do not use a GPU either.
   rankings (rank correlation 0.99) but reorders spatial contrast (0.73): with the standard split, a
   cell's own overdispersion lands in both halves and favours methods that keep it. Should it be the
   default? A negative binomial loss ranks like the Poisson loss (0.99); a 50/50 split is untested.
-- **Datasets.** 89 test datasets across 14 assays, cropped to 2,500 cells per section so a run
+- **Datasets.** 99 test datasets across 14 assays, cropped to 2,500 cells per section so a run
   takes hours and can be iterated on. Methods rank differently on imaging and on spot- or
   bin-based assays, and the overall score weights each assay by its number of datasets (Stereo-seq
   has 9): average per assay, or rank the two kinds of data separately?
