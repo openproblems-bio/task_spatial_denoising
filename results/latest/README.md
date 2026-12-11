@@ -1,15 +1,38 @@
 # Latest benchmark results
 
-**Run:** all methods on 20 test datasets across 11 assays, each also with 20% simulated spillover,
-on the team's cloud machine, 10 December 2026: the six test datasets hosted by OpenProblems
-(branch `board-run`), and 14 crops of LaminDB datasets cut to at most 1,500 neighbouring cells
-(branch `more-boards`, `N_OBS_LIMIT=1500`): CosMx (2 sections), Xenium Prime 5K (ovarian cancer),
-Xenium (kidney, with molecule positions), MERFISH (mouse brain, human cortex), seqFISH, Stereo-seq
-(Drosophila embryo, mouse embryo E9.5), Visium CytAssist (tonsil), Visium (glioblastoma),
-Slide-seqV2, DBiT-seq and Slide-tags (tonsil). DenoIST and MIST run on the genes with the most
-counts, and SAVER predicts the 2,000 genes with the most counts from other genes
-(`scripts/run_benchmark/ci_paramsets.yaml`; SAVER rerun with that on the hosted datasets too).
-Scored with `scripts/run_benchmark/score_boards.py` from both runs.
+
+**Run:** all methods on all 43 test datasets across 11 assays, each also with 20% simulated
+spillover (86 datasets), on the team's cloud machine, 10 to 11 December 2026 (`main` at 5a4abd4; settings in `scripts/run_benchmark/ci_paramsets.yaml`):
+the six test datasets hosted by OpenProblems and 37 crops of LaminDB datasets
+(`scripts/create_test_resources/crop_datasets.yaml`). Molecule positions: the Xenium datasets and
+five of the six CosMx sections (all but 120). Scored with `scripts/run_benchmark/score_boards.py`.
+
+**Reduced settings, so that the run fits in one evening on one machine.** These make the
+benchmark weaker than one at full size; rankings may change at full size.
+- Every dataset is cut to 500 neighbouring cells (`N_OBS_LIMIT=500`; the crops in LaminDB are
+  2,500 cells per section).
+- DenoIST: one initialisation of its mixture model (its default is 10), the 2,000 genes with the
+  most counts (500 on whole-transcriptome data); three variants (molecule positions, cell
+  centroids, a radius of one neighbour spacing).
+- MIST: the 500 genes with the most counts and 2 experts. SAVER: predicts the 500 genes with the
+  most counts from other genes (`pred_genes`) and shrinks the rest towards their mean. Proseg: its
+  default iterations. The other genes of DenoIST and MIST keep their training counts.
+- Every task counted as 2 CPUs and had a 45-minute limit; a method that failed or ran out of time
+  on a dataset only loses that dataset (the leaderboard shows the mean over the datasets it has).
+
+**Summary.**
+- Reconstruction: SAVER 0.59, biPCA 0.54, MAGIC 0.54, ALRA without rescaling 0.54; no denoising
+  0.53. Spillover removal: SAVER 0.58, MAGIC 0.53, biPCA 0.53; no denoising 0.52.
+- Most methods gain on MCV but lose on spatial contrast and cell-cell geometry, where smoothing
+  makes neighbouring or similar cells too alike; SAVER is the only method well above no denoising
+  on the contrast metrics.
+- DenoIST at cell centroids and Proseg change little on datasets without molecule positions
+  (Proseg returns the training counts there), so they sit near no denoising. With positions,
+  DenoIST removes 13-38% of the counts on four CosMx sections (none on section 221) and 26-29% on
+  the Xenium kidney; Proseg removes net 21-42% on CosMx.
+- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 577 of 578
+  cases; the exception is own-marker retention on one glioblastoma crop, where shuffled profiles
+  score 0.51.
 
 ## Reconstruction
 
@@ -20,7 +43,7 @@ Methods denoise the training counts as they are.
 ## Spillover removal
 
 Before the methods saw them, 20% of each cell's training molecules were moved to its neighbours
-(on Xenium, the molecules nearest to another cell are reassigned to it). The held-out molecules
+(on datasets with molecule positions, Xenium and CosMx, the molecules nearest to another cell are reassigned to it). The held-out molecules
 were split off before that, so they are free of the simulated spillover.
 
 ![Spillover leaderboard](leaderboard_spillover.png)
@@ -38,11 +61,12 @@ an independent sample of the same cell, as molecular cross-validation does:
 | Within-type contrast | the same against neighbours of its own type |
 | Marker leakage | at a cell-type boundary, its share of other types' markers |
 | Own-marker retention | at a cell-type boundary, its amount of its own type's markers |
+| Cell-cell geometry | which cells are alike: the inner products between all pairs of cells' normalised profiles (correlation, noise-corrected) |
 
 **The scale.** Per dataset and metric, shuffled profiles score 0, no denoising (the training
 counts as they are) 0.5 (the red line on each bar) and the held-out counts 1. The held-out counts'
 score is a ceiling no method can reach, as they also match their own sampling noise; what matters
-is how far a method gets above no denoising. The overall score is the mean of the six metrics; an
+is how far a method gets above no denoising. The overall score is the mean of the seven metrics; an
 assay's the same over its datasets.
 
 **The marks.** As on the OpenProblems leaderboards (funkyheatmap's "funkyrect"), a score is a
