@@ -540,6 +540,23 @@ def poisson_deviance(y_pred, y_true, eps=1e-6):
   return poisson_nll(y_pred, y_true, eps) - poisson_nll(y_true, y_true, eps)
 
 
+def nb_nll(y_pred, y_true, phi, eps=1e-6):
+  """Mean negative-binomial negative log likelihood (up to terms free of y_pred) of y_true given mean
+  y_pred and overdispersion phi (variance mu + phi mu^2; an array broadcastable to y_true).
+
+  Per element (y + 1/phi) log(1 + phi mu) - y log(mu); for phi -> 0 this is mu - y log(mu), so with
+  phi = 0 it equals `poisson_nll`.
+  """
+  mu = np.asarray(y_pred, dtype=np.float64)
+  y = np.asarray(y_true, dtype=np.float64)
+  phi = np.broadcast_to(np.asarray(phi, dtype=np.float64), y.shape)
+  small = phi < 1e-8
+  ph = np.where(small, 1.0, phi)
+  nb = (y + 1.0 / ph) * np.log1p(ph * mu) - y * np.log(mu + eps)
+  # the 1/phi log(1 + phi mu) term loses precision for tiny phi: use its Poisson limit there
+  return float(np.mean(np.where(small, mu - y * np.log(mu + eps), nb)))
+
+
 def relative_improvement(loss_method, loss_baseline):
   """Fraction of the baseline's loss removed by the method: 1 - loss_method / loss_baseline.
 
@@ -652,7 +669,7 @@ def score_json(solution, prediction, metric_ids, metric_values):
 # cell-cell geometry
 # ---------------------------------------------------------------------------
 
-def geometry_reference(test, train, n_genes=2000, max_obs=5000, seed=0):
+def geometry_reference(test, train, n_genes=2000, max_obs=5000, seed=0, test_var=None):
   """The held-out side of `geometry_correlation`, computed once per dataset.
 
   The held-out counts y are scaled to the same depth with factors from the training depth
@@ -664,13 +681,16 @@ def geometry_reference(test, train, n_genes=2000, max_obs=5000, seed=0):
   noise still inflates the sum of squares of G; its expected excess, sum_j over each pair
   (v_ij z_kj^2 + z_ij^2 v_kj - v_ij v_kj) with v_ij = s_i^2 y_ij / m_j the estimated noise
   variance of z_ij, is subtracted. Datasets with more than `max_obs` observations are scored on
-  a random subset of `max_obs` of them, to keep the (n_obs x n_obs) matrices small.
+  a random subset of `max_obs` of them, to keep the (n_obs x n_obs) matrices small. `test_var`
+  (experimental, same shape as `test`) replaces the Poisson estimate y_ij of the held-out counts'
+  noise variance, e.g. by the negative-binomial y + phi y (y - 1).
   """
   n_obs = test.shape[0]
   cells = np.arange(n_obs)
   if n_obs > max_obs:
     cells = np.sort(np.random.default_rng(seed).choice(n_obs, max_obs, replace=False))
   test, train = to_dense(test[cells]), to_dense(train[cells])
+  test_var = test if test_var is None else to_dense(test_var[cells])
   lib = np.maximum(train.sum(axis=1), 1)
   s = (lib.mean() / lib)[:, None]
   gm = (test * s).mean(axis=0)
@@ -679,7 +699,7 @@ def geometry_reference(test, train, n_genes=2000, max_obs=5000, seed=0):
     genes = genes[np.argsort(-gm[genes], kind="stable")[:n_genes]]
   w = 1.0 / gm[genes]
   z = (test[:, genes] * s - gm[genes]) * np.sqrt(w)
-  v = s ** 2 * test[:, genes] * w
+  v = s ** 2 * test_var[:, genes] * w
   gram = z @ z.T
   z2 = z ** 2
   noise = v @ z2.T + z2 @ v.T - v @ v.T
