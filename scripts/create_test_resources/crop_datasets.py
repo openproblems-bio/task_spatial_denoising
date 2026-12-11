@@ -9,7 +9,8 @@ section are kept (sections with fewer cells are kept whole). AnnData artifacts a
 only the coordinates, the section and label columns and the kept rows of the counts. For
 SpatialData artifacts, the table (`table`, default "table") is read, and the dataset metadata comes
 from the attributes of the store. Per dataset, `layer` (default "counts") names the counts and
-`label_column` (default "cell_type") the cell type labels, if any. Each crop is written to
+`label_column` (default "cell_type") the cell type labels, if any, and `extra_layers` (default none)
+further layers to keep in the crop (e.g. `true_mu`, the true expression of a simulation). Each crop is written to
 `resources_test/common/cropped/<id>_<section>/dataset.h5ad`, or, for a SpatialData artifact with
 molecule positions (`points/transcripts`, e.g. Xenium), to `dataset.spatialdata.zarr` with the
 table and the molecules of the crop: those of the kept cells, and those in no cell that lie within
@@ -167,7 +168,8 @@ for spec in CONFIG["datasets"]:
         obs["cell_type"] = cell_type[idx]
       if has_points:
         obs["cell_id"] = all_cell_ids[idx]
-      crop = ad.AnnData(layers={"counts": counts}, obs=obs, obsm={"spatial": coords[idx]})
+      extra = {name: acc.layers[name][idx] for name in spec.get("extra_layers", [])}
+      crop = ad.AnnData(layers={"counts": counts, **extra}, obs=obs, obsm={"spatial": coords[idx]})
       crop.obs_names = [f"cell_{i}" for i in idx]
       crop.var_names = var_names
       crop.uns.update(uns)
