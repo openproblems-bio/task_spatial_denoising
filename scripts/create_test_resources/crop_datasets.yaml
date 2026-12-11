@@ -99,10 +99,20 @@ datasets:
     uid: T6l6N9XFcxj3qRa40002
     assay: Visium
     label_column: spatial_domain
+  - id: greenwald2024_glioblastoma_zh881t1
+    uid: 0kD8cl0ZYc4Yjiac0001
+    assay: Visium
+    label_column: spatial_domain
   - id: xenium_human_kidney
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna
+  # Visium HD (SPAC-seq mouse lung metastasis CRISPR screen, 3 mice; segmented cells, 2,000 genes),
+  # hackathon/spatial_perturbation/spac_seq.anndata.zarr; one crop per mouse
+  - id: visiumhd_mouse_lung_metastasis
+    uid: OMolcBz70V1z2Yly0002
+    assay: Visium HD
+    section_column: section_id
   # datasets of the STAGATE paper (docs/dataset_provenance.md section 2.3)
   - id: visium_human_dlpfc
     uid: ThYtD0vscGR9FMpP0001  # hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr, 12 sections, layer labels
