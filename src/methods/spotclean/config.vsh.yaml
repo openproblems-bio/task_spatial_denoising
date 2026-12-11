@@ -58,6 +58,9 @@ engines:
   - type: docker
     image: openproblems/base_r:1
     setup:
+      # an optimised BLAS: the EM multiplies dense spot-by-spot matrices
+      - type: apt
+        packages: [libopenblas0-pthread]
       - type: r
         bioc: [SpotClean]
         cran: [Matrix]
