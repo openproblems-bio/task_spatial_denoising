@@ -59,20 +59,29 @@ benchmark weaker than one at full size; rankings may change at full size.
   on a dataset only loses that dataset (the leaderboard shows the mean over the datasets it has).
 
 **Summary.**
-- Reconstruction: SAVER 0.61, MAGIC 0.55, biPCA 0.55, MAGIC (approximate) 0.55, ALRA without
-  rescaling 0.54; no denoising 0.53. Spillover removal: SAVER 0.59, MAGIC 0.55, MAGIC (approximate)
-  0.54, biPCA 0.54, Sanity 0.53; no denoising 0.52.
-- Most methods gain on MCV but lose on spatial contrast and cell-cell geometry, where smoothing
-  makes neighbouring or similar cells too alike; SAVER is the only method well above no denoising
-  on the contrast metrics.
+- Reconstruction: SAVER 0.69, biPCA 0.67, MAGIC (approximate) 0.67, MAGIC 0.67, expression kNN
+  smoothing 0.62, DCA 0.62; no denoising 0.53. Spillover removal: SAVER 0.68, MAGIC (approximate)
+  0.66, MAGIC 0.66, biPCA 0.65, Sanity 0.64; no denoising 0.52.
+- The contrast metrics are the calibration slope since 11 December
+  ([docs/contrast_metrics.md](../../docs/contrast_metrics.md)): whether a method shrinks the noisy
+  observed contrast to its true size. Most denoisers do so well (SAVER 0.96, MAGIC and biPCA about
+  0.9, slightly over-smoothed). Spatial kNN smoothing with 10 or 15 neighbours shrinks it far too
+  much (0.18-0.37). DenoIST and Proseg stay near no denoising. Most methods still lose on cell-cell
+  geometry, where smoothing makes similar cells too alike. With the earlier noise-corrected
+  correlation, SAVER was the only method well above no denoising on contrast; the overall scores
+  were lower (SAVER 0.61) and the order in the middle differed. Proseg dropped from 7th to 14th of 22
+  in reconstruction, and expression kNN smoothing rose from 11th to 5th.
 - DenoIST at cell centroids and Proseg change little on datasets without molecule positions
   (Proseg returns the training counts there), so they sit near no denoising. With positions,
   DenoIST removes 13-38% of the counts on the five CosMx sections with positions and 26-41% on
   the Xenium datasets; Proseg removes net 21-42% on CosMx.
-- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 1,208 of
-  1,214 cases (ties counted as holding); the exceptions are own-marker retention on one glioblastoma crop and two DLPFC
-  sections (both boards), and cell-cell geometry on one Spatial Transcriptomics section with
-  spillover.
+- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 1,205 of
+  1,214 cases (ties counted as holding). The exceptions: own-marker retention on one glioblastoma
+  crop and two DLPFC sections (both boards); cell-cell geometry on one Spatial Transcriptomics
+  section with spillover; and the two contrast slopes on that section and the spatial slope on the
+  MERFISH whole-brain section with spillover. On these low-depth sections the held-out counts,
+  normalised by their own few molecules, are a noisy contrast; the slope's ideal is the true size
+  ($\beta = 1$), not the held-out counts.
 
 ## Reconstruction
 
@@ -105,9 +114,9 @@ sequencing subset only. Overall scores (reconstruction):
 
 | Subset | Top methods | No denoising | DenoIST (molecules / centroids) | Proseg |
 |---|---|---|---|---|
-| Imaging | SAVER 0.61, scVI 0.59, biPCA 0.56, MAGIC 0.56 | 0.51 | 0.36 / 0.48 | 0.50 |
-| Sequencing | SAVER 0.61, MAGIC 0.55, biPCA 0.55, ALRA without rescaling 0.54 | 0.54 | 0.54 / 0.54 | 0.54 |
-| With molecule positions | SAVER 0.61, scVI 0.60, biPCA 0.56, MAGIC 0.56 | 0.51 | 0.31 / 0.48 | 0.50 |
+| Imaging | biPCA 0.69, SAVER 0.68, scVI 0.67, MAGIC (approximate) 0.66 | 0.51 | 0.35 / 0.48 | 0.50 |
+| Sequencing | SAVER 0.70, MAGIC (approximate) 0.68, MAGIC 0.68, biPCA 0.66 | 0.54 | 0.54 / 0.54 | 0.54 |
+| With molecule positions | biPCA 0.69, SAVER 0.68, scVI 0.67, MAGIC (approximate) 0.66 | 0.51 | 0.30 / 0.48 | 0.49 |
 
 On the datasets with molecule positions, where DenoIST and Proseg use them, both score below no
 denoising: DenoIST removes 13-41% of the counts, which costs it on MCV, and neither gains on the
@@ -135,7 +144,7 @@ The other five metrics are unchanged. A method that keeps the background predict
 |---|---|
 | Controls: held-out < no denoising < shuffled (distance to the ideal) | holds on 26 of 26 for both metrics |
 | Rank agreement with the ordinary MCV, method means (MCV / 15 neighbours) | Spearman 1.000 / 0.985 (reconstruction), 0.999 / 0.985 (spillover) |
-| Overall board rank, all seven metrics | Spearman 0.999 (reconstruction), 0.997 (spillover). 2 and 6 of 22 methods move, each by one place |
+| Overall board rank, all seven metrics | Spearman 0.999 (reconstruction), 0.999 (spillover). 2 of 22 methods move on each board, each by one place |
 
 Rankings hardly change on these Xenium datasets, because their background is small: 0.0004 to 0.011 false molecules per gene and cell, against 0.5 to 1.3 molecules per gene and cell.
 
@@ -164,7 +173,7 @@ an independent sample of the same cell, as molecular cross-validation does:
 |---|---|
 | MCV Poisson | its predicted counts (Poisson loss) |
 | MCV, 15 neighbours | the same after pooling it with its 14 nearest neighbours |
-| Spatial contrast | its difference from its 10 nearest neighbours (correlation, noise-corrected), on profiles normalised to the same depth per cell |
+| Spatial contrast | its difference from its 10 nearest neighbours, on profiles normalised to the same depth per cell: the calibration slope $\beta = \sum PT / \sum P^2$ of the predicted ($P$) against the held-out ($T$) differences, distance $\lvert\log\beta\rvert$; 1 is the true size, blue too small (smoothed), orange too large (noise kept) ([docs/contrast_metrics.md](../../docs/contrast_metrics.md)) |
 | Within-type contrast | the same against neighbours of its own type |
 | Marker leakage | at a cell-type boundary, its share of other types' markers |
 | Own-marker retention | at a cell-type boundary, its amount of its own type's markers |
@@ -174,7 +183,10 @@ an independent sample of the same cell, as molecular cross-validation does:
 counts as they are) 0.5 (the red line on each bar) and the held-out counts 1. The held-out counts'
 score is a ceiling no method can reach, as they also match their own sampling noise; what matters
 is how far a method gets above no denoising. The overall score is the mean of the seven metrics; an
-assay's the same over its datasets.
+assay's the same over its datasets. For the two contrast metrics, the ideal is the true size of the contrast
+($\beta = 1$), not the held-out counts. Scored as a prediction, the held-out counts are normalised
+by their own small depth, so their slope is mostly a little below 1 (median 0.96). They score about
+0.95 there, and below no denoising on two low-depth spillover datasets.
 
 **The marks.** As on the OpenProblems leaderboards (funkyheatmap's "funkyrect"), a score is a
 circle that grows with it up to 0.8, then a square whose corners get sharper up to 1. Each board
@@ -183,7 +195,9 @@ mark is no denoising (0.5) and scores below it are a small ×, so the difference
 above no denoising are easier to see.
 
 **Colour.** For the marker metrics, blue means a method has, on average, fewer foreign or own
-markers than the held-out counts (removed), orange more (leakage added, own markers inflated).
+markers than the held-out counts (removed), orange more (leakage added, own markers inflated). For the contrast metrics, blue means the predicted
+contrast is smaller than the true one ($\beta > 1$: over-smoothed), orange larger ($\beta < 1$:
+noise kept or exaggerated).
 
 **The controls.** No denoising: the training counts. Held-out counts: the target itself. Observed
 counts: training plus held-out, so they contain the target. Shuffled: profiles given to the wrong

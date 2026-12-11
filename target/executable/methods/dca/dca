@@ -455,9 +455,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods dca"
-LABEL org.opencontainers.image.created="2026-12-11T18:40:10Z"
+LABEL org.opencontainers.image.created="2026-12-11T18:42:52Z"
 LABEL org.opencontainers.image.source="https://github.com/theislab/dca"
-LABEL org.opencontainers.image.revision="66ef722a912ccc40c9d5908ea2b4d6edc11516f6"
+LABEL org.opencontainers.image.revision="8b487577764e9db327f89b0e0ec24229531dd3e5"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

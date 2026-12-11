@@ -71,7 +71,9 @@ relative to no denoising: 0 is no better than leaving the training counts alone,
 correlations (higher is better). The leaderboards use the seven metrics marked ✓, scored by
 `scripts/run_benchmark/score_boards.py` cell by cell against the held-out molecules: MCV per cell
 and pooled over 15 neighbours, spatial and within-type contrast on profiles normalised to the same
-depth per cell (so differences in depth between neighbours don't count), and the marker metrics as
+depth per cell (so differences in depth between neighbours don't count) as the calibration slope of
+the predicted against the held-out contrast, which needs no noise correction
+([docs/contrast_metrics.md](docs/contrast_metrics.md)), and the marker metrics as
 each boundary cell's share of other types' markers and amount of its own, compared with its
 held-out counts. Molecular cross-validation counts twice, so that its variants don't outweigh the
 other questions.
@@ -211,8 +213,10 @@ molecules leaking into its neighbours (0 to 40%). The true expression per cell a
 exactly from the simulation's parameters. The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md)
 are the main boards' figure and seven metrics with that true expression as the truth, with the
 leakage levels as columns (3 seeds each). On the same simulations, the held-out metrics rank the
-methods much as the truth does (Spearman 0.83 reconstruction, 0.78 spillover; per metric 0.27 for
-within-type contrast to 0.98 for MCV Poisson).
+methods much as the truth does (Spearman 0.97 on both boards; per metric 0.80 for within-type
+contrast to 0.98 for MCV Poisson), and the real-data boards rank them similarly too (0.86 and 0.85).
+That agreement was 0.83 and 0.78 (0.62 and 0.64 on real data) before the contrast metrics became the
+calibration slope ([docs/contrast_metrics.md](docs/contrast_metrics.md)).
 
 [![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
 
