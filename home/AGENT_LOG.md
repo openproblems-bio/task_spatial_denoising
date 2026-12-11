@@ -31,6 +31,8 @@ Brief: ~/HANDOFF3.md. Runner deadline 2026-12-12T12:00Z.
   of ~/runs/bigrun* with the same splits, new run dirs under ~/runs/bigrun*, fold into every board + README methods table. Backup loop (tmux backup) must not be stopped.
   Leave Nextflow capacity for h_sims when it asks (~/work/STATUS_h_sims.md). B: no more work wanted.
 
+- 20:30 UTC: load 63. The lead's fold shards, bigrun4sim and the backup are all running. Avoid starting more heavy jobs until the load is < 40. I told h_sims to skip the Nextflow metric tasks (--metrics_include mcv).
+
 ## Status
 - 15:48 Session start. Plan: A1 wording (quick PR), A2 datasets via helper agent, B noise-aware board.
 
@@ -97,6 +99,11 @@ Brief: ~/HANDOFF3.md. Runner deadline 2026-12-12T12:00Z.
   (methods table!). h_sims uses ~/runs/bigrun4sim (excluded by bigrun4[a-z] glob); messaged h-sims-98 to coordinate simulated_truth/ edits.
 - 19:25 h-sims-98 reply: I go first on the kidney simulated_truth boards; they rebase later. If their branch more-simulations is merged before my
   fold, add `--truth-columns leakage` to the --truth true_mu call in fold_f.sh (their default columns become simulator/base). Progress: sparc/decontx 142/228, sedr 41/228.
+- 19:44 sparc, decontx (bigrun4f) and sedr (bigrun4g): 228/228 each, no failures. Killed their Nextflow sessions (metric tasks only).
+  Final fold running: tmux foldf -> ~/bigrun2/fold_f1 (fold_f.sh, main at 8003706). SpotClean PR #103 in checks; after merge: RUN=bigrun4h METHODS=spotclean, refold.
+- 19:55 SpotClean merged (#103). Stopped fold_f1 (partial) to fold once with all four: RUN=bigrun4h METHODS=spotclean (tmux f4h). Then run
+  `tmux new -d -s foldf "~/bigrun2/fold_f.sh ~/bigrun2/fold_f2 > ~/bigrun2/fold_f2.log 2>&1"` (~1 h), copy into results/latest (+ simulated_truth/, negcontrol files), READMEs.
+- 20:02 spotclean 228/228. FINAL FOLD running: tmux foldf -> ~/bigrun2/fold_f2 (main bae49c7; --truth-columns not needed yet).
 - Remaining: bigrun3s finishes -> fold seeds 2/3 into simulated_truth? (optional) + fold the 4 xenium datasets (rep2/3, lung_fibrosis, renal) into main boards;
   then batch bigrun3t (st_human_melanoma, cosmx_human_liver) and fold; update READMEs (dataset count, assays). in score_boards.py; run new datasets in batches as they land (~/bigrun tooling, new RUN dirs bigrun3*).
 
