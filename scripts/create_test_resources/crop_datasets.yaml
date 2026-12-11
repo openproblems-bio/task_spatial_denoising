@@ -106,6 +106,13 @@ datasets:
   - id: xenium_human_breast_cancer
     # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
     # Xenium breast cancer section (Janesick et al. 2023) with molecule positions
-    # (scripts/create_resources/xenium_breast_transcripts.py)
+    # (scripts/create_resources/xenium_transcripts.py --dataset breast)
     uid: NVjWMDVS5tktgT4U0000
     assay: Xenium
+  - id: xenium_human_lung_cancer
+    # hackathon/spatial_denoising/xenium_human_lung_cancer.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium lung cancer preview section (multimodal segmentation; used by Proseg) with molecule
+    # positions (scripts/create_resources/xenium_transcripts.py --dataset lung)
+    uid: rN3S4cbqWNNCBmWz0000
+    assay: Xenium
+    label_column: cluster_10x
