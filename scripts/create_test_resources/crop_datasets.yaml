@@ -148,6 +148,11 @@ datasets:
     uid: GztNAnCEoiAi9ga80000  # sections B06_E1 (wild type) and N06_D2 (App NL-G-F), 12 months
     assay: Spatial Transcriptomics
     section_column: section_id
+  # scripts/create_resources/st_human_melanoma.py: Thrane et al. 2018, Zenodo 8215682 (CC BY 4.0)
+  - id: st_human_melanoma
+    uid: KVEiVTKb4npBCrj90000  # 4 patients x 2 replicate sections (mel<p>_rep<r>), the MIST melanoma data
+    assay: Spatial Transcriptomics
+    section_column: section_id
   - id: xenium_human_breast_cancer
     # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
     # Xenium breast cancer section (Janesick et al. 2023) with molecule positions

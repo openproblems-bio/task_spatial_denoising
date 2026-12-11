@@ -61,7 +61,7 @@ echo "$DATASETS"
 # same tissue (REPLICATE_GROUPS, prefixes of the crop names) get the other sections' crops as
 # --replicates, and their solutions a replicate prior (docs/replicate_heldout_target.md). The split
 # and the default scores do not change; score_boards.py uses the prior with HELDOUT_TARGET=replicate.
-REPLICATE_GROUPS="${REPLICATE_GROUPS:-cosmx_colorectal_cancer merfish_mouse_brain greenwald2024_glioblastoma spamosaic_human_tonsil spamosaic_human_lymph_node visium_human_dlpfc visium_human_breast_cancer_block_a}"
+REPLICATE_GROUPS="${REPLICATE_GROUPS:-cosmx_colorectal_cancer merfish_mouse_brain greenwald2024_glioblastoma spamosaic_human_tonsil spamosaic_human_lymph_node visium_human_dlpfc visium_human_breast_cancer_block_a st_human_melanoma_mel1 st_human_melanoma_mel2 st_human_melanoma_mel3 st_human_melanoma_mel4}"
 replicates_of() {
   local crop group others
   crop="$(basename "$(dirname "$1")")"
