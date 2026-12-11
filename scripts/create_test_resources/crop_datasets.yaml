@@ -307,3 +307,150 @@ datasets:
   - id: starmap_mouse_visual_cortex
     uid: GPsP6FMhe1wJcaAI0000  # hackathon/spatial_denoising/starmap_mouse_visual_cortex.anndata.zarr, 1,207 cells, kept whole
     assay: STARmap
+  # STpuppeteer simulations (public commit d2110ff) on the real cells of six imaging crops, leakage 0, 10, 20% (molecules
+  # moved to neighbours), seeds 1-2, true expression in layers['true_mu'] (scripts/create_resources/stpuppeteer_tissues.py);
+  # assay: the base dataset's
+  - id: stpuppeteer_cosmx_colorectal_leak00_seed1
+    uid: GE8d4Fm6rAnED2430000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak00_seed2
+    uid: Ov1rnWQkIqamVDOs0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak10_seed1
+    uid: PJHANzOA2JYhiGqO0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak10_seed2
+    uid: mAvrgC7Igz33EHub0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak20_seed1
+    uid: e2J4pAmYmQRzJ9uZ0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak20_seed2
+    uid: HJhPUkSOVpBKZJra0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak00_seed1
+    uid: 4WxUtZeJAswpxt1Q0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak00_seed2
+    uid: 0JnPyoWRztSLE1qS0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak10_seed1
+    uid: Rz5qpzYq8GSyQCe00000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak10_seed2
+    uid: rGFoOokjMAQ92NfN0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak20_seed1
+    uid: GwX92WfRW42pnpyg0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak20_seed2
+    uid: dPEC9fK4jDGa3qCX0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak00_seed1
+    uid: OPN8gr9eRTBftF4T0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak00_seed2
+    uid: Ws7Ti2leGELbnTG10000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak10_seed1
+    uid: izlkzWIYSP7jEPS40000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak10_seed2
+    uid: 5XWg2OdhwCCzhl6V0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak20_seed1
+    uid: BuKYRHMYhYKJZdwH0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak20_seed2
+    uid: 6vJxMqKKTQUvPAWS0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak00_seed1
+    uid: 4IwqyZLGHTryd4nD0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak00_seed2
+    uid: GNP2taY0AtKZprUp0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak10_seed1
+    uid: VnZDkopP8aqtNkmb0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak10_seed2
+    uid: KX3pj5s6VbYcXNej0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak20_seed1
+    uid: s28uXsROvlYVi3oA0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak20_seed2
+    uid: LL4JN20WZ5KPHEZU0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak00_seed1
+    uid: RPhrlhEJCi3GoKCx0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak00_seed2
+    uid: ObYXy59K2boUt52K0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak10_seed1
+    uid: 3a2KFCRW2KvOu9OC0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak10_seed2
+    uid: VOpoJ0A889NOM43r0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak20_seed1
+    uid: hutgxrTCfhkJkoeb0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak20_seed2
+    uid: ItvB7i5DvyjpPoaD0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak00_seed1
+    uid: zlyrORwnbB6yf6Ph0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak00_seed2
+    uid: oQevYCGPGcNKlvzy0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak10_seed1
+    uid: qQh7qgaVTRNsRFOU0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak10_seed2
+    uid: ZQLtlVmPmjHLJ2cL0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak20_seed1
+    uid: Ubeic09B2UAgoqvJ0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak20_seed2
+    uid: MhoAPbRBRpQeYxwk0000
+    assay: Xenium
+    extra_layers: [true_mu]
