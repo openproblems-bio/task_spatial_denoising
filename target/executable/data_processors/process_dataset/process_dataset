@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-11T21:27:04Z"
+LABEL org.opencontainers.image.created="2026-12-11T22:04:29Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="a4ccb682312799256f139621c230f8978bd23471"
+LABEL org.opencontainers.image.revision="def2f6a9a312082108a43a2ee21a24ef1aa97a85"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
