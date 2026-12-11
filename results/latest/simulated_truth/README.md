@@ -1,4 +1,4 @@
-# Experimental boards: scores against the true expression (STpuppeteer simulations)
+# Boards against the true expression (STpuppeteer simulations)
 
 **Data.** STpuppeteer simulations on the Xenium kidney crop (`stpuppeteer_kidney_leak<L>_seed<s>`):
 leakage L = 0, 5, 10, 20 and 40% of each cell's molecules counted in a neighbour, seeds 1-3, each
