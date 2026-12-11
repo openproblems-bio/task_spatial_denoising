@@ -88,7 +88,27 @@ in [`provenance/lamin_transforms/`](provenance/lamin_transforms/).
 | `xenium_human_kidney` | Xenium (405 genes + 27 proteins), with molecule positions | 10x Genomics example dataset [Xenium Protein FFPE Human Renal Carcinoma](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma), CC BY 4.0 | `Bt2CAJ8H4ZpqR6tE0003`, `hackathon/multimodal_niche_detection/Xenium_V1_Human_Kidney_FFPE.crop.spatialdata.zarr` (a crop of x 5,850-6,650, y 0-800 µm, 3,855 cells, with the transcripts) | built by `scripts/build_rcc_spatialdata.py` (M. Pasen, not public); uploaded by transform `NtmgkxOUCxex0001` (`upload_rcc_to_lamin.py`, copy in `provenance/lamin_transforms/`) |
 | `cosmx_colorectal_cancer` with molecule positions (the crops use it) | CosMx SMI | as above; molecule positions from the authors' Napari bundles, Zenodo [15552301](https://doi.org/10.5281/zenodo.15552301) (slide 23: sections 231, 232), [17927477](https://doi.org/10.5281/zenodo.17927477) (slide 24: 242), [15555405](https://doi.org/10.5281/zenodo.15555405) (slide 22: 221), [15556207](https://doi.org/10.5281/zenodo.15556207) (slide 21: 210), and FOV positions from [15550908](https://doi.org/10.5281/zenodo.15550908); CC BY 4.0. Section 120 has no positions: its file (15585754, `12-targets.hdf5.gz`) is truncated on Zenodo | `vuDSjWB02UK0RMsX0001`, `hackathon/spatial_denoising/cosmx_colorectal_cancer_molecules.spatialdata.zarr` | [`scripts/create_resources/cosmx_colorectal_transcripts.py`](../scripts/create_resources/cosmx_colorectal_transcripts.py): table of `4KawUGShluIXdEDl0000` plus `points/transcripts` (the 2,000 genes, molecules outside cells kept, positions in µm). All table cells of the 5 sections matched (91-95% with identical counts); negative probes and false codes dropped (slide 23: 0.49 M and 0.84 M of 350 M molecules) |
 
-### 2.3 Imaging datasets with molecule positions (resolVI and Proseg papers)
+### 2.3 Datasets of the STAGATE paper
+
+The spatial datasets used by STAGATE (Dong & Zhang 2022, *Nat Commun*,
+[10.1038/s41467-022-29439-6](https://doi.org/10.1038/s41467-022-29439-6)). Uploaded with
+`scripts/upload_dataset.py` under `hackathon/spatial_denoising/`.
+
+| Id (sections) | Assay | Source (paper, data, licence) | LaminDB uid | Code that made the file | Size |
+|---|---|---|---|---|---|
+| `visium_human_dlpfc` (12 sections, 3 donors; `section_id`) | Visium | Maynard et al. 2021, *Nat Neurosci*, [10.1038/s41593-020-00787-0](https://doi.org/10.1038/s41593-020-00787-0) (spatialLIBD). Filtered count matrices from the spatialLIBD S3 bucket (`https://spatial-dlpfc.s3.us-east-2.amazonaws.com/h5/<sample>_filtered_feature_bc_matrix.h5`); spot positions, scale factors and the manual layer annotation (`10X/barcode_level_layer_map.tsv`) from [LieberInstitute/HumanPilot](https://github.com/LieberInstitute/HumanPilot), Artistic-2.0 | `ThYtD0vscGR9FMpP0001` | [`scripts/create_resources/convert_dlpfc.py`](../scripts/create_resources/convert_dlpfc.py): raw UMI counts, all genes with counts, spots with a layer label (L1-L6, WM) in `obs['cell_type']` (352 unlabelled spots dropped, as in STAGATE), duplicated gene symbols made unique, coordinates in µm (full-resolution pixels x 55 µm / spot diameter) | 47,329 spots x 25,595 genes |
+| `slideseqv2_mouse_hippocampus` (1) | Slide-seqV2 | Stickels et al. 2021, *Nat Biotechnol*, [10.1038/s41587-020-0739-1](https://doi.org/10.1038/s41587-020-0739-1); puck 200115_08 of [SCP815](https://singlecell.broadinstitute.org/single_cell/study/SCP815). Files `Slide-seqV2_stickels2020highly_stickels2021highly_Slide-seqV2_Mouse_Hippocampus_Puck_200115_08_data_whole.h5ad` (counts) and `Slide-seqV2_stickels2020highly_palla2021squidpy_Slide-seqV2_Mouse_Cortex_data_whole.h5ad` (the squidpy version of the same puck, for the labels) of Zenodo [10.5281/zenodo.12785822](https://doi.org/10.5281/zenodo.12785822). Single Cell Portal terms ("unrestricted public view, redistribution and reuse"), as the other SCP data of section 2.1 | `dGGvJRO1URfV0EEY0000` | [`scripts/create_resources/convert_stagate.py`](../scripts/create_resources/convert_stagate.py) `slideseqv2_mouse_hippocampus`: the 41,786 beads of the squidpy version (at least 100 counts, cropped to the tissue; same bead positions), its bead labels `cluster` (A. Goeva and E. Macosko, third-party, method not documented) as `cell_type`, all genes with counts; coordinates in the authors' bead units (about 0.65 µm, not stated), as the openproblems-bio/datasets loader `zenodo/slideseqv2/mouse_hippocampus_puck` | 41,786 beads x 23,217 genes |
+| `stereoseq_mouse_olfactory_bulb` (1), with molecule positions | Stereo-seq (cell bins) | Chen et al. 2022, *Cell*, [10.1016/j.cell.2022.04.003](https://doi.org/10.1016/j.cell.2022.04.003) (the adult mouse olfactory bulb section, "Dataset1_LiuLongQi_MouseOlfactoryBulb"); the copy STAGATE used, re-hosted by the SEDR authors in [JinmiaoChenLab/SEDR_analyses](https://github.com/JinmiaoChenLab/SEDR_analyses) (`data/Stero-seq.tar.gz`, `data/used_barcodes.txt`). **Licence not stated** (the repository has no licence; original data at CNGB, not checked) | `Xi6jjho01HA75hRs0000` | [`scripts/create_resources/convert_stagate.py`](../scripts/create_resources/convert_stagate.py) `stereoseq_mouse_olfactory_bulb`: the archive's `RNA_counts.tsv.gz` (the matrix STAGATE read) is not integer (values such as 1.5, totals below the molecule counts), so the counts are rebuilt from `Cell_GetExp_gene.txt` (UMI count per DNB, gene and segmented cell). The 19,109 cells of `used_barcodes.txt` (the in-tissue cells STAGATE used), cell centres from `position.tsv`, all genes with counts, coordinates in µm (500 nm DNB pitch). SpatialData store with `points/transcripts`: one point per UMI at its DNB, with `cell_id` (9.14 M; the counts per cell equal the table's). The file holds only DNBs inside segmented cells, so there are no molecules outside cells. No labels | 19,109 cells x 27,092 genes |
+
+Not added: the other datasets of the paper, the 10x Visium mouse brain sections (10x example data),
+Slide-seq (v1) mouse hippocampus (Rodriques et al. 2019) and STARmap mouse visual cortex (Wang et al.
+2018).
+
+The 12 DLPFC sections form a replicate group (`REPLICATE_GROUPS` in
+`scripts/run_benchmark/run_test_local.sh`): per donor, two pairs of directly adjacent sections, the
+pairs 300 µm apart.
+
+### 2.4 Imaging datasets with molecule positions (resolVI and Proseg papers)
 
 Datasets added for the methods that use molecule positions (Proseg, DenoIST) and those built for
 imaging data (resolVI). Each is a SpatialData store with `tables/table` (raw counts in
@@ -130,7 +150,7 @@ Not added (no licence that allows redistribution, or no access):
 Labels used (`label_column` in `crop_datasets.yaml`): the uploads' `cell_type` where present (for the
 Xenium breast cancer, the paper's supervised cell types), `cluster_10x` (10x graph-based clusters) for the Xenium lung cancer and mouse brain coronal section,
 `annotation` for the Stereo-seq mouse embryo, `spatial_domain` (expert or pathology regions, not cell
-types) for SpaMosaic and Greenwald, and the 10x clustering `cluster_10x_rna` for the kidney.
+types) for SpaMosaic and Greenwald, and the 10x clustering `cluster_10x_rna` for the kidney. The DLPFC `cell_type` holds the manual cortical layers (regions, not cell types).
 
 ## 3. How the crops are made
 
