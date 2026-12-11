@@ -143,7 +143,7 @@ runs it on all six, so a component that breaks on one assay fails in GitHub Acti
 | Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
 
 **The benchmark** uses those six plus crops of larger OpenProblems datasets in LaminDB: one crop
-of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 43 datasets in
+of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 79 datasets in
 all. The datasets to crop are listed in `scripts/create_test_resources/crop_datasets.yaml`;
 `crop_datasets.py` reads AnnData artifacts lazily (only the cells it keeps) and downloads only the
 table of SpatialData artifacts.
@@ -152,14 +152,28 @@ table of SpatialData artifacts.
 |---|---|---|
 | CosMx | human colorectal cancer (5 patients) | 6 sections |
 | MERFISH | mouse brain; human cortex (MTG) | 3 + 1 |
-| Xenium | human ovarian cancer (Prime 5K); human kidney | 1 + 1 |
+| Xenium | human ovarian cancer (Prime 5K); human kidney; human breast cancer; human lung cancer; mouse brain (2 sections) | 1 + 1 + 1 + 1 + 2 |
 | Slide-tags | human tonsil, human melanoma, mouse embryo | 3 |
-| Slide-seqV2 | mouse olfactory bulb | 1 |
-| Stereo-seq | mouse embryo, E9.5 to E16.5; Drosophila embryo | 8 + 1 |
+| Slide-seqV2 | mouse olfactory bulb; mouse hippocampus | 1 + 1 |
+| Stereo-seq | mouse embryo, E9.5 to E16.5; Drosophila embryo; mouse olfactory bulb | 8 + 1 + 1 |
 | DBiT-seq | mouse embryo E10 | 1 |
 | seqFISH | mouse organogenesis | 1 |
+| STARmap | mouse visual cortex | 1 |
 | Visium CytAssist | human tonsil and lymph node (SpaMosaic) | 6 sections |
-| Visium | human glioblastoma (Greenwald et al. 2024) | 4 sections |
+| Visium | human glioblastoma (Greenwald et al. 2024) | 5 sections |
+| Visium | human dorsolateral prefrontal cortex (DLPFC, spatialLIBD) | 12 sections |
+| Visium | 10x tumour datasets (breast, prostate, ovarian, glioblastoma, colorectal); mouse brain | 9 + 2 |
+| Visium HD | mouse lung metastasis (SPAC-seq, segmented cells) | 3 sections |
+| Spatial Transcriptomics | mouse brain (wild type and Alzheimer's model) | 2 sections |
+
+The datasets added on 11 December come from the LaminDB uploads of other hackathon teams (glioblastoma
+ZH881T1, Visium HD) and from the papers of the benchmarked methods: STAGATE (DLPFC, Slide-seqV2
+hippocampus, Stereo-seq olfactory bulb, Visium mouse brain, STARmap), MIST (10x Visium tumours, ST
+mouse brain), DenoIST (Xenium mouse brain) and resolVI and Proseg (Xenium with molecule positions).
+Molecule positions: all Xenium datasets, five of the six CosMx sections and the Stereo-seq olfactory
+bulb. Five STpuppeteer simulations on the Xenium kidney crop, with known leakage and true
+expression, are run separately for an experimental board (`results/latest/simulated_truth/`).
+
 
 The Zenodo datasets (Slide-tags, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH
 human cortex) are the sources of the `zenodo` loaders in openproblems-bio/datasets
@@ -185,10 +199,10 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
-Two leaderboards, from all methods on all 43 test datasets across 11 assays, each also with 20%
-simulated spillover (the six hosted test datasets, and 37 crops of LaminDB datasets: MERFISH,
+Two leaderboards, from all methods on all 79 test datasets across 14 assays, each also with 20%
+simulated spillover (the six hosted test datasets, and 73 crops of LaminDB datasets: MERFISH,
 Xenium, Visium, Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium
-Prime 5K, seqFISH), scored with `scripts/run_benchmark/score_boards.py`. The run used reduced
+Prime 5K, seqFISH, STARmap, Visium HD, Spatial Transcriptomics), scored with `scripts/run_benchmark/score_boards.py`. The run used reduced
 settings so that it fits in one evening on one machine: every dataset cut to 500 cells, DenoIST
 with one initialisation, and gene caps for DenoIST, MIST and SAVER (see
 [results/latest](results/latest/README.md)); rankings may differ at full size. On both, every
@@ -209,9 +223,15 @@ the methods saw them; the held-out molecules were not.
 
 [![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
 
+**Experimental: scores against a known truth.** On five STpuppeteer simulations of the Xenium kidney
+crop with known leakage (0 to 40%), the true expression per cell and gene is known, and methods are
+scored against it in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
+Method ranks there agree only moderately with the held-out boards (Spearman 0.5): methods that
+smooth cells towards similar cells score higher against the truth.
+
 ## Running the benchmark
 
-**Runs on all test datasets** (43 crops and hosted datasets, each also with simulated spillover)
+**Runs on all test datasets** (79 crops and hosted datasets, each also with simulated spillover)
 run on the team's cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
 more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
 method on all datasets.
@@ -283,7 +303,7 @@ SAVER, DenoIST and the other methods do not use a GPU either.
   rankings (rank correlation 0.99) but reorders spatial contrast (0.73): with the standard split, a
   cell's own overdispersion lands in both halves and favours methods that keep it. Should it be the
   default? A negative binomial loss ranks like the Poisson loss (0.99); a 50/50 split is untested.
-- **Datasets.** 43 test datasets across 11 assays, cropped to 2,500 cells per section so a run
+- **Datasets.** 79 test datasets across 14 assays, cropped to 2,500 cells per section so a run
   takes hours and can be iterated on. Methods rank differently on imaging and on spot- or
   bin-based assays, and the overall score weights each assay by its number of datasets (Stereo-seq
   has 9): average per assay, or rank the two kinds of data separately?
