@@ -140,6 +140,9 @@ meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summar
 obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
   obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
+# the expected false detections of one gene per cell, from negative controls (only for the metrics)
+if "negcontrol_background" in adata.obs:
+  obs_solution["negcontrol_background"] = adata.obs["negcontrol_background"].to_numpy(dtype=float)
 
 # cell types, for the metrics only: the dataset's labels, or clusters of the observed counts
 if par["obs_cell_type"] in adata.obs and adata.obs[par["obs_cell_type"]].notna().all():

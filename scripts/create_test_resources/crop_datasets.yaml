@@ -6,6 +6,11 @@
 # it has several sections, a column with the section of each cell (`section_column`). `label_column`
 # (default `cell_type`) names cell type labels, kept as `obs['cell_type']`. AnnData and SpatialData
 # artifacts both work (for SpatialData, the table named `table`).
+# `negative_controls` (imaging datasets that count them per cell): the obs columns of negative-control
+# probe molecules (`probe`) and of molecules of codes no gene uses (`code`: negative-control and
+# unassigned codewords, CosMx false codes), with the numbers of such species in the panel; the crop
+# keeps obs['negcontrol_background'] = sum(probe) / probe_species + sum(code) / code_species, the
+# expected false detections of one gene per cell (docs/background_mcv.md).
 
 n_obs: 2500
 
@@ -142,15 +147,18 @@ datasets:
   - id: xenium_mouse_brain_rep1
     uid: 8GgB2WDltDsOEvJ90000  # spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr
     assay: Xenium
+    negative_controls: {probe: [control_probe_counts], probe_species: 27, code: [control_codeword_counts], code_species: 41}
   # replicates 2 and 3 of the same 10x example dataset (CC BY 4.0), as loaded by openproblems-bio/datasets;
   # with rep1 and xenium_mouse_brain_coronal (same 248-gene panel) they form the replicate group
   # xenium_mouse_brain
   - id: xenium_mouse_brain_rep2
     uid: QpmnOKmJhMKKrAoT0000  # spatial/tenx_xenium/xenium/mouse_brain_rep2/dataset.spatialdata.zarr
     assay: Xenium
+    negative_controls: {probe: [control_probe_counts], probe_species: 27, code: [control_codeword_counts], code_species: 41}
   - id: xenium_mouse_brain_rep3
     uid: Tep8GBCt3VloV3u70000  # spatial/tenx_xenium/xenium/mouse_brain_rep3/dataset.spatialdata.zarr
     assay: Xenium
+    negative_controls: {probe: [control_probe_counts], probe_species: 27, code: [control_codeword_counts], code_species: 41}
   # Spatial Transcriptomics (ST) mouse brain sections used by MIST: Chen et al. 2020, GEO GSE152506;
   # scripts/create_resources/st_mouse_alzheimer.py
   - id: st_mouse_brain_alzheimer
@@ -169,6 +177,7 @@ datasets:
     uid: Gud5JKM4CwlKLabA0000
     assay: CosMx
     section_column: section_id
+    negative_controls: {probe: [n_neg_probe], probe_species: 10, code: [n_false_code], code_species: 187}
   - id: xenium_human_breast_cancer
     # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
     # Xenium breast cancer section (Janesick et al. 2023) with molecule positions
@@ -197,6 +206,7 @@ datasets:
     assay: Xenium
     section_column: section_id
     label_column: cluster_10x
+    negative_controls: {probe: [n_neg_control_probe], probe_species: 20, code: [n_neg_control_codeword, n_unassigned_codeword], code_species: 178}
   - id: xenium_human_renal_cancer
     # hackathon/spatial_denoising/xenium_human_renal_cancer.spatialdata.zarr: the clear-cell renal cell
     # carcinoma Xenium data of the Proseg paper (figshare 10.6084/m9.figshare.29886158), one region of each
@@ -205,6 +215,7 @@ datasets:
     uid: EqiyBBIPi2B1pMyd0000
     assay: Xenium
     section_column: section_id
+    negative_controls: {probe: [n_neg_control_probe], probe_species: 20, code: [n_neg_control_codeword, n_unassigned_codeword], code_species: 141}
   # STpuppeteer simulations on the Xenium kidney crop, with known leakage (0 to 40% of each cell's
   # molecules counted in a neighbour) and the true expression in layers['true_mu'], kept in the crop
   # for scripts/run_benchmark/score_simulated_truth.py (scripts/create_resources/stpuppeteer_leakage_truth.py)
