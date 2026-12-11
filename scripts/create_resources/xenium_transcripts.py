@@ -18,6 +18,13 @@ https://cf.10xgenomics.com/samples/xenium/2.0.0/Xenium_V1_humanLung_Cancer_FFPE/
 saved as `lung<suffix>`: `_cell_feature_matrix.h5`, `_cells.parquet`, `_transcripts.parquet`,
 `_analysis.tar.gz` (the 10x graph-based clusters, kept as `obs['cluster_10x']`; no cell types).
 
+`--dataset mouse_brain`: the 10x Genomics demo data "Fresh Frozen Mouse Brain for Xenium Explorer
+Demo" (one coronal section, 248 genes, Xenium Onboard Analysis 1.0.2, CC BY 4.0), the Xenium data of
+the resolVI paper. Files (prefix
+https://cf.10xgenomics.com/samples/xenium/1.0.2/Xenium_V1_FF_Mouse_Brain_Coronal/Xenium_V1_FF_Mouse_Brain_Coronal),
+saved as `brain<suffix>`, as for the lung. The resolVI cell types (Dryad 10.5061/dryad.z08kprrqd)
+could not be downloaded (Dryad needs a login), so the 10x graph-based clusters are kept instead.
+
 Processing:
 * Only the genes ("Gene Expression"); negative control probes, negative control, blank, unassigned
   and deprecated codewords are dropped from the table and from the molecules (their numbers are
@@ -45,15 +52,16 @@ import pandas as pd
 import scipy.sparse as sp
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--dataset", required=True, choices=["breast", "lung"])
+parser.add_argument("--dataset", required=True, choices=["breast", "lung", "mouse_brain"])
 parser.add_argument("--raw", required=True, help="directory with the downloaded files (see above)")
 parser.add_argument("--out", required=True)
 parser.add_argument("--n_cells", type=int, default=50_000)
 args = parser.parse_args()
 raw, out = Path(args.raw), Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
-prefix = {"breast": "rep1", "lung": "lung"}[args.dataset]
-DATASET_ID = {"breast": "xenium_human_breast_cancer", "lung": "xenium_human_lung_cancer"}[args.dataset]
+prefix = {"breast": "rep1", "lung": "lung", "mouse_brain": "brain"}[args.dataset]
+DATASET_ID = {"breast": "xenium_human_breast_cancer", "lung": "xenium_human_lung_cancer",
+              "mouse_brain": "xenium_mouse_brain_coronal"}[args.dataset]
 stats = {}
 
 # the table
@@ -118,6 +126,18 @@ if args.dataset == "breast":
       f"Nat Commun; CC BY 4.0). Counts of the {n_genes} genes from the cell_feature_matrix (controls dropped), cell "
       "centres in µm, the paper's supervised cell types (Fig. 1-5). " + common),
   })
+elif args.dataset == "mouse_brain":
+  adata.uns.update({
+    "dataset_name": "Xenium mouse brain coronal section",
+    "dataset_url": "https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-for-xenium-explorer-demo-1-standard",
+    "dataset_reference": "10.1038/s41592-026-03212-9",
+    "dataset_summary": f"Xenium ({n_genes} genes) fresh frozen mouse brain coronal section, with molecule positions.",
+    "dataset_description": (
+      "10x Genomics Xenium demo data, fresh frozen mouse brain, one coronal section (Xenium Onboard Analysis 1.0.2, "
+      "CC BY 4.0), the Xenium data of the resolVI paper (Ergen and Yosef 2026, Nat Methods; the reference). "
+      f"Counts of the {n_genes} genes from the cell_feature_matrix (controls dropped), cell centres in µm, the 10x "
+      "graph-based clusters in obs['cluster_10x'] (no cell types). " + common),
+  })
 else:
   adata.uns.update({
     "dataset_name": "Xenium human lung cancer",
@@ -130,7 +150,7 @@ else:
       f"Counts of the {n_genes} genes from the cell_feature_matrix (controls dropped), cell centres in µm, the 10x "
       "graph-based clusters in obs['cluster_10x'] (no cell types). " + common),
   })
-adata.uns.update({"dataset_id": DATASET_ID, "dataset_organism": "homo_sapiens"})
+adata.uns.update({"dataset_id": DATASET_ID, "dataset_organism": "mus_musculus" if args.dataset == "mouse_brain" else "homo_sapiens"})
 
 # the molecules
 tx = pd.read_parquet(raw / f"{prefix}_transcripts.parquet", columns=["cell_id", "feature_name", "x_location", "y_location", "qv"])
