@@ -107,6 +107,26 @@ datasets:
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna
+  - id: xenium_human_breast_cancer
+    # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium breast cancer section (Janesick et al. 2023) with molecule positions
+    # (scripts/create_resources/xenium_transcripts.py --dataset breast)
+    uid: NVjWMDVS5tktgT4U0000
+    assay: Xenium
+  - id: xenium_human_lung_cancer
+    # hackathon/spatial_denoising/xenium_human_lung_cancer.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium lung cancer preview section (multimodal segmentation; used by Proseg) with molecule
+    # positions (scripts/create_resources/xenium_transcripts.py --dataset lung)
+    uid: rN3S4cbqWNNCBmWz0000
+    assay: Xenium
+    label_column: cluster_10x
+  - id: xenium_mouse_brain_coronal
+    # hackathon/spatial_denoising/xenium_mouse_brain_coronal.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium mouse brain coronal section (the Xenium data of the resolVI paper) with molecule
+    # positions (scripts/create_resources/xenium_transcripts.py --dataset mouse_brain)
+    uid: 8HPjGWS0pxD8Y9JS0000
+    assay: Xenium
+    label_column: cluster_10x
   # Visium HD (SPAC-seq mouse lung metastasis CRISPR screen, 3 mice; segmented cells, 2,000 genes),
   # hackathon/spatial_perturbation/spac_seq.anndata.zarr; one crop per mouse
   - id: visiumhd_mouse_lung_metastasis
