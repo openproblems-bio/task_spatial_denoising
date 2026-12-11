@@ -104,7 +104,11 @@ The spatial datasets used by STAGATE (Dong & Zhang 2022, *Nat Commun*,
 | `visium_mouse_brain_sagittal_posterior` (1) | Visium (fresh frozen) | 10x Genomics example dataset [Mouse Brain Serial Section 1 (Sagittal-Posterior)](https://www.10xgenomics.com/datasets/mouse-brain-serial-section-1-sagittal-posterior-1-standard-1-1-0) (`V1_Mouse_Brain_Sagittal_Posterior`, Space Ranger 1.1.0), no paper; CC BY 4.0 | `iGW8pQfnTMq2pAdG0000` | as above | 3,355 spots x 21,363 genes |
 | `starmap_mouse_visual_cortex` (1) | STARmap (1,020 genes) | Wang et al. 2018, *Science*, [10.1126/science.aat5691](https://doi.org/10.1126/science.aat5691), experiment 20180505_BY3_1kgenes. The authors' Dropbox folder cited by STAGATE is deleted; the files STAGATE's tutorial reads (`STARmap_20180505_BY3_1k.h5ad` and `gt/Annotation_STARmap_20180505_BY3_1k.txt`) are re-hosted in Zenodo [10.5281/zenodo.10698912](https://doi.org/10.5281/zenodo.10698912) (X. M. Zhou), CC BY 4.0. That is the re-host's licence; the original data state none | `GPsP6FMhe1wJcaAI0000` | [`scripts/create_resources/convert_stagate.py`](../scripts/create_resources/convert_stagate.py) `starmap_mouse_visual_cortex`: integer counts as in the file (they match `Total_counts` of the annotation), the authors' cell types (`Annotation`, 16 types) as `cell_type`, the annotated layers (L1-L6, CC, HPC) as `layer`, coordinates as in the file (pixels, unit not stated). Smaller than a crop, so used whole | 1,207 cells x 1,020 genes |
 
-Not added yet: Slide-seq (v1) mouse hippocampus (Rodriques et al. 2019).
+Not added: Slide-seq (v1) mouse hippocampus (Rodriques et al. 2019, [SCP354](https://singlecell.broadinstitute.org/single_cell/study/SCP354),
+pucks 180528_20/22/23). Its files can only be downloaded with a Single Cell Portal login (the API
+returns 401 without one), no re-host was found on Zenodo, and its counts per bead are much lower than
+Slide-seqV2 (the STAGATE paper notes the low sensitivity), so it would add little beside
+`slideseqv2_mouse_hippocampus`.
 
 The 12 DLPFC sections form a replicate group (`REPLICATE_GROUPS` in
 `scripts/run_benchmark/run_test_local.sh`): per donor, two pairs of directly adjacent sections, the
