@@ -54,7 +54,12 @@ expression, and then between observations that are alike in expression.
 - spARC builds dense observation x observation matrices (the spatial adjacency and the powered
   diffusion operators, with `numpy.linalg.matrix_power`). Memory grows with $n^2$ (about 8 GB per
   matrix at 30,000 observations, several matrices at once) and time with $n^3$, so it does not scale
-  to datasets with hundreds of thousands of cells. It is fast on the test datasets.
+  to datasets with hundreds of thousands of cells. On the test datasets (500 observations) it
+  takes 10 to 20 seconds and less than 1 GB of memory.
+- The averaging happens on the log scale, so after the transform is undone the denoised library
+  sizes are smaller than the training ones: 70 to 85% of them on the test datasets (Visium mouse
+  brain 85%, Xenium kidney 76%, MERFISH mouse brain 68%, Slide-seqV2 72%, Stereo-seq 76%). The
+  `magic` component rescales the same way, but averages log proportions, which are close to linear.
 - An observation with no spatial neighbour that is also an expression neighbour has an empty row
   in the spatial graph; spARC then returns 0 for it.
 - Like MAGIC, the diffusion pulls observations towards their neighbourhood average and can blur
