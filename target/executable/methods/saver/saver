@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods saver"
-LABEL org.opencontainers.image.created="2026-12-10T19:50:54Z"
+LABEL org.opencontainers.image.created="2026-12-11T00:27:37Z"
 LABEL org.opencontainers.image.source="https://github.com/mohuangx/SAVER"
-LABEL org.opencontainers.image.revision="a3c79f192c3c4784e7d8b507c2c4c725c6c5cbf8"
+LABEL org.opencontainers.image.revision="c81dff592d16fd6ee7caff28d2792a19fe6703be"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
