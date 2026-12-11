@@ -1,6 +1,11 @@
 # Latest benchmark results
 
 
+**Update, 11 December (partial):** the boards now also include the first batch of datasets added
+on 11 December (glioblastoma ZH881T1 and three Visium HD mouse lung metastasis sections, each clean
+and with spillover: 94 datasets), run at the same settings from `main` at fc0aaa9. More batches follow;
+the text below still describes the 86-dataset run.
+
 **Run:** all methods on all 43 test datasets across 11 assays, each also with 20% simulated
 spillover (86 datasets), on the team's cloud machine, 10 to 11 December 2026 (`main` at 5a4abd4; settings in `scripts/run_benchmark/ci_paramsets.yaml`):
 the six test datasets hosted by OpenProblems and 37 crops of LaminDB datasets
