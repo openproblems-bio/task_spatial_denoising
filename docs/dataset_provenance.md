@@ -21,6 +21,8 @@ Sections:
 4. [Crops that could be made from datasets OpenProblems already loads](#4-crops-that-could-be-made-from-datasets-openproblems-already-loads)
 5. [Open problems](#5-open-problems)
 
+See also [Licence unclear](#licence-unclear).
+
 ## 1. The six hosted test datasets
 
 Listed in `info.test_resources` of `_viash.yaml`, downloaded by `scripts/sync_resources.sh` and run
@@ -200,6 +202,27 @@ Other datasets of the two papers:
   registration form and the page states no licence.
 - The DenoIST reproducibility record (Zenodo 10.5281/zenodo.17595028, CC BY 4.0) holds container
   images and DenoIST outputs of the lung data, no new input data.
+
+## Licence unclear
+
+Datasets whose source states no open licence, or whose licence comes only from a re-hosted copy.
+Without a stated licence, redistribution is not clearly allowed. They stay in the benchmark for
+now, listed here so that the user can decide whether they stay. No further datasets without a
+stated open licence are added.
+
+| Dataset (crops) | Licence situation | Added |
+|---|---|---|
+| `visiumhd_mouse_lung_metastasis` (3) | SPAC-seq data portal (spac.pku-genomics.org): no licence stated | 11 Dec |
+| `stereoseq_mouse_olfactory_bulb` (1) | copy in the JinmiaoChenLab/SEDR_analyses GitHub repository: no licence; the CNGB original not checked | 11 Dec |
+| `st_mouse_brain_alzheimer` (2) | GEO GSE152506: no licence stated | 11 Dec |
+| `starmap_mouse_visual_cortex` (1) | original (authors' Dropbox, deleted): none stated; CC BY 4.0 only on a third-party Zenodo copy (10.5281/zenodo.10698912) | 11 Dec |
+| `slideseqv2_mouse_hippocampus` (1) | Single Cell Portal terms (SCP815); file from Zenodo 12785822 (record CC BY 4.0) | 11 Dec |
+| `stpuppeteer_kidney_leak*_seed1` (5, experimental board only) | simulation: no licence stated; the base 10x Xenium data are CC BY 4.0 | 11 Dec |
+| `vannan2025_lung_xenium` (hosted test dataset) | GEO GSE250346: not stated (NOASSERTION in the openproblems-bio/datasets audit) | before |
+| `spatialsimbench_mobnew` (hosted test dataset) | figshare 10.6084/m9.figshare.26054188: none stated; original study not recorded | before |
+| `stereoseq_mouse_embryo` (8) | unknown provenance (section 5) | before |
+| `stereoseq_drosophila_embryo`, `dbitseq_mouse_embryo`, `seqfish_mouse_organogenesis` (1 each) | original not stated; files from Zenodo 12785822 (record CC BY 4.0) | before |
+| `slideseqv2_mouse_olfactory_bulb`, `slidetags_human_tonsil`, `slidetags_human_melanoma`, `slidetags_mouse_embryo`, `slidetags_human_cortex` (hosted) | Single Cell Portal terms of service; files from Zenodo 12785822 (record CC BY 4.0) | before |
 
 ## 3. How the crops are made
 
