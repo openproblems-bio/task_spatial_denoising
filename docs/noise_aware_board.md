@@ -207,3 +207,14 @@ What the evaluation does suggest:
 3. **Setting f needs a measurement of technical over-dispersion.** Examples: technical replicates
    of the same cells, or spike-ins. The negative-control counts of Xenium and CosMx measure only
    the additive background, which is negligible here.
+
+## Addendum: all three seeds
+
+With seeds 2 and 3 run as well (30 simulated datasets; phi for each seed from the other two), the
+default held-out board agrees with the truth at 0.51 (reconstruction) and 0.49 (spillover). The
+noise-aware board agrees at 0.66 and 0.65 (f = 0.5) and at 0.66 and 0.68 (f = 1). Per metric at
+f = 1 (reconstruction), MCV falls from 0.93 to 0.82, MCV over 15 neighbours from 0.80 to 0.76, and
+geometry stays at 0.55; the contrast metrics are undefined. The default board without its contrast
+metrics agrees at 0.74, better than any noise-aware board. The conclusion stands: the NB noise model
+does not bring the rankings closer to the truth, and dropping the contrast metrics accounts for the
+apparent gain.
