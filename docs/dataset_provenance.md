@@ -89,9 +89,69 @@ in [`provenance/lamin_transforms/`](provenance/lamin_transforms/).
 | `cosmx_colorectal_cancer` with molecule positions (the crops use it) | CosMx SMI | as above; molecule positions from the authors' Napari bundles, Zenodo [15552301](https://doi.org/10.5281/zenodo.15552301) (slide 23: sections 231, 232), [17927477](https://doi.org/10.5281/zenodo.17927477) (slide 24: 242), [15555405](https://doi.org/10.5281/zenodo.15555405) (slide 22: 221), [15556207](https://doi.org/10.5281/zenodo.15556207) (slide 21: 210), and FOV positions from [15550908](https://doi.org/10.5281/zenodo.15550908); CC BY 4.0. Section 120 has no positions: its file (15585754, `12-targets.hdf5.gz`) is truncated on Zenodo | `vuDSjWB02UK0RMsX0001`, `hackathon/spatial_denoising/cosmx_colorectal_cancer_molecules.spatialdata.zarr` | [`scripts/create_resources/cosmx_colorectal_transcripts.py`](../scripts/create_resources/cosmx_colorectal_transcripts.py): table of `4KawUGShluIXdEDl0000` plus `points/transcripts` (the 2,000 genes, molecules outside cells kept, positions in µm). All table cells of the 5 sections matched (91-95% with identical counts); negative probes and false codes dropped (slide 23: 0.49 M and 0.84 M of 350 M molecules) |
 | `stpuppeteer_kidney_leak00_seed1`, `_leak05_`, `_leak10_`, `_leak20_`, `_leak40_seed1` (simulations, with the true expression) | STpuppeteer simulation of Xenium (405 genes), with molecule positions | RNA simulated by A. Lederer with STpuppeteer (J. Sun, P. Kharchenko lab; [github.com/pkharchenko/STpuppeteer](https://github.com/pkharchenko/STpuppeteer); the commit used, `a591653`, is not public) on the real cells of the `xenium_human_kidney` crop (10x data, CC BY 4.0); simulations `rcccrop_leakage_<L>_seed1` (`tkirP8lcb7ke1p550000`, `PFHMusCrpIamuJoi0000`, `E7cGGxP44XKHiH2W0000`, `35sqLjLcjVmpHT1W0001`, `x1hwxJ3EVTLwWCjM0000`, README `1GI0GntiEAEaoO5N0000`); no licence stated for the simulation | `Y3IGGGphryhQwMC10000`, `Gz0xuX5iwK4Tqe6J0000`, `uCLNnsZZg8iPLCsX0000`, `uh3w8UCQa8z2JIyK0000`, `Olcacdbun2px0sTj0000` (`hackathon/spatial_denoising/stpuppeteer_kidney_leak<NN>_seed1.spatialdata.zarr`) | [`scripts/create_resources/stpuppeteer_leakage_truth.py`](../scripts/create_resources/stpuppeteer_leakage_truth.py): `counts` as simulated (L = 0 to 40% of each cell's molecules counted in the cell they land in), plus `layers['true_mu']` = s_c * max(baseline_g + W_g . z_c, floor) from the stored simulation parameters (the expected count before Gamma-Poisson noise and leakage; checked against the counts), and `counts_without_leakage`. The molecule columns that give the answer away (`true_cell_id`, `is_leaked`, ...) are dropped. The simulation artifacts have no transform or run on LaminDB. `extra_layers: [true_mu]` keeps the truth in the crop for `scripts/run_benchmark/score_simulated_truth.py` |
 
-Labels used (`label_column` in `crop_datasets.yaml`): the uploads' `cell_type` where present,
+### 2.3 Datasets of the STAGATE paper
+
+The spatial datasets used by STAGATE (Dong & Zhang 2022, *Nat Commun*,
+[10.1038/s41467-022-29439-6](https://doi.org/10.1038/s41467-022-29439-6)). Uploaded with
+`scripts/upload_dataset.py` under `hackathon/spatial_denoising/`.
+
+| Id (sections) | Assay | Source (paper, data, licence) | LaminDB uid | Code that made the file | Size |
+|---|---|---|---|---|---|
+| `visium_human_dlpfc` (12 sections, 3 donors; `section_id`) | Visium | Maynard et al. 2021, *Nat Neurosci*, [10.1038/s41593-020-00787-0](https://doi.org/10.1038/s41593-020-00787-0) (spatialLIBD). Filtered count matrices from the spatialLIBD S3 bucket (`https://spatial-dlpfc.s3.us-east-2.amazonaws.com/h5/<sample>_filtered_feature_bc_matrix.h5`); spot positions, scale factors and the manual layer annotation (`10X/barcode_level_layer_map.tsv`) from [LieberInstitute/HumanPilot](https://github.com/LieberInstitute/HumanPilot), Artistic-2.0 | `ThYtD0vscGR9FMpP0001` | [`scripts/create_resources/convert_dlpfc.py`](../scripts/create_resources/convert_dlpfc.py): raw UMI counts, all genes with counts, spots with a layer label (L1-L6, WM) in `obs['cell_type']` (352 unlabelled spots dropped, as in STAGATE), duplicated gene symbols made unique, coordinates in µm (full-resolution pixels x 55 µm / spot diameter) | 47,329 spots x 25,595 genes |
+| `slideseqv2_mouse_hippocampus` (1) | Slide-seqV2 | Stickels et al. 2021, *Nat Biotechnol*, [10.1038/s41587-020-0739-1](https://doi.org/10.1038/s41587-020-0739-1); puck 200115_08 of [SCP815](https://singlecell.broadinstitute.org/single_cell/study/SCP815). Files `Slide-seqV2_stickels2020highly_stickels2021highly_Slide-seqV2_Mouse_Hippocampus_Puck_200115_08_data_whole.h5ad` (counts) and `Slide-seqV2_stickels2020highly_palla2021squidpy_Slide-seqV2_Mouse_Cortex_data_whole.h5ad` (the squidpy version of the same puck, for the labels) of Zenodo [10.5281/zenodo.12785822](https://doi.org/10.5281/zenodo.12785822). Single Cell Portal terms ("unrestricted public view, redistribution and reuse"), as the other SCP data of section 2.1 | `dGGvJRO1URfV0EEY0000` | [`scripts/create_resources/convert_stagate.py`](../scripts/create_resources/convert_stagate.py) `slideseqv2_mouse_hippocampus`: the 41,786 beads of the squidpy version (at least 100 counts, cropped to the tissue; same bead positions), its bead labels `cluster` (A. Goeva and E. Macosko, third-party, method not documented) as `cell_type`, all genes with counts; coordinates in the authors' bead units (about 0.65 µm, not stated), as the openproblems-bio/datasets loader `zenodo/slideseqv2/mouse_hippocampus_puck` | 41,786 beads x 23,217 genes |
+| `stereoseq_mouse_olfactory_bulb` (1), with molecule positions | Stereo-seq (cell bins) | Chen et al. 2022, *Cell*, [10.1016/j.cell.2022.04.003](https://doi.org/10.1016/j.cell.2022.04.003) (the adult mouse olfactory bulb section, "Dataset1_LiuLongQi_MouseOlfactoryBulb"); the copy STAGATE used, re-hosted by the SEDR authors in [JinmiaoChenLab/SEDR_analyses](https://github.com/JinmiaoChenLab/SEDR_analyses) (`data/Stero-seq.tar.gz`, `data/used_barcodes.txt`). **Licence not stated** (the repository has no licence; original data at CNGB, not checked) | `Xi6jjho01HA75hRs0000` | [`scripts/create_resources/convert_stagate.py`](../scripts/create_resources/convert_stagate.py) `stereoseq_mouse_olfactory_bulb`: the archive's `RNA_counts.tsv.gz` (the matrix STAGATE read) is not integer (values such as 1.5, totals below the molecule counts), so the counts are rebuilt from `Cell_GetExp_gene.txt` (UMI count per DNB, gene and segmented cell). The 19,109 cells of `used_barcodes.txt` (the in-tissue cells STAGATE used), cell centres from `position.tsv`, all genes with counts, coordinates in µm (500 nm DNB pitch). SpatialData store with `points/transcripts`: one point per UMI at its DNB, with `cell_id` (9.14 M; the counts per cell equal the table's). The file holds only DNBs inside segmented cells, so there are no molecules outside cells. No labels | 19,109 cells x 27,092 genes |
+
+Not added: the other datasets of the paper, the 10x Visium mouse brain sections (10x example data),
+Slide-seq (v1) mouse hippocampus (Rodriques et al. 2019) and STARmap mouse visual cortex (Wang et al.
+2018).
+
+The 12 DLPFC sections form a replicate group (`REPLICATE_GROUPS` in
+`scripts/run_benchmark/run_test_local.sh`): per donor, two pairs of directly adjacent sections, the
+pairs 300 µm apart.
+
+### 2.4 Imaging datasets with molecule positions (resolVI and Proseg papers)
+
+Datasets added for the methods that use molecule positions (Proseg, DenoIST) and those built for
+imaging data (resolVI). Each is a SpatialData store with `tables/table` (raw counts in
+`layers['counts']`, cell centres in µm in `obsm['spatial']`, `obs['cell_id']`) and
+`points/transcripts` (`x`, `y` in µm, `feature_name`, `cell_id`, empty for molecules in no cell).
+Uploaded through `scripts/upload_dataset.py` (transform `Q143wsJoS4eS0000`). The match rate is the
+share of table counts that the molecules assigned to the same cell and gene reproduce.
+
+Datasets used by the papers: resolVI (Ergen and Yosef 2026,
+[10.1038/s41592-026-03212-9](https://doi.org/10.1038/s41592-026-03212-9)) used (data availability statement of the published paper) the 10x Xenium mouse
+brain demo, the Vizgen MERSCOPE FFPE liver cancer showcase, the NanoString CosMx human liver dataset
+and a MERFISH mouse colitis time course (Dryad 10.5061/dryad.rjdfn2zh3). The Proseg preprint
+(Jones et al., bioRxiv 2024; *Nat Methods* 2025, [10.1038/s41592-025-02697-0](https://doi.org/10.1038/s41592-025-02697-0))
+used the Vizgen MERSCOPE FFPE immuno-oncology lung cancer release, the NanoString CosMx NSCLC
+dataset (He et al. 2022), the 10x Xenium FFPE human lung cancer preview and the authors' Xenium
+clear cell renal carcinoma data (figshare 10.6084/m9.figshare.25685961); the published version
+could not be read here. The Xenium breast cancer section is in neither list; it is added as a
+widely used public Xenium dataset with cell types.
+
+| Id | Assay | Source (paper, data, licence) | LaminDB uid and key | Processing |
+|---|---|---|---|---|
+| `xenium_human_breast_cancer` | Xenium (313 genes) | Janesick et al. 2023, *Nat Commun*, [10.1038/s41467-023-43458-x](https://doi.org/10.1038/s41467-023-43458-x); 10x Genomics preview data [FFPE Human Breast using the Entire Sample Area](https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast), replicate 1 (`Xenium_FFPE_Human_Breast_Cancer_Rep1`: `cell_feature_matrix.h5`, `cells.parquet`, `transcripts.parquet`), CC BY 4.0; cell types from the paper's `Cell_Barcode_Type_Matrices.xlsx`, sheet "Xenium R1 Fig1-5 (supervised)" | `NVjWMDVS5tktgT4U0000`, `hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr` | [`scripts/create_resources/xenium_transcripts.py`](../scripts/create_resources/xenium_transcripts.py) `--dataset breast`: a square of 50,000 of the 167,780 cells around the centre (x 1,088-4,542, y 862-4,317 µm). The 313 genes; molecules with quality value >= 20, of the kept cells and those in no cell inside the square (10.7 M, 0.62 M outside cells). Dropped from the molecules: 27,215 negative control probes, 29,842 negative control codewords, 107,260 blank codewords, 40,231 antisense control probes, and 8.0 M molecules of the genes with quality value < 20. Match: the molecules reproduce the table exactly (all 167,780 cells, every cell and gene equal, 32.1 M counts) |
+| `xenium_human_lung_cancer` | Xenium (377 genes), multimodal cell segmentation | 10x Genomics preview data [FFPE Human Lung Cancer with Xenium Multimodal Cell Segmentation](https://www.10xgenomics.com/datasets/preview-data-ffpe-human-lung-cancer-with-xenium-multimodal-cell-segmentation-1-standard) (`Xenium_V1_humanLung_Cancer_FFPE`, Xenium Onboard Analysis 2.0: `cell_feature_matrix.h5`, `cells.parquet`, `transcripts.parquet`, `analysis.tar.gz`), CC BY 4.0; used in the Proseg paper. No paper of its own and no cell types: the 10x graph-based clusters are kept as `obs['cluster_10x']` (`label_column`) | `rN3S4cbqWNNCBmWz0000`, `hackathon/spatial_denoising/xenium_human_lung_cancer.spatialdata.zarr` | [`scripts/create_resources/xenium_transcripts.py`](../scripts/create_resources/xenium_transcripts.py) `--dataset lung`: a square of 50,000 of the 162,254 cells around the centre (x 4,154-7,219, y 617-3,683 µm). The 377 genes; molecules with quality value >= 20, of the kept cells and those in no cell inside the square (3.5 M, 0.46 M outside cells). Dropped from the molecules: 3,555 negative control probes, 5,877 negative control codewords, 14,878 unassigned codewords, and 1.5 M molecules of the genes with quality value < 20. Match: the molecules reproduce the table exactly (all 162,254 cells, 9.2 M counts) |
+| `xenium_mouse_brain_coronal` | Xenium (248-gene mouse brain panel) | 10x Genomics demo data [Fresh Frozen Mouse Brain for Xenium Explorer Demo](https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-for-xenium-explorer-demo-1-standard) (`Xenium_V1_FF_Mouse_Brain_Coronal`, Xenium Onboard Analysis 1.0.2: `cell_feature_matrix.h5`, `cells.parquet`, `transcripts.parquet`, `analysis.tar.gz`), CC BY 4.0; the Xenium section of the resolVI paper (130,870 cells). A different section from the hosted `mouse_brain_xenium` (replicate 1 of the multi-section data). The resolVI cell types (Dryad [10.5061/dryad.z08kprrqd](https://doi.org/10.5061/dryad.z08kprrqd), CC0) could not be downloaded without a Dryad login, so the 10x graph-based clusters are kept as `obs['cluster_10x']` | `8HPjGWS0pxD8Y9JS0000`, `hackathon/spatial_denoising/xenium_mouse_brain_coronal.spatialdata.zarr` | [`scripts/create_resources/xenium_transcripts.py`](../scripts/create_resources/xenium_transcripts.py) `--dataset mouse_brain`: a square of 50,000 cells around the centre (x 2,773-7,101, y 1,437-5,766 µm). The 248 genes; molecules with quality value >= 20, of the kept cells and those in no cell inside the square (13.2 M, 0.61 M outside cells). Dropped from the molecules: 29,785 negative control probes, 25,010 negative control codewords, 140,027 blank codewords, and 7.8 M molecules of the genes with quality value < 20. Match: the molecules reproduce the table exactly (all 130,870 cells, 32.8 M counts) |
+
+Not added (no licence that allows redistribution, or no access):
+
+- NanoString (now Bruker) CosMx NSCLC (He et al. 2022, Proseg) and CosMx human liver (resolVI): the
+  download pages state no licence, and the Bruker website terms reserve all rights ("Request for
+  permission to reproduce ... should be addressed to pr@bruker.com").
+- Vizgen MERSCOPE FFPE showcase (immuno-oncology lung cancer for Proseg, liver cancer for resolVI;
+  bucket `vz-ffpe-showcase`): access after registration, with an indemnification notice and no
+  licence.
+- Proseg's Xenium clear cell renal carcinoma data (figshare 10.6084/m9.figshare.25685961): no
+  licence on the record (figshare API: `license` empty); 14 GB of transcripts.
+- resolVI's MERFISH mouse colitis data (Dryad 10.5061/dryad.rjdfn2zh3, CC0): no molecule
+  positions in the files the paper used, and Dryad downloads need a login.
+
+Labels used (`label_column` in `crop_datasets.yaml`): the uploads' `cell_type` where present (for the
+Xenium breast cancer, the paper's supervised cell types), `cluster_10x` (10x graph-based clusters) for the Xenium lung cancer and mouse brain coronal section,
 `annotation` for the Stereo-seq mouse embryo, `spatial_domain` (expert or pathology regions, not cell
-types) for SpaMosaic and Greenwald, and the 10x clustering `cluster_10x_rna` for the kidney.
+types) for SpaMosaic and Greenwald, and the 10x clustering `cluster_10x_rna` for the kidney. The DLPFC `cell_type` holds the manual cortical layers (regions, not cell types).
 
 ## 3. How the crops are made
 
@@ -106,8 +166,8 @@ run by `scripts/run_benchmark/cloud/bench.sh` before every run:
    kept whole.
 3. Keeps `layer` (default `counts`) as `layers['counts']`, the coordinates, the section and the
    label column, and the `dataset_*` metadata.
-4. For artifacts with molecule positions (`points/transcripts` and a `cell_id` column; so far only the
-   Xenium kidney), also keeps the molecules of the kept cells and the unassigned molecules inside
+4. For artifacts with molecule positions (`points/transcripts` and a `cell_id` column: the
+   Xenium kidney, the CosMx colorectal cancer and the datasets of section 2.3), also keeps the molecules of the kept cells and the unassigned molecules inside
    their bounding box, and writes `dataset.spatialdata.zarr`; otherwise `dataset.h5ad`.
 
 Then `src/data_processors/process_dataset` (run by `run_test_local.sh`) keeps a spatially contiguous

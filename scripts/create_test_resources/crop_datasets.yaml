@@ -107,6 +107,26 @@ datasets:
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna
+  - id: xenium_human_breast_cancer
+    # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium breast cancer section (Janesick et al. 2023) with molecule positions
+    # (scripts/create_resources/xenium_transcripts.py --dataset breast)
+    uid: NVjWMDVS5tktgT4U0000
+    assay: Xenium
+  - id: xenium_human_lung_cancer
+    # hackathon/spatial_denoising/xenium_human_lung_cancer.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium lung cancer preview section (multimodal segmentation; used by Proseg) with molecule
+    # positions (scripts/create_resources/xenium_transcripts.py --dataset lung)
+    uid: rN3S4cbqWNNCBmWz0000
+    assay: Xenium
+    label_column: cluster_10x
+  - id: xenium_mouse_brain_coronal
+    # hackathon/spatial_denoising/xenium_mouse_brain_coronal.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium mouse brain coronal section (the Xenium data of the resolVI paper) with molecule
+    # positions (scripts/create_resources/xenium_transcripts.py --dataset mouse_brain)
+    uid: 8HPjGWS0pxD8Y9JS0000
+    assay: Xenium
+    label_column: cluster_10x
   # STpuppeteer simulations on the Xenium kidney crop, with known leakage (0 to 40% of each cell's
   # molecules counted in a neighbour) and the true expression in layers['true_mu'], kept in the crop
   # for scripts/run_benchmark/score_simulated_truth.py (scripts/create_resources/stpuppeteer_leakage_truth.py)
@@ -136,3 +156,14 @@ datasets:
     uid: OMolcBz70V1z2Yly0002
     assay: Visium HD
     section_column: section_id
+  # datasets of the STAGATE paper (docs/dataset_provenance.md section 2.3)
+  - id: visium_human_dlpfc
+    uid: ThYtD0vscGR9FMpP0001  # hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr, 12 sections, layer labels
+    assay: Visium
+    section_column: section_id
+  - id: slideseqv2_mouse_hippocampus
+    uid: dGGvJRO1URfV0EEY0000  # hackathon/spatial_denoising/slideseqv2_mouse_hippocampus.anndata.zarr, puck 200115_08
+    assay: Slide-seqV2
+  - id: stereoseq_mouse_olfactory_bulb
+    uid: Xi6jjho01HA75hRs0000  # hackathon/spatial_denoising/stereoseq_mouse_olfactory_bulb.spatialdata.zarr, cell bins, with molecules
+    assay: Stereo-seq
