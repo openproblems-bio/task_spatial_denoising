@@ -154,9 +154,9 @@ table of SpatialData artifacts.
 
 | Assay | Dataset | Crops |
 |---|---|---|
-| CosMx | human colorectal cancer (5 patients) | 6 sections |
+| CosMx | human colorectal cancer (5 patients); human liver (normal and hepatocellular carcinoma) | 6 + 2 sections |
 | MERFISH | mouse brain; human cortex (MTG) | 3 + 1 |
-| Xenium | human ovarian cancer (Prime 5K); human kidney; human breast cancer; human lung cancer; mouse brain (2 sections) | 1 + 1 + 1 + 1 + 2 |
+| Xenium | human ovarian cancer (Prime 5K); human kidney; human breast cancer; human lung cancer; mouse brain (4 sections); human lung fibrosis (Vannan et al. 2025, 4 samples); human renal cell carcinoma (Proseg paper, 4 patients) | 1 + 1 + 1 + 1 + 4 + 4 + 4 |
 | Slide-tags | human tonsil, human melanoma, mouse embryo | 3 |
 | Slide-seqV2 | mouse olfactory bulb; mouse hippocampus | 1 + 1 |
 | Stereo-seq | mouse embryo, E9.5 to E16.5; Drosophila embryo; mouse olfactory bulb | 8 + 1 + 1 |
@@ -168,15 +168,24 @@ table of SpatialData artifacts.
 | Visium | human dorsolateral prefrontal cortex (DLPFC, spatialLIBD) | 12 sections |
 | Visium | 10x tumour datasets (breast, prostate, ovarian, glioblastoma, colorectal); mouse brain | 9 + 2 |
 | Visium HD | mouse lung metastasis (SPAC-seq, segmented cells) | 3 sections |
-| Spatial Transcriptomics | mouse brain (wild type and Alzheimer's model) | 2 sections |
+| Spatial Transcriptomics | mouse brain (wild type and Alzheimer's model); human melanoma (Thrane et al. 2018, 4 patients x 2 replicates) | 2 + 8 sections |
 
 The datasets added on 11 December come from the LaminDB uploads of other hackathon teams (glioblastoma
 ZH881T1, Visium HD) and from the papers of the benchmarked methods: STAGATE (DLPFC, Slide-seqV2
 hippocampus, Stereo-seq olfactory bulb, Visium mouse brain, STARmap), MIST (10x Visium tumours, ST
 mouse brain), DenoIST (Xenium mouse brain) and resolVI and Proseg (Xenium with molecule positions).
 Molecule positions: all Xenium datasets, five of the six CosMx sections and the Stereo-seq olfactory
-bulb. Five STpuppeteer simulations on the Xenium kidney crop, with known leakage and true
-expression, are run separately for the boards against the true expression (`results/latest/simulated_truth/`).
+bulb. Fifteen STpuppeteer simulations on the Xenium kidney crop (five leakage levels, three seeds),
+with known leakage and true expression, are run separately for the boards against the true expression
+(`results/latest/simulated_truth/`).
+
+Added on 11 December afternoon, after the user's decision to include publicly downloadable datasets
+whose source states no licence: Xenium mouse brain replicates 2 and 3 (10x), four lung fibrosis
+samples of Vannan et al. 2025 (GEO), four patients of the Proseg renal cell carcinoma data
+(figshare), CosMx human liver (Bruker's ungated download), and the Spatial Transcriptomics melanoma
+of Thrane et al. 2018 (a CC BY 4.0 Zenodo copy). Data behind a login or registration form were not
+added (CosMx NSCLC and mouse brain, Vizgen MERSCOPE showcases, the resolVI colitis data on Dryad);
+see `docs/dataset_provenance.md`.
 
 
 The Zenodo datasets (Slide-tags, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH
