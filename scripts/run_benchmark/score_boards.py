@@ -65,6 +65,21 @@ share F of it is treated as technical noise: MCV and MCV over 15 neighbours beco
 losses with overdispersion F phi, and the noise variance of the held-out counts in the contrast and
 geometry corrections becomes s^2 (y + F phi y (y - 1)) instead of s^2 y. F = 0 gives the default
 board. Datasets without replicate sections are skipped. Use another output dir.
+
+Simulated truth: with `--truth true_mu`, the truth is the simulation's true expression
+(`layers['true_mu']` of the crop, e.g. the STpuppeteer simulations of
+scripts/create_resources/stpuppeteer_leakage_truth.py; looked up in `<run dir>/resources_test/common/cropped`
+and this repository's), scaled to the total of the held-out counts; datasets without it are skipped.
+The seven metrics are the same with that truth in place of the held-out counts: MCV against the true
+expression (its own loss is the ideal), the true contrast, the true marker shares and amounts of each
+boundary cell, and the true cell-cell geometry, with no noise correction (the truth has no noise). The
+markers are chosen from the data as on the other boards: in the STpuppeteer simulations, the types'
+true mean profiles differ by less than 3-fold except for one type, so the same rule on the true
+expression finds too few markers. The
+true expression (`true_expression`) is the ideal; the held-out counts (`perfect_denoising`) become a
+control, a 10% sample of each cell. The columns after the metrics are the leakage levels
+(`..._leak<L>_...`) instead of the assays, each averaged over its seeds (`..._seed<n>`), and the
+tables add each method's standard deviation across seeds (`*_sd_seeds`). Use another output dir.
 """
 
 import argparse
@@ -113,6 +128,9 @@ parser.add_argument("--noise-aware", type=float, default=float(os.environ["NOISE
 parser.add_argument("--replicate-crops", default=str(ROOT / "resources_test" / "common" / "cropped"),
                     help="directory of the section crops (<crop>/dataset.*) used to estimate the overdispersion "
                     "for --noise-aware")
+parser.add_argument("--truth", choices=["heldout", "true_mu"], default="heldout",
+                    help="the truth: the held-out counts (default) or, for simulated datasets, the true expression "
+                    "(`layers['true_mu']` of the crop, at the held-out depth); see 'Simulated truth' above")
 args = parser.parse_args()
 run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_dir)
 only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
@@ -122,6 +140,10 @@ REPLICATE = args.heldout_target == "replicate"  # experimental replicate-informe
 IDEAL = "replicate_target" if REPLICATE else "perfect_denoising"
 if REPLICATE:
   CONTROLS = ["replicate_target"] + CONTROLS
+TRUE_MU = args.truth == "true_mu"  # simulated datasets: the true expression is the truth
+if TRUE_MU:
+  IDEAL = "true_expression"
+  CONTROLS = ["true_expression"] + CONTROLS
 METRICS = ["mcv_poisson", "mcv_knn15", "spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention",
            "cell_geometry"]
 TWO_SIDED = {"spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"}
@@ -274,6 +296,58 @@ def marker_values(x, boundary, markers, cell_type):
   return float(np.concatenate(foreign).mean()), float(np.concatenate(own).mean())
 
 
+# --- simulated truth (--truth true_mu) -------------------------------------------------------------
+COLUMN_GROUP = "Leakage level (number of datasets)" if TRUE_MU else "Assays (number of datasets)"
+_truth_crops = [d / "resources_test" / "common" / "cropped" for d in run_dirs] + [ROOT / "resources_test" / "common" / "cropped"]
+
+
+def true_expression(dataset, sol, counts_test):
+  """The true expression of a simulated dataset (`layers['true_mu']` of its crop, matched by cell and
+  gene names), scaled to the total of the held-out counts; None (with a note) if there is none."""
+  base = re.sub(r"_spillover\d+$", "", dataset)
+  for d in _truth_crops:
+    for name in ["dataset.spatialdata.zarr/tables/table", "dataset.h5ad"]:
+      path = d / base / name
+      if not path.exists():
+        continue
+      crop = ad.read_h5ad(path) if name.endswith(".h5ad") else ad.read_zarr(path)
+      if "true_mu" not in crop.layers:
+        continue
+      crop.var_names_make_unique()
+      if not (set(sol.obs_names) <= set(crop.obs_names) and set(sol.var_names) <= set(crop.var_names)):
+        print(dataset, "cells or genes of the solution not in the crop with true_mu; skipped", flush=True)
+        return None
+      t = to_dense(crop[sol.obs_names, sol.var_names].layers["true_mu"])
+      return t * (counts_test.sum() / t.sum())
+  print(dataset, "has no crop with layers['true_mu']; skipped", flush=True)
+  return None
+
+
+def leakage_value(label):
+  m = re.search(r"(\d+)%", str(label))
+  return int(m.group(1)) if m else 999
+
+
+def leakage_label(dataset):
+  """The column of a simulated dataset: its leakage level (`..._leak<L>_...`, in percent)."""
+  m = re.search(r"_leak(\d+)", dataset)
+  return f"Leakage {int(m.group(1))}%" if m else "other"
+
+
+def seed_sd(s, metrics):
+  """Per method: the standard deviation across seeds (`..._seed<n>`) of the overall score, of each
+  metric and of each leakage level's score (each first averaged over the seed's datasets)."""
+  s = s.assign(seed=s["dataset"].str.extract(r"_seed(\d+)", expand=False))
+  per_metric = s.groupby(["method", "seed", "metric"])["scaled"].mean().unstack()[metrics]
+  out = {"overall_sd_seeds": per_metric.mean(axis=1).groupby("method").std()}
+  for m in metrics:
+    out[f"{m}_sd_seeds"] = per_metric[m].groupby("method").std()
+  per_level = s.groupby(["method", "seed", "assay", "metric"])["scaled"].mean().groupby(["method", "seed", "assay"]).mean()
+  for lev, g in per_level.groupby("assay"):
+    out[f"assay: {lev}_sd_seeds"] = g.groupby("method").std()
+  return pd.DataFrame(out)
+
+
 rows = []
 data_dir = {}
 for run_dir in [] if args.plot_only else run_dirs:
@@ -293,6 +367,11 @@ for dataset, ddir in sorted(data_dir.items()):
       continue
     test, test_var, _ = replicate_heldout_target(counts_test, sol.obs["cell_type"], sol.uns["replicate_cell_types"],
                                                  sol.varm["replicate_mean"], sol.varm["replicate_overdispersion"])
+  if TRUE_MU:
+    test = true_expression(dataset, sol, counts_test)
+    if test is None:
+      continue
+    test_var = np.zeros_like(test)  # the truth has no noise: nothing to correct
   train = to_dense(sol.layers["train_counts"])
   phi_cell = None
   if NOISE_F is not None:
@@ -323,8 +402,8 @@ for dataset, ddir in sorted(data_dir.items()):
       preds[name] = np.clip(check_prediction(sol, ad.read_zarr(path)), 0, None)
     except Exception as e:  # noqa: BLE001
       print(dataset, name, "skipped:", e, flush=True)
-  if REPLICATE:
-    preds["replicate_target"] = test * (train.sum() / test.sum())  # at the training depth, as predictions are
+  if REPLICATE or TRUE_MU:
+    preds[IDEAL] = test * (train.sum() / test.sum())  # at the training depth, as predictions are
   if spill:
     preds["original_counts"] = original  # a reference: the training counts before the spillover
   if "no_denoising" not in preds or "shuffled_denoising" not in preds:
@@ -338,7 +417,8 @@ for dataset, ddir in sorted(data_dir.items()):
     with np.errstate(divide="ignore", invalid="ignore"):
       phi_agg = np.nan_to_num(np.asarray(adj15 @ (phi_cell * mu_cell ** 2)) / np.asarray(adj15 @ mu_cell) ** 2)
   # contrast: depth-normalised profiles; the held-out counts scaled by s_i = mean depth / training depth
-  lib = np.maximum(train.sum(axis=1), 1)
+  # (the noise-free truth of --truth true_mu: normalised by its own depth, as the predictions are)
+  lib = np.maximum((test * (train_sum / test_sum) if TRUE_MU else train).sum(axis=1), 1)
   s = (lib.mean() / lib)[:, None]
   test_n = test * s
   v = s ** 2 * test_var
@@ -373,7 +453,7 @@ for dataset, ddir in sorted(data_dir.items()):
       f_true, o_true = marker_cells(test * (train_sum / test_sum), boundary, markers, cell_type)
       scored_f, scored_o = ~np.isnan(f_true), ~np.isnan(o_true)
       has_markers = scored_f.any() and scored_o.any()
-  geometry_ref = geometry_reference(test, train, test_var=test_var if phi_cell is not None else None)
+  geometry_ref = geometry_reference(test, test if TRUE_MU else train, test_var=test_var if phi_cell is not None or TRUE_MU else None)
   for name, x in preds.items():
     r = {"dataset": dataset, "board": "spillover" if spill else "reconstruction", "method": name}
     xc = rescale_prediction(x, train_sum, test_sum)
@@ -439,7 +519,7 @@ else:
         scaled.append({"dataset": dataset, "board": board, "method": meth, "metric": m, "scaled": sc[meth],
                        "dir": g.loc[meth, m + "_dir"] if m in TWO_SIDED and m + "_dir" in g else 0.0})
   scaled = pd.DataFrame(scaled)
-  scaled["assay"] = scaled["dataset"].map(assay_of)
+  scaled["assay"] = scaled["dataset"].map(leakage_label if TRUE_MU else assay_of)
   scaled.to_csv(out_dir / "scaled_scores.tsv", sep="\t", index=False)
 
 # --- subsets of the datasets ----------------------------------------------------------------------
@@ -592,16 +672,19 @@ def board_figure(board, title, subtitle):
   overall = by_metric.mean(axis=1)
   by_assay = s.groupby(["method", "assay", "metric"])["scaled"].mean().groupby(["method", "assay"]).mean().unstack()
   assays = s.groupby("assay")["dataset"].nunique().sort_values(ascending=False)
+  if TRUE_MU:  # leakage levels, in order
+    assays = assays.sort_index(key=lambda a: a.map(leakage_value))
   by_assay = by_assay[assays.index]
   ctl = [c for c in CONTROLS + ["original_counts"] if c in overall.index]
   methods = [m for m in overall.sort_values(ascending=False).index if m not in ctl]
-  order = ["original_counts", "replicate_target", "perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
+  order = ["original_counts", "replicate_target", "true_expression", "perfect_denoising", "observed_counts", "no_denoising", "shuffled_denoising"]
   rows_ = methods + [c for c in order if c in ctl]
   table = pd.concat([overall.rename("overall"), by_metric, by_assay.add_prefix("assay: ")], axis=1).loc[rows_]
   res = resources[resources["board"] == board].set_index("method")
   if not res.empty:
     table = table.join(res[["mean_realtime_s", "mean_peak_rss_gb"]])
-  table.round(4).to_csv(out_dir / f"leaderboard_{board}{SUFFIX}.tsv", sep="\t")
+  table_out = table.join(seed_sd(s, metrics)) if TRUE_MU else table
+  table_out.round(4).to_csv(out_dir / f"leaderboard_{board}{SUFFIX}.tsv", sep="\t")
   for from_baseline in [False, True]:
     draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, rows_, not res.empty, from_baseline)
   print(table.round(3).to_string())
@@ -640,7 +723,8 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
     if i % 2 == 0:
       ax.add_patch(plt.Rectangle((0, y - 0.5), fig_w, 1, color="#f3f3f3", zorder=0, lw=0))
     label = {"original_counts": "training counts before spillover", "perfect_denoising": "held-out counts",
-             "replicate_target": "replicate-informed target"}.get(meth, meth.replace("_", " "))
+             "replicate_target": "replicate-informed target", "true_expression": "true expression",
+             **({"perfect_denoising": "held-out counts (10% sample)"} if TRUE_MU else {})}.get(meth, meth.replace("_", " "))
     ax.text(name_x, y, label, va="center", ha="left", fontsize=9, color="#777777" if is_c else "#111111",
             style="italic" if is_c else "normal")
     val = table.loc[meth, "overall"]
@@ -693,7 +777,7 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
           fontsize=8, color="#555555", va="center")
   ly = n_rows + 0.2
   groups = [("Metrics", col_x[0], col_x[len(metrics) - 1], plain(0.8)),
-            ("Assays (number of datasets)", col_x[len(metrics)], col_x[-1], green(0.8))]
+            (COLUMN_GROUP, col_x[len(metrics)], col_x[-1], green(0.8))]
   if has_res:
     groups.append(("Resources", res_x[0], res_x[-1], resource_cmap(0.6)))
   for lab, x0, x1, color in groups:
@@ -712,7 +796,7 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
     ax.text(x, legy + 0.75, f"<0.5" if from_baseline and v < 0.5 else f"{v:g}", fontsize=6.5, color="#555555",
             ha="center", va="center")
   ax.text(lx + 0.75 + 0.45 * len(steps), legy,
-          "Marker metrics: blue below the held-out counts on average (foreign or own markers removed),\n"
+          f"Marker metrics: blue below the {TRUTH[1]} on average (foreign or own markers removed),\n"
           "orange above (leakage added, own markers inflated), purple mixed.", fontsize=7.5, color="#555555", va="center")
   if has_res:
     ax.text(name_x, legy + 1.5, "Resources: mean per dataset of each method's task (wall time and peak memory "
@@ -731,9 +815,18 @@ n_metrics = sum(m in set(scaled["metric"]) for m in METRICS)
 TRUTH = ("the replicate-informed held-out target (experimental)", "replicate-informed target") if REPLICATE else \
   ("each cell's held-out molecules", "held-out counts")
 ON = f" ({SUBSET_TITLE[args.subset]})" if args.subset != "all" else ""
+NOTE = ""
+if TRUE_MU:
+  n_seeds = scaled["dataset"].str.extract(r"_seed(\d+)", expand=False).nunique()
+  NOTE = (f"\nSTpuppeteer kidney simulations, {n_seeds} seeds per leakage level (averaged). "
+          "The held-out counts are a 10% sample of the cell, not the ideal.")
+  TRUTH = ("the simulation's true expression, true_mu, at the held-out depth", "true expression")
+  ON = " (simulated truth)"
+  n_rec = f"{n_rec} simulated"
+  n_sp = f"{n_sp} simulated"
 board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it" + ON,
              f"{n_rec} datasets. Truth: {TRUTH[0]}, for all {n_metrics} metrics. "
-             f"Scaled per dataset: shuffled 0, no denoising 0.5 (red line), {TRUTH[1]} 1.")
+             f"Scaled per dataset: shuffled 0, no denoising 0.5 (red line), {TRUTH[1]} 1." + NOTE)
 board_figure("spillover", "Spillover removal: denoise counts with 20% of molecules moved to neighbours" + ON,
              f"{n_sp} datasets with simulated spillover in the training counts. Truth: {TRUTH[0]} "
-             f"(never spilled). Scaled: shuffled 0, no denoising 0.5, {TRUTH[1]} 1.")
+             f"(never spilled). Scaled: shuffled 0, no denoising 0.5, {TRUTH[1]} 1." + NOTE)

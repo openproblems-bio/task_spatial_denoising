@@ -235,11 +235,13 @@ the methods saw them; the held-out molecules were not.
 the hackathon's multimodal niche detection team) keep the cell positions and types of the Xenium
 kidney crop and simulate its RNA counts, with Gamma-Poisson noise and a known share of each cell's
 molecules leaking into its neighbours (0 to 40%). The true expression per cell and gene is rebuilt
-exactly from the simulation's parameters, and methods are scored against it in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
-Method ranks there agree only moderately with the held-out boards (Spearman 0.5): methods that
-smooth cells towards similar cells score higher against the truth.
+exactly from the simulation's parameters. The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md)
+are the main boards' figure and seven metrics with that true expression as the truth, with the
+leakage levels as columns (3 seeds each). On the same simulations, the held-out metrics rank the
+methods much as the truth does (Spearman 0.83 reconstruction, 0.78 spillover; per metric 0.27 for
+within-type contrast to 0.98 for MCV Poisson).
 
-[![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_simulated_truth.png)](results/latest/simulated_truth/README.md)
+[![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/README.md)
 
 ## Running the benchmark
 
