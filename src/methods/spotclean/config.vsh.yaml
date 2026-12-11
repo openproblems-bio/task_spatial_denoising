@@ -1,0 +1,71 @@
+__merge__: ../../api/comp_method.yaml
+name: spotclean
+label: SpotClean
+summary: "Removes spot swapping (mRNA bleeding between spots) from Visium spot data."
+description: |
+  SpotClean models the counts of each spot on a Visium slide as the spot's own expression, minus
+  the share that bleeds out, plus what bleeds in from the other spots: a Gaussian kernel over the
+  distance on the slide, plus a uniform (distal) part spread over the whole slide. The bleeding
+  rate, distal rate and kernel radius are estimated from the total counts, and the expression of
+  each spot is then recovered by EM under a Poisson model.
+
+  SpotClean is for Visium spot data. It needs the spot grid (array rows and columns), which the
+  wrapper recovers from the spatial coordinates when they form a hexagonal Visium grid. On other
+  data it returns the training counts.
+references:
+  doi: 10.1038/s41467-022-30587-y
+links:
+  documentation: https://bioconductor.org/packages/SpotClean
+  repository: https://github.com/zijianni/SpotClean
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--bleeding_rate"
+    type: double
+    default: 0.403
+    description: |
+      Share of each spot's molecules that bleeds to other spots. SpotClean estimates it from the
+      tissue-free spots of a slide, which the crops do not have; the default is SpotClean's estimate
+      on its own example slide (10x Visium adult mouse brain).
+  - name: "--distal_rate"
+    type: double
+    default: 0.359
+    description: |
+      Share of the bled molecules spread uniformly over the slide (the rest follows the Gaussian
+      kernel). Default: SpotClean's estimate on its example slide.
+  - name: "--contamination_radius"
+    type: double
+    default: 10
+    description: |
+      Radius within which 95% of the kernel bleeding falls, in Visium array columns (half a spot
+      spacing), as SpotClean computes it: the Gaussian kernel has a standard deviation of half the
+      radius. Default: SpotClean's estimate on its example slide.
+  - name: "--maxit"
+    type: integer
+    default: 30
+    description: Maximum number of EM iterations (SpotClean's default).
+  - name: "--tol"
+    type: double
+    default: 1
+    description: |
+      The EM stops when no decontaminated expression changes by more than this (SpotClean's
+      default).
+resources:
+  - type: r_script
+    path: script.R
+  - path: /src/utils/prediction_io.R
+engines:
+  - type: docker
+    image: openproblems/base_r:1
+    setup:
+      # an optimised BLAS: the EM multiplies dense spot-by-spot matrices
+      - type: apt
+        packages: [libopenblas0-pthread]
+      - type: r
+        bioc: [SpotClean]
+        cran: [Matrix]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, midcpu]

@@ -455,9 +455,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods sedr"
-LABEL org.opencontainers.image.created="2026-12-11T19:24:08Z"
+LABEL org.opencontainers.image.created="2026-12-11T19:47:04Z"
 LABEL org.opencontainers.image.source="https://github.com/JinmiaoChenLab/SEDR"
-LABEL org.opencontainers.image.revision="8003706088d6e36bf74d6650ebfa81aaeb213a4b"
+LABEL org.opencontainers.image.revision="bae49c7599c8f7c43b952b0b455d589ccd164dff"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
