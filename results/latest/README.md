@@ -164,7 +164,7 @@ an independent sample of the same cell, as molecular cross-validation does:
 |---|---|
 | MCV Poisson | its predicted counts (Poisson loss) |
 | MCV, 15 neighbours | the same after pooling it with its 14 nearest neighbours |
-| Spatial contrast | its difference from its 10 nearest neighbours (correlation, noise-corrected), on profiles normalised to the same depth per cell |
+| Spatial contrast | its difference from its 10 nearest neighbours, on profiles normalised to the same depth per cell: the calibration slope $\beta = \sum PT / \sum P^2$ of the predicted ($P$) against the held-out ($T$) differences, distance $\lvert\log\beta\rvert$; 1 is the true size, blue too small (smoothed), orange too large (noise kept) ([docs/contrast_metrics.md](../../docs/contrast_metrics.md)) |
 | Within-type contrast | the same against neighbours of its own type |
 | Marker leakage | at a cell-type boundary, its share of other types' markers |
 | Own-marker retention | at a cell-type boundary, its amount of its own type's markers |
@@ -174,7 +174,10 @@ an independent sample of the same cell, as molecular cross-validation does:
 counts as they are) 0.5 (the red line on each bar) and the held-out counts 1. The held-out counts'
 score is a ceiling no method can reach, as they also match their own sampling noise; what matters
 is how far a method gets above no denoising. The overall score is the mean of the seven metrics; an
-assay's the same over its datasets.
+assay's the same over its datasets. For the two contrast metrics, the ideal is the true size of the contrast
+($\beta = 1$), not the held-out counts. Scored as a prediction, the held-out counts are normalised
+by their own small depth, so their slope is mostly a little below 1 (median 0.96). They score about
+0.95 there, and below no denoising on two low-depth spillover datasets.
 
 **The marks.** As on the OpenProblems leaderboards (funkyheatmap's "funkyrect"), a score is a
 circle that grows with it up to 0.8, then a square whose corners get sharper up to 1. Each board
@@ -183,7 +186,9 @@ mark is no denoising (0.5) and scores below it are a small ×, so the difference
 above no denoising are easier to see.
 
 **Colour.** For the marker metrics, blue means a method has, on average, fewer foreign or own
-markers than the held-out counts (removed), orange more (leakage added, own markers inflated).
+markers than the held-out counts (removed), orange more (leakage added, own markers inflated). For the contrast metrics, blue means the predicted
+contrast is smaller than the true one ($\beta > 1$: over-smoothed), orange larger ($\beta < 1$:
+noise kept or exaggerated).
 
 **The controls.** No denoising: the training counts. Held-out counts: the target itself. Observed
 counts: training plus held-out, so they contain the target. Shuffled: profiles given to the wrong

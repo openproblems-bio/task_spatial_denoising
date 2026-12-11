@@ -36,9 +36,13 @@ graph.
    controls that contain the held-out molecules.
 
 **On the leaderboard** (`scripts/run_benchmark/score_boards.py`), "Within-type contrast" uses the
-same graph, but on profiles normalised to the same depth per cell, as described for
-`spatial_contrast`. Only the correlation is used, as a distance $\max(1 - r, 0)$, scaled per
-dataset with the controls (shuffled 0, no denoising 0.5, held-out counts 1).
+same graph, but on profiles normalised to the same depth per cell, and the calibration slope
+described for `spatial_contrast`: $\beta = \sum P T / \sum P^2$ over the scored observations, with
+$P$ and $T$ the predicted and held-out within-type contrast. The distance is $\lvert \log \beta \rvert$
+(capped at $\log 1000$), scaled per dataset with the controls (shuffled 0, no denoising 0.5,
+$\beta = 1$ 1). On the STpuppeteer simulations it ranks methods like the slope against the true
+expression with a mean Spearman of 0.80, where the earlier noise-corrected correlation did so at
+0.36 (docs/contrast_metrics.md). `--contrast correlation` gives the earlier metric.
 
 ## Parameters in this benchmark
 

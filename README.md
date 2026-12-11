@@ -71,7 +71,9 @@ relative to no denoising: 0 is no better than leaving the training counts alone,
 correlations (higher is better). The leaderboards use the seven metrics marked ✓, scored by
 `scripts/run_benchmark/score_boards.py` cell by cell against the held-out molecules: MCV per cell
 and pooled over 15 neighbours, spatial and within-type contrast on profiles normalised to the same
-depth per cell (so differences in depth between neighbours don't count), and the marker metrics as
+depth per cell (so differences in depth between neighbours don't count) as the calibration slope of
+the predicted against the held-out contrast, which needs no noise correction
+([docs/contrast_metrics.md](docs/contrast_metrics.md)), and the marker metrics as
 each boundary cell's share of other types' markers and amount of its own, compared with its
 held-out counts. Molecular cross-validation counts twice, so that its variants don't outweigh the
 other questions.
