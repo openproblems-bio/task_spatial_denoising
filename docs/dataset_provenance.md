@@ -196,6 +196,7 @@ full-resolution image pixels. `cell_type` is the Space Ranger graph-based cluste
 | `xenium_mouse_brain_rep2` | Xenium (248-gene mouse brain panel), with molecule positions | [Fresh Frozen Mouse Brain Replicate 2](https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard) (same 10x example dataset as replicate 1) | not used by the papers; added as a replicate of `xenium_mouse_brain_rep1` | CC BY 4.0 | `QpmnOKmJhMKKrAoT0000` (`spatial/tenx_xenium/xenium/mouse_brain_rep2/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_xenium.py`; as replicate 1) | 154,654 cells x 248 genes; no labels; the crop has 2,500 cells and 903,414 molecules |
 | `xenium_mouse_brain_rep3` | Xenium (248-gene mouse brain panel), with molecule positions | [Fresh Frozen Mouse Brain Replicate 3](https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard) | as replicate 2 | CC BY 4.0 | `Tep8GBCt3VloV3u70000` (`spatial/tenx_xenium/xenium/mouse_brain_rep3/dataset.spatialdata.zarr`, as replicate 1) | 158,047 cells x 248 genes; no labels; the crop has 2,500 cells and 855,709 molecules |
 | `st_mouse_brain_alzheimer` (2: `B06_E1`, `N06_D2`) | Spatial Transcriptomics (ST, 100 µm spots) | Chen et al. 2020, *Cell*, [10.1016/j.cell.2020.06.038](https://doi.org/10.1016/j.cell.2020.06.038); GEO [GSE152506](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE152506), `GSE152506_raw_counts.txt.gz`; converted with [`st_mouse_alzheimer.py`](../scripts/create_resources/st_mouse_alzheimer.py): empty values set to 0, coordinates are the array positions times 200 µm | MIST (MouseWT = B06_E1, C57Bl/6J; MouseAD = N06_D2, App NL-G-F; both 12 months) | not stated (GEO) | `GztNAnCEoiAi9ga80000` | 958 + 958 spots x 41,128 genes; no labels |
+| `st_human_melanoma` (8: `mel1_rep1` to `mel4_rep2`) | Spatial Transcriptomics (ST, 100 µm spots) | Thrane et al. 2018, *Cancer Res*, [10.1158/0008-5472.CAN-18-0747](https://doi.org/10.1158/0008-5472.CAN-18-0747); the authors' files on Zenodo, [10.5281/zenodo.8215682](https://doi.org/10.5281/zenodo.8215682), `Thrane_et_al_2018_CAN_RES.zip` (plain download), `Count_data/ST_mel*_counts.tsv`; converted with [`st_human_melanoma.py`](../scripts/create_resources/st_human_melanoma.py): genes matched by Ensembl id (missing = 0), coordinates are the array positions times 200 µm; uploaded 2026-12-11 | MIST (melanoma; 4 patients, 2 replicate sections each) | CC BY 4.0 (Zenodo record) | `KVEiVTKb4npBCrj90000` | 2,345 spots (212 to 383 per section) x 20,648 genes; no labels. Replicate groups `st_human_melanoma_mel1` to `_mel4` (one per patient) |
 
 The three replicates and `xenium_mouse_brain_coronal` (section 2.4; another 10x fresh frozen
 coronal section with the same 248-gene panel) form the replicate group `xenium_mouse_brain`
@@ -207,7 +208,9 @@ Other datasets of the two papers:
 
 - MIST's melanoma (Thrane et al. 2018) and prostate (Berglund et al. 2018) ST datasets: the paper
   downloaded them from spatialtranscriptomicsresearch.org, which is offline (the Wayback Machine
-  has only a parked page), and no licence is stated.
+  has only a parked page). The melanoma data are on Zenodo (10.5281/zenodo.8215682, CC BY 4.0) and
+  were added as `st_human_melanoma`. For the prostate data no copy was found (Zenodo, figshare and
+  GitHub searches, 2026-12-11).
 - MIST's DLPFC (spatialLIBD): added with the STAGATE datasets (`hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr`).
 - DenoIST's Xenium human breast cancer (Janesick et al. 2023) is `xenium_human_breast_cancer`
   (section 2.4). Its MERSCOPE mouse brain (Vizgen Mouse Brain Receptor Map,
