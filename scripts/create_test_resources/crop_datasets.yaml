@@ -113,3 +113,14 @@ datasets:
     uid: OMolcBz70V1z2Yly0002
     assay: Visium HD
     section_column: section_id
+  # datasets of the STAGATE paper (docs/dataset_provenance.md section 2.3)
+  - id: visium_human_dlpfc
+    uid: ThYtD0vscGR9FMpP0001  # hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr, 12 sections, layer labels
+    assay: Visium
+    section_column: section_id
+  - id: slideseqv2_mouse_hippocampus
+    uid: dGGvJRO1URfV0EEY0000  # hackathon/spatial_denoising/slideseqv2_mouse_hippocampus.anndata.zarr, puck 200115_08
+    assay: Slide-seqV2
+  - id: stereoseq_mouse_olfactory_bulb
+    uid: Xi6jjho01HA75hRs0000  # hackathon/spatial_denoising/stereoseq_mouse_olfactory_bulb.spatialdata.zarr, cell bins, with molecules
+    assay: Stereo-seq
