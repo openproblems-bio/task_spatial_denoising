@@ -53,6 +53,7 @@ Every method, metric and control has a README next to its `config.vsh.yaml`.
 | [Spatial kNN smoothing](src/methods/spatial_knn_smoothing/README.md) | baseline: averages each cell with its k nearest spatial neighbours |
 | [Cell-type-aware spatial smoothing](src/methods/celltype_spatial_smoothing/README.md) | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
 | [Expression kNN smoothing](src/methods/expression_knn_smoothing/README.md) | baseline: averages each cell with its k nearest neighbours in expression space |
+| [DecontX](src/methods/decontx/README.md) | Bayesian removal of contamination: each cell's counts are a mixture of its own cluster's expression and a contamination profile from the other clusters; returns the decontaminated counts |
 
 Each method's README (linked above) explains how it works, its equations, its reference, the
 parameters used here and its caveats.

@@ -29,7 +29,8 @@ methods = [
   dca,
   sanity,
   stagate,
-  sparc
+  sparc,
+  decontx
 ]
 
 // construct list of metrics
