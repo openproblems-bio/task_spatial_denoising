@@ -21,9 +21,9 @@
 #
 # The methods without variants that are not listed here run once with their defaults: bipca,
 # celltype_spatial_smoothing, dca, decontx, expression_knn_smoothing, mist, proseg, resolvi, sanity,
-# scvi, sedr, sparc, stagate, truncated_svd. spARC builds dense observation x observation matrices
-# (about 7 GB each at 30,000 observations, highmem); with a larger `n_obs_limit` in resources.sh it
-# would need more memory than any label gives.
+# scvi, sedr, sparc, spotclean, stagate, truncated_svd. spARC builds dense observation x observation
+# matrices (about 7 GB each at 30,000 observations, highmem); with a larger `n_obs_limit` in
+# resources.sh it would need more memory than any label gives.
 spatial_knn_smoothing:
   spatial_knn_smoothing_k5:
     k: 5

@@ -75,9 +75,10 @@ Spots without tissue have $\mu_{gj} = 0$ and only receive. SpotClean works in tw
 
 There is no paramset in `ci_paramsets.yaml`: SpotClean takes under a minute per test crop.
 
-## Test runs (500-spot crops of the benchmark)
+## Test runs
 
-Run by hand with the built component on the crops of the benchmark run. Peak memory is that of
+Run by hand with the built component on 500-spot crops of the benchmark (and one 2,500-spot
+crop), on a shared machine under heavy load, so times are upper bounds. Peak memory is that of
 the container.
 
 | Dataset | Genes decontaminated | EM iterations | Time | Peak memory | Counts changed |
@@ -88,6 +89,7 @@ the container.
 | `spamosaic_human_lymph_node_s1` (Visium CytAssist) | 839 of 17,999 | 12 | 25 s | | 6% |
 | `greenwald2024_glioblastoma_zh916t1` (Visium) | 2,476 of 19,087 | 13 | 36 to 46 s | 1.2 GiB | 16% |
 | `greenwald2024_glioblastoma_zh1007inf` (Visium) | 1,524 of 17,995 | 12 | 30 s | | 16% |
+| `spamosaic_human_tonsil_s1`, 2,500-spot crop (size of the crop runs) | 2,008 of 18,055 | 30 | 265 s | 2.4 GiB | |
 | `xenium_human_kidney`, `slideseqv2_mouse_olfactory_bulb`, `merfish_mouse_brain_c57bl6j_2_036` | none (not a grid) | | 14 to 20 s | 0.8 GiB | 0% |
 
 "Counts changed" is the sum of absolute changes over the total count. In every case the output
@@ -109,9 +111,10 @@ to the spots they came from.
   (`_spillover20`) uses a different kernel.
 - Molecular cross-validation cannot see spot swapping that is in both halves of the split (see the
   main [README](../../../README.md#open-questions)).
-- Time and memory grow with genes times spots squared per EM iteration (dense spot-by-spot
-  matrices, reference BLAS in the image): fine for crops of a few thousand spots, slow on whole
-  slides with many genes.
+- Time grows with genes times spots squared per EM iteration, and memory with spots squared (dense
+  spot-by-spot matrices; the image uses OpenBLAS). A whole Visium slide (about 5,000 spots, a few
+  thousand selected genes) should take under an hour and well under 20 GB (`midtime`, `midmem`,
+  `midcpu`).
 
 ## Reference
 
