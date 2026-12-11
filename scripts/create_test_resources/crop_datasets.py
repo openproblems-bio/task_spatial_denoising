@@ -19,7 +19,13 @@ table and the molecules of the crop: those of the kept cells, and those in no ce
 the kept cells' bounding box. Crops that exist already are skipped, and a crop that fails is
 reported but does not stop the others.
 
+With `--full`, every section is kept whole instead (for the full runs; process_dataset crops
+sections of more than 30,000 observations to a contiguous patch), written to `--out-dir` (default
+`temp/full_datasets`) with a `state.yaml` per dataset (`id`, `output_dataset`) that the
+process_datasets workflow reads (scripts/create_resources/full_datasets.sh uploads them).
+
     uv run scripts/create_test_resources/crop_datasets.py [--only <id> ...]
+    uv run scripts/create_test_resources/crop_datasets.py --full [--out-dir <dir>] [--only <id> ...]
 """
 
 import argparse
@@ -40,12 +46,20 @@ OUT_DIR = ROOT / "resources_test" / "common" / "cropped"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--only", nargs="*", help="Only crop these dataset ids.")
+parser.add_argument("--full", action="store_true",
+                    help="Keep every section whole (full datasets) and write a state.yaml per dataset.")
+parser.add_argument("--out-dir", type=Path, help="Output directory (default resources_test/common/cropped, "
+                    "or temp/full_datasets with --full).")
 args = parser.parse_args()
+if args.out_dir:
+  OUT_DIR = args.out_dir.resolve()
+elif args.full:
+  OUT_DIR = ROOT / "temp" / "full_datasets"
 
 
 def crop_indices(coords, n_obs, seed=0):
   """The n_obs cells nearest to a random point in the inner half of the section."""
-  if coords.shape[0] <= n_obs:
+  if n_obs is None or coords.shape[0] <= n_obs:
     return np.arange(coords.shape[0])
   d = np.linalg.norm(coords - np.median(coords, axis=0), axis=1)
   rng = np.random.RandomState(seed)
@@ -134,7 +148,9 @@ done, failed = [], []
 for spec in CONFIG["datasets"]:
   if args.only and spec["id"] not in args.only:
     continue
-  n_obs = spec.get("n_obs", CONFIG["n_obs"])
+  if spec.get("full_only") and not args.full:  # full datasets of the hosted test datasets
+    continue
+  n_obs = None if args.full else spec.get("n_obs", CONFIG["n_obs"])
   print(f">> {spec['id']} ({spec['uid']})", flush=True)
   try:
     artifact = db.Artifact.get(spec["uid"])
@@ -210,6 +226,8 @@ for spec in CONFIG["datasets"]:
           print(f"   {dataset_id}: exists", flush=True)
           continue
         crop.write_h5ad(out)
+      if args.full:  # the state file that the process_datasets workflow reads, as Viash publishes them
+        (out.parent / "state.yaml").write_text(f"id: {dataset_id}\noutput_dataset: !file {out.name}\n")
       done.append(dataset_id)
       print(f"   {dataset_id}: {crop.n_obs} cells x {crop.n_vars} genes{positions}", flush=True)
     except Exception as e:
@@ -218,4 +236,4 @@ for spec in CONFIG["datasets"]:
 
   shutil.rmtree(points_tmp, ignore_errors=True)
 
-print(f">> Cropped {len(done)} datasets" + (f", {len(failed)} failed:\n  " + "\n  ".join(failed) if failed else ""))
+print(f">> {'Wrote' if args.full else 'Cropped'} {len(done)} datasets" + (f", {len(failed)} failed:\n  " + "\n  ".join(failed) if failed else ""))

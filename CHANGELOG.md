@@ -12,6 +12,15 @@
   error, spatial power spectrum) and why they are not used: `docs/contrast_metrics.md`.
   `score_boards.py --contrast correlation` gives the earlier metric.
 
+* Full-size datasets from LaminDB for the full runs: `scripts/create_resources/full_datasets.sh`
+  exports every dataset of `crop_datasets.yaml` (`crop_datasets.py --full`: whole sections, with
+  their molecule positions when they have them) and uploads them with state files;
+  `resources.sh` runs `process_datasets` on them (clean and 20% spillover; the 30,000-observation
+  patch cap stays). `crop_datasets.yaml` stays the one list of the datasets; `full_only` entries
+  (the full sources of the hosted test datasets) are skipped by the quick check. `process_datasets`
+  no longer drops SpatialData and h5ad inputs: its schema check (which reads AnnData zarr only)
+  now runs on AnnData zarr inputs only. LaminDB is read anonymously.
+
 * Full runs on Seqera Cloud: `run_full_seqeracloud.sh` runs the benchmark on the task's datasets
   on S3 with `full_paramsets.yaml` (the methods' own defaults and variants, no gene caps or fast
   settings). `resources.sh` makes each dataset twice, as it is and with 20% simulated spillover
