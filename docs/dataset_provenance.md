@@ -123,10 +123,11 @@ Not added:
 - MIST's melanoma (Thrane et al. 2018) and prostate (Berglund et al. 2018) ST datasets: the paper
   downloaded them from spatialtranscriptomicsresearch.org, which is offline (the Wayback Machine
   has only a parked page), and no licence is stated.
-- MIST's DLPFC (spatialLIBD): added separately as `visium_human_dlpfc`.
-- DenoIST's Xenium human breast cancer (Janesick et al. 2023) and MERSCOPE mouse brain: covered by
-  the molecule datasets of resolVI and Proseg. The Xenium human lung fibrosis data (Vannan et al.
-  2025) is the hosted test dataset `vannan2025_lung_xenium`.
+- MIST's DLPFC (spatialLIBD): added with the STAGATE datasets (`hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr`).
+- DenoIST's Xenium human breast cancer (Janesick et al. 2023) and MERSCOPE mouse brain: added, if
+  at all, with the molecule datasets of resolVI and Proseg (Xenium, MERSCOPE, CosMx). The Xenium
+  human lung fibrosis data (Vannan et al. 2025, GEO GSE250346, licence not stated) is the hosted test
+  dataset `vannan2025_lung_xenium` (one sample); its other samples were not added.
 - DenoIST's CosMx mouse brain (Bruker/NanoString FFPE hemisphere): the download is behind a
   registration form and the page states no licence.
 - The DenoIST reproducibility record (Zenodo 10.5281/zenodo.17595028, CC BY 4.0) holds container
