@@ -117,11 +117,16 @@ parser.add_argument("--heldout-target", choices=["counts", "replicate"],
                     default=os.environ.get("HELDOUT_TARGET", "counts"),
                     help="the truth: the held-out counts (default) or, experimental, the replicate-informed "
                     "target (docs/replicate_heldout_target.md); also set by HELDOUT_TARGET")
-parser.add_argument("--subset", choices=["all", "imaging", "sequencing", "molecules"], default="all",
+parser.add_argument("--subset", choices=["all", "imaging", "sequencing", "molecules", "negcontrol"], default="all",
                     help="draw the boards on a subset of the datasets: imaging-based assays, sequencing-based "
                     "assays, or imaging datasets with molecule positions (the input of DenoIST and Proseg); "
                     "the figures and tables get the subset as a suffix. Scaling is per dataset, so a subset's "
-                    "scores are the same as on the full boards, averaged over fewer datasets")
+                    "scores are the same as on the full boards, averaged over fewer datasets. `negcontrol`: "
+                    "imaging datasets with negative-control counts, scored anew with the background-aware MCV "
+                    "in place of the two MCV columns (docs/background_mcv.md)")
+parser.add_argument("--negcontrol-dir", default=str(ROOT / "resources_test" / "common" / "negcontrol"),
+                    help="for --subset negcontrol: per-cell backgrounds (<dataset>.tsv) of datasets processed "
+                    "without obs['negcontrol_background'] (scripts/run_benchmark/negcontrol_background.py)")
 parser.add_argument("--noise-aware", type=float, default=float(os.environ["NOISE_AWARE_F"]) if os.environ.get("NOISE_AWARE_F") else None,
                     metavar="F", help="experimental: negative-binomial noise with the technical share F of the replicate "
                     "overdispersion (docs/noise_aware_board.md); also set by NOISE_AWARE_F")
@@ -146,6 +151,10 @@ if TRUE_MU:
   CONTROLS = ["true_expression"] + CONTROLS
 METRICS = ["mcv_poisson", "mcv_knn15", "spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention",
            "cell_geometry"]
+NEGCONTROL = args.subset == "negcontrol"  # background-aware MCV in place of the MCV columns
+if NEGCONTROL:
+  METRICS = ["mcv_background", "mcv_background_knn15"] + METRICS[2:]
+SCORES = "_negcontrol" if NEGCONTROL else ""  # its own score tables, next to the default ones
 TWO_SIDED = {"spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"}
 import yaml  # noqa: E402
 
@@ -228,6 +237,27 @@ def cell_overdispersion(prior, cell_type, n_genes):
     ph[cells] = col
     mm[cells] = m[:, k]
   return ph, mm
+
+
+def negcontrol_background(dataset, sol):
+  """The expected false detections of one gene per cell at the observed depth, f_i, from the negative
+  controls: obs['negcontrol_background'] of the solution, or <--negcontrol-dir>/<dataset>.tsv; None if
+  the dataset has none."""
+  if "negcontrol_background" in sol.obs:
+    return sol.obs["negcontrol_background"].to_numpy(dtype=float)
+  path = Path(args.negcontrol_dir) / (re.sub(r"_spillover\d+$", "", dataset) + ".tsv")
+  if not path.exists():
+    return None
+  f = pd.read_csv(path, sep="\t", dtype={"obs_name": str}).set_index("obs_name")["negcontrol_background"]
+  return f.reindex(sol.obs_names.astype(str)).to_numpy(dtype=float)
+
+
+def background_mcv(name, xc, test, background, adj15, agg_test):
+  """MCV and MCV over 15 neighbours of a prediction (at the held-out depth) plus the background of the
+  held-out counts, s f_i. The ideal is the held-out counts' own loss, as for the ordinary MCV."""
+  xb = test if name == IDEAL else xc + background[:, None]
+  return {"mcv_background": poisson_nll(xb, test),
+          "mcv_background_knn15": poisson_deviance(np.asarray(adj15 @ xb), agg_test)}
 
 
 def predictions(dataset):
@@ -358,6 +388,13 @@ for run_dir in [] if args.plot_only else run_dirs:
 for dataset, ddir in sorted(data_dir.items()):
   spill = bool(re.search(r"_spillover\d+$", dataset))
   sol = ad.read_zarr(ddir / "solution.anndata.zarr")
+  if NEGCONTROL:
+    f_bg = negcontrol_background(dataset, sol)
+    if f_bg is None or np.isnan(f_bg).any():
+      print(dataset, "has no negative-control background" + ("" if f_bg is None else " for all cells") + "; skipped", flush=True)
+      continue
+    # at the held-out depth: s f_i, with s the held-out fraction
+    bg_test = (1 - float(sol.uns.get("train_frac", 0.9))) * f_bg
   test = to_dense(sol.layers["counts"])
   counts_test = test
   test_var = test  # the Poisson noise variance of the held-out counts, estimated by themselves
@@ -463,6 +500,8 @@ for dataset, ddir in sorted(data_dir.items()):
     else:  # negative binomial (the names are kept for the figures)
       r["mcv_poisson"] = nb_nll(xc, test, phi_cell)
       r["mcv_knn15"] = nb_nll(np.asarray(adj15 @ xc), agg_test, phi_agg) - nb_nll(agg_test, agg_test, phi_agg)
+    if NEGCONTROL:
+      r.update(background_mcv(name, xc, test, bg_test, adj15, agg_test))
     xn = x / np.maximum(x.sum(axis=1, keepdims=True), 1e-12) * lib.mean()
     for key, (avg, rows_ok, keep, w, t, noise, true_var) in contrast_ref.items():
       c = local_contrast(xn, avg)[rows_ok][:, keep]
@@ -491,12 +530,12 @@ for dataset, ddir in sorted(data_dir.items()):
   print(dataset, "scored", flush=True)
 
 if args.plot_only:
-  scaled = pd.read_csv(out_dir / "scaled_scores.tsv", sep="\t")
+  scaled = pd.read_csv(out_dir / f"scaled_scores{SCORES}.tsv", sep="\t")
 else:
   if not rows:
     sys.exit("no dataset scored" + (" (none has a replicate prior)" if REPLICATE or NOISE_F is not None else ""))
   raw = pd.DataFrame(rows)
-  raw.to_csv(out_dir / "raw_scores.tsv", sep="\t", index=False)
+  raw.to_csv(out_dir / f"raw_scores{SCORES}.tsv", sep="\t", index=False)
 
   # the ideal: the held-out counts for MCV (their own loss), distance 0 for the others
   scaled = []
@@ -520,12 +559,13 @@ else:
                        "dir": g.loc[meth, m + "_dir"] if m in TWO_SIDED and m + "_dir" in g else 0.0})
   scaled = pd.DataFrame(scaled)
   scaled["assay"] = scaled["dataset"].map(leakage_label if TRUE_MU else assay_of)
-  scaled.to_csv(out_dir / "scaled_scores.tsv", sep="\t", index=False)
+  scaled.to_csv(out_dir / f"scaled_scores{SCORES}.tsv", sep="\t", index=False)
 
 # --- subsets of the datasets ----------------------------------------------------------------------
 IMAGING = {"Xenium", "Xenium Prime 5K", "CosMx", "MERFISH", "seqFISH", "STARmap"}
 SUBSET_TITLE = {"imaging": "imaging-based assays", "sequencing": "sequencing-based assays",
-                "molecules": "imaging datasets with molecule positions"}
+                "molecules": "imaging datasets with molecule positions",
+                "negcontrol": "imaging datasets with negative controls"}
 
 
 def has_molecules(dataset):
@@ -542,7 +582,7 @@ if args.subset != "all":
     scaled = scaled[imaging]
   elif args.subset == "sequencing":
     scaled = scaled[~imaging]
-  else:
+  elif args.subset == "molecules":
     with_mol = {d for d in scaled["dataset"].unique() if has_molecules(d)}
     scaled = scaled[imaging & scaled["dataset"].isin(with_mol)]
   print(f"subset {args.subset}: {scaled['dataset'].nunique()} datasets")
@@ -619,7 +659,8 @@ from matplotlib.transforms import ScaledTranslation  # noqa: E402
 
 LABEL = {"mcv_poisson": "MCV Poisson", "mcv_knn15": "MCV, 15 neighbours", "spatial_contrast": "Spatial contrast",
          "within_type_contrast": "Within-type contrast", "marker_leakage": "Marker leakage",
-         "own_marker_retention": "Own-marker retention", "cell_geometry": "Cell-cell geometry"}
+         "own_marker_retention": "Own-marker retention", "cell_geometry": "Cell-cell geometry",
+         "mcv_background": "MCV + background", "mcv_background_knn15": "MCV + bg., 15 nb."}
 COLOURED = ("marker_leakage", "own_marker_retention")  # the size of the contrast is too noisy for a direction
 ROW = 0.34  # row height (inches)
 CELL = 0.9 * ROW  # the largest mark (inches)

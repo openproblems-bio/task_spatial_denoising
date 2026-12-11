@@ -27,6 +27,13 @@ info:
           Cell type of each observation: the dataset's labels, or clusters of the observed counts
           if it has none (see `uns['cell_type_source']`). Only for metrics; methods never see it.
         required: false
+      - type: double
+        name: negcontrol_background
+        description: |
+          Imaging datasets with negative controls: the expected false detections of one gene in each
+          cell (negative-control probe molecules per probe species plus molecules of unused codes per
+          code), at the depth of the observed counts. Only for metrics (docs/background_mcv.md).
+        required: false
     obsm:
       - type: double
         name: spatial

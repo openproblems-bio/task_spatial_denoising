@@ -3081,6 +3081,12 @@ meta = [
                   "name" : "cell_type",
                   "description" : "Cell type of each observation: the dataset's labels, or clusters of the observed counts\nif it has none (see `uns['cell_type_source']`). Only for metrics; methods never see it.\n",
                   "required" : false
+                },
+                {
+                  "type" : "double",
+                  "name" : "negcontrol_background",
+                  "description" : "Imaging datasets with negative controls: the expected false detections of one gene in each\ncell (negative-control probe molecules per probe species plus molecules of unused codes per\ncode), at the depth of the observed counts. Only for metrics (docs/background_mcv.md).\n",
+                  "required" : false
                 }
               ],
               "obsm" : [
@@ -3473,7 +3479,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/mcv",
     "viash_version" : "0.9.7",
-    "git_commit" : "9871c54d172f0e4116ad76296182d101e32bccfc",
+    "git_commit" : "7cea8860f467d73eb7fe1b71a7b63ea58dba8675",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

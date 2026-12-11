@@ -10,7 +10,9 @@ only the coordinates, the section and label columns and the kept rows of the cou
 SpatialData artifacts, the table (`table`, default "table") is read, and the dataset metadata comes
 from the attributes of the store. Per dataset, `layer` (default "counts") names the counts and
 `label_column` (default "cell_type") the cell type labels, if any, and `extra_layers` (default none)
-further layers to keep in the crop (e.g. `true_mu`, the true expression of a simulation). Each crop is written to
+further layers to keep in the crop (e.g. `true_mu`, the true expression of a simulation). With
+`negative_controls`, the crop keeps `obs['negcontrol_background']`, the expected false detections
+of one gene per cell (see crop_datasets.yaml). Each crop is written to
 `resources_test/common/cropped/<id>_<section>/dataset.h5ad`, or, for a SpatialData artifact with
 molecule positions (`points/transcripts`, e.g. Xenium), to `dataset.spatialdata.zarr` with the
 table and the molecules of the crop: those of the kept cells, and those in no cell that lie within
@@ -153,6 +155,12 @@ for spec in CONFIG["datasets"]:
     points_tmp = Path(tempfile.mkdtemp())
     has_points = artifact.otype == "SpatialData" and download_points(artifact, points_tmp / "transcripts")
     all_cell_ids = as_str(acc.obs["cell_id"][:]) if has_points and "cell_id" in acc.obs.keys() else None
+    # expected false detections of one gene per cell, from the negative controls (crop_datasets.yaml)
+    negcontrol = None
+    if "negative_controls" in spec:
+      nc = spec["negative_controls"]
+      negcontrol = sum(sum(np.asarray(acc.obs[c][:], dtype=float) for c in nc[kind]) / nc[f"{kind}_species"]
+                       for kind in ["probe", "code"])
     if has_points and all_cell_ids is None:
       print("   molecule positions not used: the table has no `cell_id` column", flush=True)
       has_points = False
@@ -178,6 +186,8 @@ for spec in CONFIG["datasets"]:
         obs["cell_type"] = cell_type[idx]
       if has_points:
         obs["cell_id"] = all_cell_ids[idx]
+      if negcontrol is not None:
+        obs["negcontrol_background"] = negcontrol[idx]
       extra = {name: acc.layers[name][idx] for name in spec.get("extra_layers", [])}
       crop = ad.AnnData(layers={"counts": counts, **extra}, obs=obs, obsm={"spatial": coords[idx]})
       crop.obs_names = [f"cell_{i}" for i in idx]

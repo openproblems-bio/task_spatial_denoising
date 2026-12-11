@@ -3253,6 +3253,12 @@ meta = [
                   "name" : "cell_type",
                   "description" : "Cell type of each observation: the dataset's labels, or clusters of the observed counts\nif it has none (see `uns['cell_type_source']`). Only for metrics; methods never see it.\n",
                   "required" : false
+                },
+                {
+                  "type" : "double",
+                  "name" : "negcontrol_background",
+                  "description" : "Imaging datasets with negative controls: the expected false detections of one gene in each\ncell (negative-control probe molecules per probe species plus molecules of unused codes per\ncode), at the depth of the observed counts. Only for metrics (docs/background_mcv.md).\n",
+                  "required" : false
                 }
               ],
               "obsm" : [
@@ -3748,7 +3754,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "9871c54d172f0e4116ad76296182d101e32bccfc",
+    "git_commit" : "7cea8860f467d73eb7fe1b71a7b63ea58dba8675",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -4016,6 +4022,9 @@ meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summar
 obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
   obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
+# the expected false detections of one gene per cell, from negative controls (only for the metrics)
+if "negcontrol_background" in adata.obs:
+  obs_solution["negcontrol_background"] = adata.obs["negcontrol_background"].to_numpy(dtype=float)
 
 # cell types, for the metrics only: the dataset's labels, or clusters of the observed counts
 if par["obs_cell_type"] in adata.obs and adata.obs[par["obs_cell_type"]].notna().all():

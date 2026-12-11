@@ -459,9 +459,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods truncated_svd"
-LABEL org.opencontainers.image.created="2026-12-11T18:04:30Z"
+LABEL org.opencontainers.image.created="2026-12-11T18:34:29Z"
 LABEL org.opencontainers.image.source="https://github.com/KlugerLab/ALRA"
-LABEL org.opencontainers.image.revision="9871c54d172f0e4116ad76296182d101e32bccfc"
+LABEL org.opencontainers.image.revision="7cea8860f467d73eb7fe1b71a7b63ea58dba8675"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
