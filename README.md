@@ -218,17 +218,24 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
-**Against a known truth: simulations.** STpuppeteer simulations (uploaded to LaminDB by
-the hackathon's multimodal niche detection team) keep the cell positions and types of the Xenium
-kidney crop and simulate its RNA counts, with Gamma-Poisson noise and a known share of each cell's
-molecules leaking into its neighbours (0 to 40%). The true expression per cell and gene is rebuilt
-exactly from the simulation's parameters. The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md)
-are the main boards' figure and seven metrics with that true expression as the truth, with the
-leakage levels as columns (3 seeds each). On the same simulations, the held-out metrics rank the
-methods much as the truth does (Spearman 0.97 on both boards; per metric 0.80 for within-type
-contrast to 0.98 for MCV Poisson), and the real-data boards rank them similarly too (0.86 and 0.85).
-That agreement was 0.83 and 0.78 (0.62 and 0.64 on real data) before the contrast metrics became the
-calibration slope ([docs/contrast_metrics.md](docs/contrast_metrics.md)).
+**Against a known truth: simulations.** 61 simulations with a known true expression per cell and
+gene, on 12 real base datasets across tissues and technologies, each clean and with spillover:
+- **STpuppeteer** on 7 imaging datasets (Xenium kidney, mouse brain, lung fibrosis, breast cancer;
+  CosMx liver and colorectal; MERFISH cortex). It keeps the real cell positions and types, simulates
+  the RNA with Gamma-Poisson noise, and leaks a known share of each cell's molecules into its
+  neighbours (0 to 40%).
+- **scDesign3** on 5 spot and sequencing datasets (Visium DLPFC and colorectal cancer, Visium HD,
+  Slide-seqV2, Stereo-seq), fitted to the real data with cell type and spatial terms.
+
+The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md) are the main
+boards' figure and seven metrics with the true expression as the truth, with columns per simulator
+and base dataset. Against the truth, biPCA (0.82), MAGIC (0.78), DCA and scVI (0.75) lead, and no
+denoising scores 0.52.
+
+On the simulations, the held-out metrics rank the methods much as the truth does: Spearman 0.94
+(reconstruction, 26 methods), and 0.92-0.98 on the imaging simulations. The real-data boards'
+ranking agrees with the truth at 0.86. The exception is scDesign3 on Visium, whose fitted truth is
+spatially smooth on 55 µm spots and so favours spatial smoothing (agreement 0.13).
 
 [![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
 
