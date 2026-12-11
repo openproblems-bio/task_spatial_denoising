@@ -142,6 +142,15 @@ datasets:
   - id: xenium_mouse_brain_rep1
     uid: 8GgB2WDltDsOEvJ90000  # spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr
     assay: Xenium
+  # replicates 2 and 3 of the same 10x example dataset (CC BY 4.0), as loaded by openproblems-bio/datasets;
+  # with rep1 and xenium_mouse_brain_coronal (same 248-gene panel) they form the replicate group
+  # xenium_mouse_brain
+  - id: xenium_mouse_brain_rep2
+    uid: QpmnOKmJhMKKrAoT0000  # spatial/tenx_xenium/xenium/mouse_brain_rep2/dataset.spatialdata.zarr
+    assay: Xenium
+  - id: xenium_mouse_brain_rep3
+    uid: Tep8GBCt3VloV3u70000  # spatial/tenx_xenium/xenium/mouse_brain_rep3/dataset.spatialdata.zarr
+    assay: Xenium
   # Spatial Transcriptomics (ST) mouse brain sections used by MIST: Chen et al. 2020, GEO GSE152506;
   # scripts/create_resources/st_mouse_alzheimer.py
   - id: st_mouse_brain_alzheimer
