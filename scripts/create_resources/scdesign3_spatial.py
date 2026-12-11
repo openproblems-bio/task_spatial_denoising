@@ -120,8 +120,8 @@ for seed in args.seeds:
   y_genes = (work / f"genes_seed{seed}.txt").read_text().split()
   y = y[:, pd.Index(y_genes).get_indexer(fit_genes)]
   mu = mu_df[fit_genes].to_numpy(float)
-  # mgcv's negative binomial: var = mu + mu^2 / theta; extract_para()'s sigma_mat is theta
-  theta = sigma_df[fit_genes].to_numpy(float)
+  # scDesign3 draws with gamlss.dist's NBI(mu, sigma): var = mu + sigma mu^2, so the size theta = 1 / sigma
+  theta = 1 / np.maximum(sigma_df[fit_genes].to_numpy(float), 1e-8)
   yd = y.toarray().astype(float)
   ratio = yd.sum() / mu.sum()
   draw = rng.poisson(rng.gamma(theta, mu / theta))
