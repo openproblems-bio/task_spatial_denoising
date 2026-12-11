@@ -11,6 +11,11 @@
 # unassigned codewords, CosMx false codes), with the numbers of such species in the panel; the crop
 # keeps obs['negcontrol_background'] = sum(probe) / probe_species + sum(code) / code_species, the
 # expected false detections of one gene per cell (docs/background_mcv.md).
+#
+# This is also the list of the LaminDB datasets of the full runs: crop_datasets.py --full
+# (scripts/create_resources/full_datasets.sh) keeps every section whole. Entries with
+# `full_only: true` are only used there: the full sources of hosted test datasets that the quick
+# check already uses as they are (run_test_local.sh).
 
 n_obs: 2500
 
@@ -307,3 +312,15 @@ datasets:
   - id: starmap_mouse_visual_cortex
     uid: GPsP6FMhe1wJcaAI0000  # hackathon/spatial_denoising/starmap_mouse_visual_cortex.anndata.zarr, 1,207 cells, kept whole
     assay: STARmap
+  # full sources of the hosted test datasets (_viash.yaml), for the full runs only; the hosted
+  # mouse_brain_xenium is a crop of xenium_mouse_brain_rep1 and whole_brain_atlas_test a subset of
+  # merfish_mouse_brain, both above. vannan2025_lung_xenium (VUHD116A) and spatialsimbench_mobnew
+  # have no full version in LaminDB; xenium_human_lung_fibrosis has four other Vannan et al. samples.
+  - id: visium_mouse_brain_coronal
+    uid: ZTmZRY3InKlNWlak0000  # spatial/tenx_visium/visium/mouse_brain_coronal/dataset.spatialdata.zarr (hosted: mouse_brain_coronal)
+    assay: Visium
+    full_only: true
+  - id: slidetags_human_cortex
+    uid: R0hJ3MobvAqvmD3T0000  # spatial/zenodo_slidetags/slidetags/human_cortex/dataset.spatialdata.zarr
+    assay: Slide-tags
+    full_only: true
