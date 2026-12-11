@@ -73,6 +73,10 @@ Other defaults: `posterior_cutoff` 0.6, `nbins` 200 (DenoIST's defaults).
 - Molecular cross-validation cannot see spillover that is in both halves of the split, so it
   penalises the counts DenoIST removes (see the main [README](../../../README.md#open-questions)).
   `marker_leakage_rel` and the runs with simulated spillover show the effect better.
+- DenoIST keeps a cell's counts when its fit fails, without an error. With some random seeds its
+  background model fails for every cell, and the output is the input (CosMx section 221 with
+  seed 0). The wrapper logs the number of failed cells and retries with seeds 1 to 3 when more
+  than half failed.
 - CPU only (`midtime`, `highmem`, `midcpu`). Run time grows with genes times cells.
 
 ## Reference

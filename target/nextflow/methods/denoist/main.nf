@@ -3453,7 +3453,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/denoist",
     "viash_version" : "0.9.7",
-    "git_commit" : "c81dff592d16fd6ee7caff28d2792a19fe6703be",
+    "git_commit" : "b7771c469ecd78c2e5f0c8c261dc7a4850a0e242",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3677,17 +3677,33 @@ if (is.null(positions)) {
 
 ncores <- if (is.null(meta\\$cpus)) parallel::detectCores() else meta\\$cpus
 cat(">> Run DenoIST on", ncores, "cores\\\\n")
-set.seed(0)
-res <- denoist(
-  mat = mat,
-  tx = tx,
-  coords = as.data.frame(coords),
-  distance = distance,
-  nbins = par\\$nbins,
-  posterior_cutoff = par\\$posterior_cutoff,
-  n_inits = par\\$n_inits,
-  cl = ncores
-)
+# DenoIST catches the error of each cell's fit and then keeps that cell's counts as they are. With
+# some random seeds its background model gives missing offsets and every cell fails, so the
+# output equals the input (seen on CosMx section 221 with seed 0). Retry with other seeds then.
+run_denoist <- function(seed) {
+  set.seed(seed)
+  res <- denoist(
+    mat = mat,
+    tx = tx,
+    coords = as.data.frame(coords),
+    distance = distance,
+    nbins = par\\$nbins,
+    posterior_cutoff = par\\$posterior_cutoff,
+    n_inits = par\\$n_inits,
+    cl = ncores
+  )
+  res\\$n_failed <- sum(vapply(res\\$params, function(p) length(p\\$pi) == 1 && is.na(p\\$pi), logical(1)))
+  cat(">> Seed ", seed, ": the fit failed for ", res\\$n_failed, " of ", ncol(mat), " cells\\\\n", sep = "")
+  res
+}
+res <- run_denoist(0)
+for (seed in 1:3) {
+  if (res\\$n_failed <= 0.5 * ncol(mat)) break
+  res <- run_denoist(seed)
+}
+if (res\\$n_failed > 0.5 * ncol(mat)) {
+  warning("DenoIST failed for most cells with every seed tried; those cells keep their counts")
+}
 
 cat(">> Removed", round(100 * (1 - sum(res\\$adjusted_counts) / sum(mat)), 1), "% of the counts\\\\n")
 observed[rownames(mat), ] <- res\\$adjusted_counts
