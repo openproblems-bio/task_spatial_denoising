@@ -91,6 +91,31 @@ Labels used (`label_column` in `crop_datasets.yaml`): the uploads' `cell_type` w
 `annotation` for the Stereo-seq mouse embryo, `spatial_domain` (expert or pathology regions, not cell
 types) for SpaMosaic and Greenwald, and the 10x clustering `cluster_10x_rna` for the kidney.
 
+### 2.3 Datasets of the MIST and DenoIST papers
+
+The datasets that MIST (Wang et al. 2022, *Nat Commun*, [10.1038/s41467-022-34567-0](https://doi.org/10.1038/s41467-022-34567-0),
+Supplementary Table 1) and DenoIST (Kwok et al. 2025, bioRxiv, [10.1101/2025.11.13.688387](https://doi.org/10.1101/2025.11.13.688387),
+Table 1) used. The 10x Genomics Visium datasets were converted with
+[`scripts/create_resources/tenx_visium_mist.py`](../scripts/create_resources/tenx_visium_mist.py) from the
+Space Ranger files of `https://cf.10xgenomics.com/samples/spatial-exp/<version>/<sample>/`, and uploaded
+on 2026-12-11 with [`scripts/create_resources/upload_mist_denoist.sh`](../scripts/create_resources/upload_mist_denoist.sh)
+through `scripts/upload_dataset.py`. The conversion keeps the filtered matrix (spots under tissue),
+"Gene Expression" features, raw UMI counts, spots and genes with counts, and the spot centres in
+full-resolution image pixels. `cell_type` is the Space Ranger graph-based clustering
+(`analysis/clustering/graphclust`), not a cell type annotation. Keys are
+`hackathon/spatial_denoising/<id>.anndata.zarr`.
+
+| Id (sections) | Assay | Source (10x Genomics dataset page) | Paper | Licence | LaminDB uid | Size |
+|---|---|---|---|---|---|---|
+| `visium_human_breast_cancer_block_a` (2: `section_1`, `section_2`) | Visium v1, fresh frozen | [Block A Section 1](https://www.10xgenomics.com/datasets/human-breast-cancer-block-a-section-1-1-standard-1-1-0), [Section 2](https://www.10xgenomics.com/datasets/human-breast-cancer-block-a-section-2-1-standard-1-1-0) (`1.1.0/V1_Breast_Cancer_Block_A_Section_{1,2}`) | MIST (HBCB1, HBCB2) | CC BY 4.0 | `m50wJgV9a2SMcY9L0000` | 3,798 + 3,987 spots x 26,274 genes |
+| `visium_human_prostate_acinar_carcinoma` | Visium for FFPE (probes) | [Prostate Cancer, Acinar Cell Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-prostate-cancer-acinar-cell-carcinoma-ffpe-1-standard) (`1.3.0/Visium_FFPE_Human_Prostate_Acinar_Cell_Carcinoma`) | MIST (HPCACCF) | CC BY 4.0 | `flRwyggpwR9qbxmF0000` | 3,043 x 17,350 |
+| `visium_human_prostate_adenocarcinoma` | Visium for FFPE (probes) | [Prostate Cancer, Adenocarcinoma with Invasive Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-prostate-cancer-adenocarcinoma-with-invasive-carcinoma-ffpe-1-standard-1-3-0) (`1.3.0/Visium_FFPE_Human_Prostate_Cancer`) | MIST (HPCA) | CC BY 4.0 | `D55Ea7YP0qDKUWbp0000` | 4,371 x 16,907 |
+| `visium_human_breast_idc_cd3` | Visium v1, fresh frozen | [Invasive Ductal Carcinoma Stained With Fluorescent CD3 Antibody](https://www.10xgenomics.com/datasets/invasive-ductal-carcinoma-stained-with-fluorescent-cd-3-antibody-1-standard-1-2-0) (`1.2.0/V1_Human_Invasive_Ductal_Carcinoma`) | MIST (HIDC) | CC BY 4.0 | `sE3Niwv91OJyLjZa0000` | 4,727 x 23,678 |
+| `visium_human_ovarian_cancer` | Visium v1, fresh frozen | [Ovarian Cancer: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-ovarian-cancer-whole-transcriptome-analysis-stains-dapi-anti-pan-ck-anti-cd-45-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_OvarianCancer`) | MIST (HOC) | CC BY 4.0 | `3yh0N5vNfg5QYrkZ0000` | 3,493 x 24,019 |
+| `visium_human_glioblastoma` | Visium v1, fresh frozen | [Glioblastoma: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-glioblastoma-whole-transcriptome-analysis-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_Glioblastoma`) | MIST (HG) | CC BY 4.0 | `lS2zSrr4i74NpFNm0000` | 3,468 x 25,281 |
+| `visium_human_colorectal_cancer_wta` | Visium v1, fresh frozen | [Colorectal Cancer: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-colorectal-cancer-whole-transcriptome-analysis-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_ColorectalCancer`) | MIST (HCC) | CC BY 4.0 | `eULALB1U8tVXYt9M0000` | 3,138 x 23,233 |
+| `visium_human_breast_dcis_ffpe` | Visium for FFPE (probes) | [Breast Cancer: Ductal Carcinoma In Situ, Invasive Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-breast-cancer-ductal-carcinoma-in-situ-invasive-carcinoma-ffpe-1-standard-1-3-0) | MIST (HBCDC) | CC BY 4.0 | `BoLj50EyZ7nTpmz30000` (`spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_visium.py`; spots with < 200 genes, genes in < 50 spots and mitochondrial genes removed) | at most 2,518 spots x 13,311 genes; no labels |
+
 ## 3. How the crops are made
 
 [`scripts/create_test_resources/crop_datasets.py`](../scripts/create_test_resources/crop_datasets.py),

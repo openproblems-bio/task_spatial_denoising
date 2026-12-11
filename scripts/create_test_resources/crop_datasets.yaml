@@ -103,3 +103,32 @@ datasets:
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna
+  # 10x Genomics Visium datasets used by MIST (Wang et al. 2022, Supplementary Table 1), CC BY 4.0;
+  # scripts/create_resources/tenx_visium_mist.py. Labels are the Space Ranger graph-based clusters.
+  - id: visium_human_breast_cancer_block_a
+    uid: m50wJgV9a2SMcY9L0000  # 2 serial sections of one block
+    assay: Visium
+    section_column: section_id
+  - id: visium_human_prostate_acinar_carcinoma
+    uid: flRwyggpwR9qbxmF0000
+    assay: Visium
+  - id: visium_human_prostate_adenocarcinoma
+    uid: D55Ea7YP0qDKUWbp0000
+    assay: Visium
+  - id: visium_human_breast_idc_cd3
+    uid: sE3Niwv91OJyLjZa0000
+    assay: Visium
+  - id: visium_human_ovarian_cancer
+    uid: 3yh0N5vNfg5QYrkZ0000
+    assay: Visium
+  - id: visium_human_glioblastoma
+    uid: lS2zSrr4i74NpFNm0000
+    assay: Visium
+  - id: visium_human_colorectal_cancer_wta
+    uid: eULALB1U8tVXYt9M0000
+    assay: Visium
+  # the ninth MIST Visium dataset, as loaded by openproblems-bio/datasets (spots with >= 200 genes,
+  # genes in >= 50 spots, no mitochondrial genes)
+  - id: visium_human_breast_dcis_ffpe
+    uid: BoLj50EyZ7nTpmz30000  # spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr
+    assay: Visium
