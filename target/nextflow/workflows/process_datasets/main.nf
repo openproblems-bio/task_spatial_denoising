@@ -3485,7 +3485,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/process_datasets",
     "viash_version" : "0.9.7",
-    "git_commit" : "9e11cfb3d4232702c61ef606785c2691efa83577",
+    "git_commit" : "de75639889a6c336da99db2fac503f150a467f4a",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3608,7 +3608,14 @@ workflow run_wf {
   main:
   output_ch = input_ch
 
+    // the schema check reads its input as an AnnData zarr store, so it only checks those; a
+    // SpatialData store (its table) or an h5ad file is checked when process_dataset reads it
+    | map { id, state -> [id, state + [dataset: state.input]] }
     | check_dataset_with_schema.run(
+      runIf: { id, state ->
+        def name = state.input.toString().replaceAll('/+$', '')
+        !(name.endsWith(".spatialdata.zarr") || name.endsWith(".h5ad"))
+      },
       fromState: { id, state ->
         def schema = findArgumentSchema(meta.config, "input")
         def schemaYaml = tempFile("schema.yaml")
