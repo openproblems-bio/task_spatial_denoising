@@ -1,0 +1,39 @@
+__merge__: ../../api/comp_method.yaml
+name: decontx
+label: DecontX
+summary: "Bayesian removal of ambient and cross-cell contamination counts."
+description: |
+  DecontX models the counts of each cell as a mixture of two multinomials: one for the cell's own
+  population (its cluster) and one for contamination, which is the expression of the other
+  clusters weighted by their sizes. The proportion of contamination in each cell and the two
+  distributions are estimated by variational inference, and each count is split between the two
+  according to its posterior probability. The output is the decontaminated counts, the counts
+  assigned to the cell's own population, on the scale of the input counts.
+
+  The clusters are the dataset's cell type labels (`obs['cell_type']`) if the training data has
+  them; the training files of this task have none, so DecontX clusters the cells itself (UMAP of
+  the most variable genes, then DBSCAN), as it does by default. No background (empty droplet)
+  matrix is given, as the datasets have none. Spatial coordinates are not used.
+references:
+  doi: 10.1186/s13059-020-1950-6
+links:
+  documentation: https://bioconductor.org/packages/decontX
+  repository: https://github.com/campbio/decontX
+info:
+  preferred_normalization: counts
+resources:
+  - type: r_script
+    path: script.R
+  - path: /src/utils/prediction_io.R
+engines:
+  - type: docker
+    image: openproblems/base_r:1
+    setup:
+      - type: r
+        cran: [Matrix]
+        bioc: [decontX]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu]
