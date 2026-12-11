@@ -111,3 +111,6 @@ datasets:
   - id: slideseqv2_mouse_hippocampus
     uid: dGGvJRO1URfV0EEY0000  # hackathon/spatial_denoising/slideseqv2_mouse_hippocampus.anndata.zarr, puck 200115_08
     assay: Slide-seqV2
+  - id: stereoseq_mouse_olfactory_bulb
+    uid: Xi6jjho01HA75hRs0000  # hackathon/spatial_denoising/stereoseq_mouse_olfactory_bulb.spatialdata.zarr, cell bins, with molecules
+    assay: Stereo-seq
