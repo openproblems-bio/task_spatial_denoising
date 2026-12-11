@@ -31,7 +31,8 @@ methods = [
   stagate,
   sparc,
   decontx,
-  sedr
+  sedr,
+  spotclean
 ]
 
 // construct list of metrics

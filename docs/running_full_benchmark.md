@@ -153,6 +153,7 @@ have up to 5,000 observations (Visium) or 30,000 (Slide-seq, Stereo-seq), imagin
 | scVI | hightime, midmem, lowcpu, gpu | 33 s / 84 s, 5.1 GB | ~1 h, 10-20 GB | fewer epochs on more cells (scvi-tools default) |
 | SEDR | midtime, midmem, lowcpu, gpu | not in the crop runs (36-46 s, 2 GB on the test datasets) | < 1 h, < 20 GB | sparse graph |
 | spARC | hightime, highmem, midcpu | not in the crop runs (10-17 s, < 1 GB on 500 obs.) | 0.5-2 h, ~50 GB | dense observation x observation matrices, time ~ n³ |
+| SpotClean | midtime, midmem, midcpu | not in the crop runs (25-65 s, 1.4 GB on 500 obs.; 4.4 min, 2.5 GB on a 2,500-spot crop) | Visium only (up to ~5,000 spots): < 1 h, < 20 GB; other assays return the training counts in seconds | dense spot x spot matrices, time ~ genes x spots² |
 | Spatial kNN smoothing (k 5, 10, 15) | midtime, midmem, lowcpu | 3 s / 9 s, 0.8 GB | < 15 min, < 20 GB | |
 | STAGATE | hightime, midmem, lowcpu, gpu | 19 s / 37 s, 2.5 GB | < 1 h, < 20 GB | |
 | Truncated SVD | midtime, highmem, midcpu | 18 s / 81 s, 1.7 GB | < 30 min, ~20 GB | |
