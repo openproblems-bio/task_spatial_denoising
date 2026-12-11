@@ -180,7 +180,11 @@ human cortex) are the sources of the `zenodo` loaders in openproblems-bio/datase
 (10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/` with
 `scripts/create_resources/convert_zenodo.py`. The record's licence is not that of every original
 dataset. [docs/dataset_provenance.md](docs/dataset_provenance.md) records the source, licence,
-LaminDB uid and processing code of every dataset, and how its crop is made.
+LaminDB uid and processing code of every dataset, and how its crop is made. Publicly available
+datasets are included even when their source states no licence, since anyone can download them
+without a login or accepting terms and the download location and processing script are recorded;
+their licence status is listed in
+[that table](docs/dataset_provenance.md#datasets-without-a-stated-open-licence).
 
 To add a dataset, add it to `crop_datasets.yaml`: it needs raw counts (`layers['counts']`, or name
 the layer), coordinates in `obsm['spatial']` and, with several sections, a column with the section
