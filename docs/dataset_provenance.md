@@ -87,7 +87,30 @@ in [`provenance/lamin_transforms/`](provenance/lamin_transforms/).
 | `xenium_human_kidney` | Xenium (405 genes + 27 proteins), with molecule positions | 10x Genomics example dataset [Xenium Protein FFPE Human Renal Carcinoma](https://www.10xgenomics.com/datasets/xenium-protein-ffpe-human-renal-carcinoma), CC BY 4.0 | `Bt2CAJ8H4ZpqR6tE0003`, `hackathon/multimodal_niche_detection/Xenium_V1_Human_Kidney_FFPE.crop.spatialdata.zarr` (a crop of x 5,850-6,650, y 0-800 µm, 3,855 cells, with the transcripts) | built by `scripts/build_rcc_spatialdata.py` (M. Pasen, not public); uploaded by transform `NtmgkxOUCxex0001` (`upload_rcc_to_lamin.py`, copy in `provenance/lamin_transforms/`) |
 | `cosmx_colorectal_cancer` with molecule positions (the crops use it) | CosMx SMI | as above; molecule positions from the authors' Napari bundles, Zenodo [15552301](https://doi.org/10.5281/zenodo.15552301) (slide 23: sections 231, 232), [17927477](https://doi.org/10.5281/zenodo.17927477) (slide 24: 242), [15555405](https://doi.org/10.5281/zenodo.15555405) (slide 22: 221), [15556207](https://doi.org/10.5281/zenodo.15556207) (slide 21: 210), and FOV positions from [15550908](https://doi.org/10.5281/zenodo.15550908); CC BY 4.0. Section 120 has no positions: its file (15585754, `12-targets.hdf5.gz`) is truncated on Zenodo | `vuDSjWB02UK0RMsX0001`, `hackathon/spatial_denoising/cosmx_colorectal_cancer_molecules.spatialdata.zarr` | [`scripts/create_resources/cosmx_colorectal_transcripts.py`](../scripts/create_resources/cosmx_colorectal_transcripts.py): table of `4KawUGShluIXdEDl0000` plus `points/transcripts` (the 2,000 genes, molecules outside cells kept, positions in µm). All table cells of the 5 sections matched (91-95% with identical counts); negative probes and false codes dropped (slide 23: 0.49 M and 0.84 M of 350 M molecules) |
 
-Labels used (`label_column` in `crop_datasets.yaml`): the uploads' `cell_type` where present,
+### 2.3 Imaging datasets with molecule positions (resolVI and Proseg papers)
+
+Datasets added for the methods that use molecule positions (Proseg, DenoIST) and those built for
+imaging data (resolVI). Each is a SpatialData store with `tables/table` (raw counts in
+`layers['counts']`, cell centres in µm in `obsm['spatial']`, `obs['cell_id']`) and
+`points/transcripts` (`x`, `y` in µm, `feature_name`, `cell_id`, empty for molecules in no cell).
+Uploaded through `scripts/upload_dataset.py` (transform `Q143wsJoS4eS0000`). The match rate is the
+share of table counts that the molecules assigned to the same cell and gene reproduce.
+
+Datasets used by the papers (checked in the full texts): resolVI (Ergen and Yosef 2026,
+[10.1038/s41592-026-03212-9](https://doi.org/10.1038/s41592-026-03212-9)) used the 10x Xenium mouse
+brain demo, the Vizgen MERSCOPE FFPE liver cancer showcase, the NanoString CosMx human liver dataset
+and a MERFISH mouse colitis time course (Dryad 10.5061/dryad.rjdfn2zh3). The Proseg preprint
+(Jones et al., bioRxiv 2024; *Nat Methods* 2025, [10.1038/s41592-025-02697-0](https://doi.org/10.1038/s41592-025-02697-0))
+used the Vizgen MERSCOPE FFPE immuno-oncology lung cancer release, the NanoString CosMx NSCLC
+dataset (He et al. 2022), the 10x Xenium FFPE human lung cancer preview and the authors' Xenium
+clear cell renal carcinoma data (figshare 10.6084/m9.figshare.25685961).
+
+| Id | Assay | Source (paper, data, licence) | LaminDB uid and key | Processing |
+|---|---|---|---|---|
+| `xenium_human_breast_cancer` | Xenium (313 genes) | Janesick et al. 2023, *Nat Commun*, [10.1038/s41467-023-43458-x](https://doi.org/10.1038/s41467-023-43458-x); 10x Genomics preview data [FFPE Human Breast using the Entire Sample Area](https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast), replicate 1 (`Xenium_FFPE_Human_Breast_Cancer_Rep1`: `cell_feature_matrix.h5`, `cells.parquet`, `transcripts.parquet`), CC BY 4.0; cell types from the paper's `Cell_Barcode_Type_Matrices.xlsx`, sheet "Xenium R1 Fig1-5 (supervised)" | `NVjWMDVS5tktgT4U0000`, `hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr` | [`scripts/create_resources/xenium_breast_transcripts.py`](../scripts/create_resources/xenium_breast_transcripts.py): a square of 50,000 of the 167,780 cells around the centre (x 1,088-4,542, y 862-4,317 µm). The 313 genes; molecules with quality value >= 20, of the kept cells and those in no cell inside the square (10.7 M, 0.62 M outside cells). Dropped from the molecules: 27,215 negative control probes, 29,842 negative control codewords, 107,260 blank codewords, 40,231 antisense control probes, and 8.0 M molecules of the genes with quality value < 20. Match: the molecules reproduce the table exactly (all 167,780 cells, every cell and gene equal, 32.1 M counts) |
+
+Labels used (`label_column` in `crop_datasets.yaml`): the uploads' `cell_type` where present (for the
+Xenium breast cancer, the paper's supervised cell types),
 `annotation` for the Stereo-seq mouse embryo, `spatial_domain` (expert or pathology regions, not cell
 types) for SpaMosaic and Greenwald, and the 10x clustering `cluster_10x_rna` for the kidney.
 
@@ -104,8 +127,8 @@ run by `scripts/run_benchmark/cloud/bench.sh` before every run:
    kept whole.
 3. Keeps `layer` (default `counts`) as `layers['counts']`, the coordinates, the section and the
    label column, and the `dataset_*` metadata.
-4. For artifacts with molecule positions (`points/transcripts` and a `cell_id` column; so far only the
-   Xenium kidney), also keeps the molecules of the kept cells and the unassigned molecules inside
+4. For artifacts with molecule positions (`points/transcripts` and a `cell_id` column: the
+   Xenium kidney, the CosMx colorectal cancer and the datasets of section 2.3), also keeps the molecules of the kept cells and the unassigned molecules inside
    their bounding box, and writes `dataset.spatialdata.zarr`; otherwise `dataset.h5ad`.
 
 Then `src/data_processors/process_dataset` (run by `run_test_local.sh`) keeps a spatially contiguous
