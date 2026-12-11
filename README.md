@@ -247,6 +247,12 @@ the methods saw them; the held-out molecules were not.
 (58), and imaging datasets with molecule positions (12, where DenoIST and Proseg use them), in
 [results/latest](results/latest/README.md#boards-on-subsets-of-the-datasets).
 
+**Background-aware MCV:** the 13 Xenium datasets that count negative controls per cell also have
+their own boards. There, MCV adds each cell's expected background, from its negative-control probe and
+unused-code counts, to every prediction, so a method that keeps the background predicts it twice
+([docs/background_mcv.md](docs/background_mcv.md)). Rankings barely change (Spearman 0.997-0.999
+overall): [results/latest](results/latest/README.md#background-aware-mcv-on-datasets-with-negative-controls).
+
 ## Running the benchmark
 
 **Runs on all test datasets** (89 crops and hosted datasets, each also with simulated spillover)

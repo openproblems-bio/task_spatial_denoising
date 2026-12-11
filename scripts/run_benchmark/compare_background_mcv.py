@@ -72,3 +72,21 @@ out.to_csv(d / "background_mcv_ranks.tsv", sep="\t", index=False, float_format="
 for (board, metric), t in out.groupby(["board", "metric"]):
   print(f"\n{board}, {metric} (mean scaled score; rank among methods)")
   print(t.sort_values("background", ascending=False).drop(columns=["board", "metric"]).round(3).to_string(index=False))
+
+# the overall board score (mean of the seven metrics) with the ordinary and with the background-aware MCV
+board = pd.read_csv(d / "scaled_scores_negcontrol.tsv", sep="\t")
+others = board[~board["metric"].str.startswith("mcv")]
+overall = []
+for kind, mcv in [("ordinary", ["mcv_poisson", "mcv_knn15"]), ("background", ["mcv_background", "mcv_background_knn15"])]:
+  s = pd.concat([others, scores[scores["metric"].isin(mcv)]], ignore_index=True)
+  per = s.groupby(["board", "method", "metric"])["scaled"].mean().groupby(["board", "method"]).mean().rename(kind)
+  overall.append(per)
+overall = pd.concat(overall, axis=1).reset_index()
+overall = overall[~overall["method"].isin(CONTROLS)]
+overall["rank_ordinary"] = overall.groupby("board")["ordinary"].rank(ascending=False)
+overall["rank_background"] = overall.groupby("board")["background"].rank(ascending=False)
+overall.to_csv(d / "background_mcv_overall.tsv", sep="\t", index=False, float_format="%.4f")
+for b, t in overall.groupby("board"):
+  print(f"\n{b}, overall (7 metrics): Spearman {spearmanr(t['ordinary'], t['background']).statistic:.3f}; "
+        f"rank changes: {int((t['rank_ordinary'] != t['rank_background']).sum())} of {len(t)} methods")
+  print(t.sort_values("background", ascending=False).drop(columns="board").round(3).to_string(index=False))
