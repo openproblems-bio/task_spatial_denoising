@@ -158,6 +158,49 @@ Xenium breast cancer, the paper's supervised cell types), `cluster_10x` (10x gra
 `annotation` for the Stereo-seq mouse embryo, `spatial_domain` (expert or pathology regions, not cell
 types) for SpaMosaic and Greenwald, and the 10x clustering `cluster_10x_rna` for the kidney. The DLPFC `cell_type` holds the manual cortical layers (regions, not cell types).
 
+### 2.5 Datasets of the MIST and DenoIST papers
+
+The datasets that MIST (Wang et al. 2022, *Nat Commun*, [10.1038/s41467-022-34567-0](https://doi.org/10.1038/s41467-022-34567-0),
+Supplementary Table 1) and DenoIST (Kwok et al. 2025, bioRxiv, [10.1101/2025.11.13.688387](https://doi.org/10.1101/2025.11.13.688387),
+Table 1) used. The 10x Genomics Visium datasets were converted with
+[`scripts/create_resources/tenx_visium_mist.py`](../scripts/create_resources/tenx_visium_mist.py) from the
+Space Ranger files of `https://cf.10xgenomics.com/samples/spatial-exp/<version>/<sample>/`, and uploaded
+on 2026-12-11 with [`scripts/create_resources/upload_mist_denoist.sh`](../scripts/create_resources/upload_mist_denoist.sh)
+through `scripts/upload_dataset.py`. The conversion keeps the filtered matrix (spots under tissue),
+"Gene Expression" features, raw UMI counts, spots and genes with counts, and the spot centres in
+full-resolution image pixels. `cell_type` is the Space Ranger graph-based clustering
+(`analysis/clustering/graphclust`), not a cell type annotation. Keys are
+`hackathon/spatial_denoising/<id>.anndata.zarr`.
+
+| Id (sections) | Assay | Source (10x Genomics dataset page) | Paper | Licence | LaminDB uid | Size |
+|---|---|---|---|---|---|---|
+| `visium_human_breast_cancer_block_a` (2: `section_1`, `section_2`) | Visium v1, fresh frozen | [Block A Section 1](https://www.10xgenomics.com/datasets/human-breast-cancer-block-a-section-1-1-standard-1-1-0), [Section 2](https://www.10xgenomics.com/datasets/human-breast-cancer-block-a-section-2-1-standard-1-1-0) (`1.1.0/V1_Breast_Cancer_Block_A_Section_{1,2}`) | MIST (HBCB1, HBCB2) | CC BY 4.0 | `m50wJgV9a2SMcY9L0000` | 3,798 + 3,987 spots x 26,274 genes |
+| `visium_human_prostate_acinar_carcinoma` | Visium for FFPE (probes) | [Prostate Cancer, Acinar Cell Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-prostate-cancer-acinar-cell-carcinoma-ffpe-1-standard) (`1.3.0/Visium_FFPE_Human_Prostate_Acinar_Cell_Carcinoma`) | MIST (HPCACCF) | CC BY 4.0 | `flRwyggpwR9qbxmF0000` | 3,043 x 17,350 |
+| `visium_human_prostate_adenocarcinoma` | Visium for FFPE (probes) | [Prostate Cancer, Adenocarcinoma with Invasive Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-prostate-cancer-adenocarcinoma-with-invasive-carcinoma-ffpe-1-standard-1-3-0) (`1.3.0/Visium_FFPE_Human_Prostate_Cancer`) | MIST (HPCA) | CC BY 4.0 | `D55Ea7YP0qDKUWbp0000` | 4,371 x 16,907 |
+| `visium_human_breast_idc_cd3` | Visium v1, fresh frozen | [Invasive Ductal Carcinoma Stained With Fluorescent CD3 Antibody](https://www.10xgenomics.com/datasets/invasive-ductal-carcinoma-stained-with-fluorescent-cd-3-antibody-1-standard-1-2-0) (`1.2.0/V1_Human_Invasive_Ductal_Carcinoma`) | MIST (HIDC) | CC BY 4.0 | `sE3Niwv91OJyLjZa0000` | 4,727 x 23,678 |
+| `visium_human_ovarian_cancer` | Visium v1, fresh frozen | [Ovarian Cancer: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-ovarian-cancer-whole-transcriptome-analysis-stains-dapi-anti-pan-ck-anti-cd-45-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_OvarianCancer`) | MIST (HOC) | CC BY 4.0 | `3yh0N5vNfg5QYrkZ0000` | 3,493 x 24,019 |
+| `visium_human_glioblastoma` | Visium v1, fresh frozen | [Glioblastoma: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-glioblastoma-whole-transcriptome-analysis-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_Glioblastoma`) | MIST (HG) | CC BY 4.0 | `lS2zSrr4i74NpFNm0000` | 3,468 x 25,281 |
+| `visium_human_colorectal_cancer_wta` | Visium v1, fresh frozen | [Colorectal Cancer: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-colorectal-cancer-whole-transcriptome-analysis-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_ColorectalCancer`) | MIST (HCC) | CC BY 4.0 | `eULALB1U8tVXYt9M0000` | 3,138 x 23,233 |
+| `visium_human_breast_dcis_ffpe` | Visium for FFPE (probes) | [Breast Cancer: Ductal Carcinoma In Situ, Invasive Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-breast-cancer-ductal-carcinoma-in-situ-invasive-carcinoma-ffpe-1-standard-1-3-0) | MIST (HBCDC) | CC BY 4.0 | `BoLj50EyZ7nTpmz30000` (`spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_visium.py`; spots with < 200 genes, genes in < 50 spots and mitochondrial genes removed) | at most 2,518 spots x 13,311 genes; no labels |
+| `xenium_mouse_brain_rep1` | Xenium (248-gene mouse brain panel), with molecule positions | [Fresh Frozen Mouse Brain Replicate 1](https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard) | DenoIST (Table 1) | CC BY 4.0 | `8GgB2WDltDsOEvJ90000` (`spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_xenium.py`; whole section, `points/transcripts` in µm with a scale of 4.7059 to the table's pixel coordinates) | 162,033 cells x 248 genes; no labels. The hosted test dataset `mouse_brain_xenium` is a smaller crop of the same section |
+| `st_mouse_brain_alzheimer` (2: `B06_E1`, `N06_D2`) | Spatial Transcriptomics (ST, 100 µm spots) | Chen et al. 2020, *Cell*, [10.1016/j.cell.2020.06.038](https://doi.org/10.1016/j.cell.2020.06.038); GEO [GSE152506](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE152506), `GSE152506_raw_counts.txt.gz`; converted with [`st_mouse_alzheimer.py`](../scripts/create_resources/st_mouse_alzheimer.py): empty values set to 0, coordinates are the array positions times 200 µm | MIST (MouseWT = B06_E1, C57Bl/6J; MouseAD = N06_D2, App NL-G-F; both 12 months) | not stated (GEO) | `GztNAnCEoiAi9ga80000` | 958 + 958 spots x 41,128 genes; no labels |
+
+Other datasets of the two papers:
+
+- MIST's melanoma (Thrane et al. 2018) and prostate (Berglund et al. 2018) ST datasets: the paper
+  downloaded them from spatialtranscriptomicsresearch.org, which is offline (the Wayback Machine
+  has only a parked page), and no licence is stated.
+- MIST's DLPFC (spatialLIBD): added with the STAGATE datasets (`hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr`).
+- DenoIST's Xenium human breast cancer (Janesick et al. 2023) is `xenium_human_breast_cancer`
+  (section 2.4). Its MERSCOPE mouse brain (Vizgen Mouse Brain Receptor Map,
+  info.vizgen.com/mouse-brain-data): the download is behind a registration form and the page states
+  no licence. The Xenium human lung fibrosis data (Vannan et al. 2025, GEO GSE250346, licence not stated) is the hosted test
+  dataset `vannan2025_lung_xenium` (one sample); its other samples were not added.
+- DenoIST's CosMx mouse brain (Bruker/NanoString FFPE hemisphere): the download is behind a
+  registration form and the page states no licence.
+- The DenoIST reproducibility record (Zenodo 10.5281/zenodo.17595028, CC BY 4.0) holds container
+  images and DenoIST outputs of the lung data, no new input data.
+
 ## 3. How the crops are made
 
 [`scripts/create_test_resources/crop_datasets.py`](../scripts/create_test_resources/crop_datasets.py),
@@ -172,8 +215,10 @@ run by `scripts/run_benchmark/cloud/bench.sh` before every run:
 3. Keeps `layer` (default `counts`) as `layers['counts']`, the coordinates, the section and the
    label column, and the `dataset_*` metadata.
 4. For artifacts with molecule positions (`points/transcripts` and a `cell_id` column: the
-   Xenium kidney, the CosMx colorectal cancer and the datasets of section 2.3), also keeps the molecules of the kept cells and the unassigned molecules inside
-   their bounding box, and writes `dataset.spatialdata.zarr`; otherwise `dataset.h5ad`.
+   Xenium kidney, the CosMx colorectal cancer and the datasets of sections 2.3 to 2.5), also keeps the molecules of the kept cells and the unassigned molecules inside
+   their bounding box, and writes `dataset.spatialdata.zarr`; otherwise `dataset.h5ad`. A scale
+   transformation of the points (the openproblems-bio/datasets Xenium stores have positions in µm and
+   the table in pixels) is applied when selecting the molecules, and kept in the crop.
 
 Then `src/data_processors/process_dataset` (run by `run_test_local.sh`) keeps a spatially contiguous
 patch of `--n_obs_limit` observations if the dataset is larger (`N_OBS_LIMIT`, 1,500 in the recent

@@ -107,6 +107,47 @@ datasets:
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna
+  # 10x Genomics Visium datasets used by MIST (Wang et al. 2022, Supplementary Table 1), CC BY 4.0;
+  # scripts/create_resources/tenx_visium_mist.py. Labels are the Space Ranger graph-based clusters.
+  - id: visium_human_breast_cancer_block_a
+    uid: m50wJgV9a2SMcY9L0000  # 2 serial sections of one block
+    assay: Visium
+    section_column: section_id
+  - id: visium_human_prostate_acinar_carcinoma
+    uid: flRwyggpwR9qbxmF0000
+    assay: Visium
+  - id: visium_human_prostate_adenocarcinoma
+    uid: D55Ea7YP0qDKUWbp0000
+    assay: Visium
+  - id: visium_human_breast_idc_cd3
+    uid: sE3Niwv91OJyLjZa0000
+    assay: Visium
+  - id: visium_human_ovarian_cancer
+    uid: 3yh0N5vNfg5QYrkZ0000
+    assay: Visium
+  - id: visium_human_glioblastoma
+    uid: lS2zSrr4i74NpFNm0000
+    assay: Visium
+  - id: visium_human_colorectal_cancer_wta
+    uid: eULALB1U8tVXYt9M0000
+    assay: Visium
+  # the ninth MIST Visium dataset, as loaded by openproblems-bio/datasets (spots with >= 200 genes,
+  # genes in >= 50 spots, no mitochondrial genes)
+  - id: visium_human_breast_dcis_ffpe
+    uid: BoLj50EyZ7nTpmz30000  # spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr
+    assay: Visium
+  # Xenium mouse brain replicate 1 used by DenoIST (Kwok et al. 2025, Table 1), as loaded by
+  # openproblems-bio/datasets (whole section, with the molecule positions); the hosted test dataset
+  # mouse_brain_xenium is a smaller crop of the same section
+  - id: xenium_mouse_brain_rep1
+    uid: 8GgB2WDltDsOEvJ90000  # spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr
+    assay: Xenium
+  # Spatial Transcriptomics (ST) mouse brain sections used by MIST: Chen et al. 2020, GEO GSE152506;
+  # scripts/create_resources/st_mouse_alzheimer.py
+  - id: st_mouse_brain_alzheimer
+    uid: GztNAnCEoiAi9ga80000  # sections B06_E1 (wild type) and N06_D2 (App NL-G-F), 12 months
+    assay: Spatial Transcriptomics
+    section_column: section_id
   - id: xenium_human_breast_cancer
     # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
     # Xenium breast cancer section (Janesick et al. 2023) with molecule positions
