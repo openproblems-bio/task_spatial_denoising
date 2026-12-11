@@ -95,7 +95,12 @@ good <- Matrix::rowMeans(raw) > 0.1 & Matrix::rowSums(raw) > 0
 raw <- raw[good, , drop = FALSE]
 # SpotClean's default gene selection: highly expressed or highly variable genes; on a slide with
 # only tissue spots, the scale factor of the other genes is 1, so they keep their counts
-gene_keep <- keepHighGene(raw, verbose = FALSE)
+gene_keep <- if (nrow(raw) > 0) keepHighGene(raw, verbose = FALSE) else character(0)
+if (length(gene_keep) == 0) {
+  cat(">> No gene to decontaminate, returning the training counts\n")
+  write_prediction(denoised, train, meta$name, par$output)
+  quit(save = "no")
+}
 cat(">> Decontaminating", length(gene_keep), "of", ncol(counts), "genes on", nrow(counts), "spots\n")
 
 dist_mat <- as.matrix(dist(slide[, c("imagerow", "imagecol")]))
