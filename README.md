@@ -231,11 +231,15 @@ the methods saw them; the held-out molecules were not.
 (58), and imaging datasets with molecule positions (12, where DenoIST and Proseg use them), in
 [results/latest](results/latest/README.md#boards-on-subsets-of-the-datasets).
 
-**Experimental: scores against a known truth.** On five STpuppeteer simulations of the Xenium kidney
-crop with known leakage (0 to 40%), the true expression per cell and gene is known, and methods are
-scored against it in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
+**Experimental: scores against a known truth.** STpuppeteer simulations (uploaded to LaminDB by
+the hackathon's multimodal niche detection team) keep the cell positions and types of the Xenium
+kidney crop and simulate its RNA counts, with Gamma-Poisson noise and a known share of each cell's
+molecules leaking into its neighbours (0 to 40%). The true expression per cell and gene is rebuilt
+exactly from the simulation's parameters, and methods are scored against it in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
 Method ranks there agree only moderately with the held-out boards (Spearman 0.5): methods that
 smooth cells towards similar cells score higher against the truth.
+
+[![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_simulated_truth.png)](results/latest/simulated_truth/README.md)
 
 ## Running the benchmark
 
