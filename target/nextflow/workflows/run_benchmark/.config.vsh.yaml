@@ -374,6 +374,9 @@ dependencies:
 - name: "methods/stagate"
   repository:
     type: "local"
+- name: "methods/sparc"
+  repository:
+    type: "local"
 - name: "metrics/mcv"
   repository:
     type: "local"
@@ -432,7 +435,7 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "7cea8860f467d73eb7fe1b71a7b63ea58dba8675"
+  git_commit: "66ef722a912ccc40c9d5908ea2b4d6edc11516f6"
   git_remote: "https://github.com/openproblems-bio/task_spatial_denoising"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata"
@@ -457,6 +460,7 @@ build_info:
   - "target/nextflow/methods/dca"
   - "target/nextflow/methods/sanity"
   - "target/nextflow/methods/stagate"
+  - "target/nextflow/methods/sparc"
   - "target/nextflow/metrics/mcv"
   - "target/nextflow/metrics/mcv_spatial_knn"
   - "target/nextflow/metrics/spatial_contrast"

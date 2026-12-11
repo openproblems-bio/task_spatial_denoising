@@ -1,0 +1,73 @@
+__merge__: ../../api/comp_method.yaml
+name: sparc
+label: spARC
+summary: "Diffuse expression over a spatial graph and then over an expression graph (spatial affinity-graph recovery of counts)."
+description: |
+  spARC (spatial affinity-graph recovery of counts) builds two diffusion operators: one over an
+  expression graph (adaptive kernel on the principal components, as in MAGIC) and one over a
+  spatial graph that links an observation only to spatial neighbours that are also among its
+  nearest neighbours in expression space. The log-normalised expression is diffused once over the
+  spatial graph and then t times over the expression graph.
+
+  Here the training counts are normalised to the median library size and log-transformed, as in
+  spARC's tutorial, spARC is run on all genes with its default parameters, and the result is
+  transformed back and multiplied by each observation's own library size (as the `magic`
+  component does).
+references:
+  doi: 10.1101/2022.08.24.505139
+links:
+  documentation: https://github.com/KrishnaswamyLab/spARC/blob/main/tutorial/SPARC-tutorial.ipynb
+  repository: https://github.com/KrishnaswamyLab/spARC
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--expression_knn"
+    type: integer
+    default: 15
+    description: Number of neighbours of the expression graph.
+  - name: "--spatial_knn"
+    type: integer
+    default: 15
+    description: |
+      Number of spatial neighbours. A spatial neighbour is linked only if it is also among the
+      3 * spatial_knn nearest neighbours in expression space.
+  - name: "--expression_n_pca"
+    type: integer
+    default: 50
+    description: Number of principal components the expression graph is built on.
+  - name: "--expression_decay"
+    type: integer
+    default: 40
+    description: Decay of the kernel tails of the expression graph.
+  - name: "--spatial_decay"
+    type: integer
+    default: 40
+    description: Decay of the kernel tails of the spatial graph.
+  - name: "--expression_t"
+    type: integer
+    default: 3
+    description: Number of diffusion steps on the expression graph.
+  - name: "--spatial_t"
+    type: integer
+    default: 1
+    description: Number of diffusion steps on the spatial graph.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_python:1
+    setup:
+      # spARC pins old versions (graphtools 1.5.2, phate, joblib 1.2.0) that do not build on this
+      # Python; spARC only needs graphtools, which works with the newer packages in the base image,
+      # so the packages are installed without their pins (as for the magic component)
+      - type: docker
+        run: pip install --no-cache-dir --no-deps https://github.com/KrishnaswamyLab/spARC/archive/1777750876e8c59820bb31b65ff84969bb292e07.tar.gz graphtools tasklogger pygsp
+      - type: python
+        packages: [deprecated, decorator, future]
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      # spARC works with dense observation x observation matrices
+      label: [hightime, highmem, midcpu]

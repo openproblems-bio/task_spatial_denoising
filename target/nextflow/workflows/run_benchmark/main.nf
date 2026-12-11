@@ -3528,6 +3528,12 @@ meta = [
       }
     },
     {
+      "name" : "methods/sparc",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
       "name" : "metrics/mcv",
       "repository" : {
         "type" : "local"
@@ -3620,7 +3626,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "7cea8860f467d73eb7fe1b71a7b63ea58dba8675",
+    "git_commit" : "66ef722a912ccc40c9d5908ea2b4d6edc11516f6",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3737,6 +3743,7 @@ include { mist } from "${meta.resources_dir}/../../../nextflow/methods/mist/main
 include { dca } from "${meta.resources_dir}/../../../nextflow/methods/dca/main.nf"
 include { sanity } from "${meta.resources_dir}/../../../nextflow/methods/sanity/main.nf"
 include { stagate } from "${meta.resources_dir}/../../../nextflow/methods/stagate/main.nf"
+include { sparc } from "${meta.resources_dir}/../../../nextflow/methods/sparc/main.nf"
 include { mcv } from "${meta.resources_dir}/../../../nextflow/metrics/mcv/main.nf"
 include { mcv_spatial_knn } from "${meta.resources_dir}/../../../nextflow/metrics/mcv_spatial_knn/main.nf"
 include { spatial_contrast } from "${meta.resources_dir}/../../../nextflow/metrics/spatial_contrast/main.nf"
@@ -3776,7 +3783,8 @@ methods = [
   mist,
   dca,
   sanity,
-  stagate
+  stagate,
+  sparc
 ]
 
 // construct list of metrics
