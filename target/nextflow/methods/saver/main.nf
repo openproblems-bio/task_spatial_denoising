@@ -3352,7 +3352,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/saver",
     "viash_version" : "0.9.7",
-    "git_commit" : "13253bc21ead9894ec01b494510df9d7df009283",
+    "git_commit" : "38cdd739c1fb59692671e453b48238ab30231c54",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
