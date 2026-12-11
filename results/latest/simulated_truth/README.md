@@ -1,50 +1,89 @@
-# Experimental board: scores against the true expression (STpuppeteer simulations)
+# Experimental boards: scores against the true expression (STpuppeteer simulations)
 
-**Data.** Fifteen STpuppeteer simulations on the Xenium kidney crop (`stpuppeteer_kidney_leak<L>_seed<s>`,
-leakage L = 0, 5, 10, 20 and 40% of each cell's molecules counted in a neighbour; seeds 1, 2 and 3),
-each clean and with the benchmark's 20% simulated spillover: 30 datasets, run on 11 December at the
-big run's settings (500 cells, `scripts/run_benchmark/ci_paramsets.yaml`), seed 1 from `main` at
-38cdd73, seeds 2 and 3 (#82) from `main` at 92582f8 (same methods). The
-simulation's true expression per cell and gene (`layers['true_mu']`, the expected count before the
-Gamma-Poisson noise and the leakage) is rebuilt exactly from the stored simulation parameters
-(`scripts/create_resources/stpuppeteer_leakage_truth.py`; see `docs/dataset_provenance.md`).
+**Data.** STpuppeteer simulations on the Xenium kidney crop (`stpuppeteer_kidney_leak<L>_seed<s>`):
+leakage L = 0, 5, 10, 20 and 40% of each cell's molecules counted in a neighbour, seeds 1-3, each
+clean and with the benchmark's 20% simulated spillover: 15 datasets per board, 30 in all. Run on 11
+December at the big run's settings (500 cells, `scripts/run_benchmark/ci_paramsets.yaml`): seed 1
+from `main` at 38cdd73, seeds 2 and 3 (#82) from `main` at 92582f8 (same methods). The simulation's true expression per
+cell and gene (`layers['true_mu']`, the expected count before the Gamma-Poisson noise and the
+leakage) is rebuilt exactly from the stored simulation parameters
+(`scripts/create_resources/stpuppeteer_leakage_truth.py`; see `docs/dataset_provenance.md`). These
+datasets are not part of the main boards.
 
-**Scoring.** `scripts/run_benchmark/score_simulated_truth.py`: every profile normalised to the same
-depth per cell and log1p-transformed; four distances to the truth (cell correlation, gene
-correlation, log RMSE, misplaced share = the share of a cell's expression in the wrong genes),
-scaled per dataset as on the main boards (shuffled 0, no denoising 0.5, the truth 1). Here
-`perfect_denoising` is the held-out counts, a sparse 10% sample of the cell, so it scores far below
-no denoising. These datasets are not part of the main boards.
+**Scoring.** The same code and figure as the main boards: `scripts/run_benchmark/score_boards.py
+--truth true_mu`. The seven metrics are the main boards' ones, with the true expression (scaled to
+the total of the held-out counts) in place of the held-out counts as the truth:
 
-Files: `leaderboard_simulated_truth.{png,tsv}`, `scaled_scores.tsv`, `raw_scores.tsv`,
-`by_leakage.tsv` (scaled, per leakage level), `by_leakage_raw.tsv` (raw distances per leakage
-level), `rank_comparison.tsv` (ranks here and on the main held-out boards), and `heldout/`: the
-same 30 datasets scored on the main boards' held-out metrics with `score_boards.py`.
+- MCV Poisson and MCV over 15 neighbours: the Poisson loss against the true expression, minus the
+  true expression's own loss;
+- spatial and within-type contrast: correlation with the true contrast;
+- marker leakage and own-marker retention: each boundary cell's true share of other types' markers
+  and true amount of its own. The markers are chosen from the data, as on the main boards: the
+  simulated types' true mean profiles differ by less than 3-fold except for one type, so the same
+  rule on the true expression finds too few markers;
+- cell-cell geometry: correlation with the true cell-cell inner products.
 
-![Simulated truth leaderboard](leaderboard_simulated_truth.png)
+No noise correction is applied (the truth has no noise), and the truth is normalised by its own
+depth, so the true expression scores exactly 1 on every metric. Scaling as on the main boards:
+shuffled 0, no denoising 0.5, true expression 1. **The held-out counts** (`perfect_denoising`,
+"held-out counts (10% sample)") are a control here: a sparse 10% sample of each cell, far from the
+truth, not the ideal. The columns after the metrics are the leakage levels, each the mean over the 3
+seeds (and the 7 metrics). Runtime and peak memory come from the Nextflow traces of the two runs.
+
+    uv run scripts/run_benchmark/score_boards.py <bigrun2b>,<bigrun3s> . \
+      'stpuppeteer_kidney_leak\d+_seed\d+(_spillover20)?' --truth true_mu --trace <trace>,<trace>
+
+**Reconstruction** (each board is also drawn from no denoising, `*_from_baseline.png`):
+
+[![Simulated truth, reconstruction](leaderboard_reconstruction.png)](leaderboard_reconstruction.svg)
+
+**Spillover removal** (20% of the training molecules moved to neighbours):
+
+[![Simulated truth, spillover](leaderboard_spillover.png)](leaderboard_spillover.svg)
+
+## Files
+
+- `leaderboard_{reconstruction,spillover}[_from_baseline].{png,svg}` and `.tsv`: the boards. The
+  tables add each method's standard deviation across the 3 seeds (`*_sd_seeds`: of the overall
+  score, of each metric and of each leakage level's score).
+- `raw_scores.tsv`, `scaled_scores.tsv`, `runtime_memory.tsv`: as for the main boards.
+- `heldout/`: the same 30 simulations scored on the main boards' held-out metrics (plain
+  `score_boards.py`).
+- `rank_comparison.tsv`: per board and metric, the Spearman correlation of the 22 methods' scores
+  against the truth with those against the held-out counts, on the same simulations and on the
+  main boards' real datasets (`scripts/run_benchmark/compare_simulated_truth.py`).
+- `four_metrics/`: the earlier secondary board (`scripts/run_benchmark/score_simulated_truth.py`, now
+  on seeds 1-3): cell and gene correlation, log RMSE and misplaced share on log-normalised profiles.
 
 ## Findings
 
-- **Ranking.** Against the true expression: biPCA 0.82, MAGIC 0.80, DCA 0.77, resolVI 0.77, scVI
-  0.76, SAVER 0.74 (reconstruction; spillover similar). With seed 1 alone the scores were within
-  0.01 of these. Expression-space smoothing and low-rank
-  methods come out well ahead of no denoising, much further than on the held-out boards.
-- **Agreement with the held-out boards.** Spearman correlation of the 22 methods' ranks, truth vs
-  held-out metrics on the same 30 simulations: 0.51 (reconstruction), 0.49 (spillover) (seed 1
-  alone: 0.54 and 0.52); truth vs the main boards over all 89 real datasets: 0.38 and 0.36. Both orderings put biPCA, MAGIC, DCA, scVI
-  and SAVER in the upper half. The held-out metrics rate spatial smoothing, STAGATE and resolVI much
-  lower (0.30-0.44 vs 0.56-0.76 against the truth): their contrast and geometry metrics penalise
-  neighbouring cells becoming alike, which the truth here barely does, since the simulated
-  expression varies smoothly within cell types.
-- **Leakage level** (numbers from seed 1; seeds 2 and 3 agree within 0.01 on the scaled scores). No method's score improves with leakage in the way a leakage correction
-  would. Without denoising, the misplaced share falls slightly from 0.38 to 0.34 between 0 and 40%
-  leakage (the added molecules lower the counting noise, and leaked molecules mostly come from
-  similar neighbours), and the best methods get slightly worse (biPCA 0.11 to 0.15).
-- **DenoIST** (seed 1) with molecule positions removes 23% of the counts at 0% leakage and 27% at 40%;
-  the radius-1 variant 31% and 44%. So the removal grows only a little with the true leakage, and it
-  is far above it at low leakage; the profiles it leaves are further from the truth than the input
-  (misplaced share 0.55-0.58 vs 0.34-0.38), and it scores near the shuffled control. At cell
-  centroids it removes 0-2% and stays at no denoising. Proseg removes little here and sits just
-  above no denoising (0.54).
-- **Caveats.** Three seeds of one simulation design, one tissue, 500-cell crops; the simulated leakage moves molecules to
+- **Ranking.** Against the truth: biPCA 0.81, DCA 0.77, scVI 0.75, expression kNN smoothing 0.74,
+  MAGIC 0.72, truncated SVD 0.71, resolVI 0.69 (reconstruction); the same order on the spillover
+  board (0.76 to 0.60). Spatial kNN smoothing, MIST and DenoIST with molecules (0.32-0.35) are
+  below no denoising (0.54), as on the held-out boards.
+- **Agreement with the held-out metrics, metric by metric** (Spearman over 22 methods,
+  reconstruction / spillover):
+
+  | metric | same simulations, held-out truth | main boards, real data |
+  |---|---|---|
+  | overall | 0.83 / 0.78 | 0.62 / 0.64 |
+  | MCV Poisson | 0.98 / 0.97 | 0.88 / 0.85 |
+  | MCV, 15 neighbours | 0.87 / 0.89 | 0.89 / 0.89 |
+  | spatial contrast | 0.72 / 0.62 | 0.46 / 0.46 |
+  | within-type contrast | 0.27 / 0.43 | 0.49 / 0.47 |
+  | marker leakage | 0.94 / 0.94 | 0.64 / 0.75 |
+  | own-marker retention | 0.85 / 0.96 | 0.65 / 0.55 |
+  | cell-cell geometry | 0.96 / 0.93 | 0.50 / 0.41 |
+
+  On the same data, the held-out counts rank the methods much as the truth does for MCV, markers
+  and geometry; within-type contrast agrees least (within a simulated type, the true contrast
+  is small next to the held-out noise). The held-out boards' scores are lower overall (biPCA 0.56 against the
+  held-out counts, 0.81 against the truth): the held-out counts are noisy, so even a perfect
+  prediction would not reach 1 there.
+- **Leakage level.** No method improves with leakage as a leakage correction would: from 0 to 40%
+  leakage most methods lose 0.02-0.12 (biPCA 0.84 to 0.74), and no denoising 0.55 to 0.51.
+- **Seeds.** Scores vary little across seeds (standard deviation of the overall score at most 0.03),
+  except Sanity (0.15 reconstruction, 0.12 spillover): on 3 of the 5 seed-2 reconstruction datasets
+  (leakage 5, 10 and 20%) its prediction is far off (MCV Poisson 0.43 against 0.09 on the others).
+- **Caveats.** One tissue, 500-cell crops, 3 seeds; the simulated leakage moves molecules to
   neighbours, which may not match how DenoIST models contamination.
