@@ -21,6 +21,13 @@
   no longer drops SpatialData and h5ad inputs: its schema check (which reads AnnData zarr only)
   now runs on AnnData zarr inputs only. LaminDB is read anonymously.
 
+* Full runs: `full_paramsets.yaml` caps SAVER's regression prediction (`pred_genes: 2000`) and
+  DenoIST's genes (2,000, also on whole-transcriptome data), whose full-size runtimes were
+  estimated at days per dataset otherwise; it names the methods that run with their defaults
+  (incl. spARC and DecontX). `scripts/run_benchmark/check_paramsets.py` (Test workflow) keeps it in
+  step with the methods' variants and arguments. Proseg gets `highmem`, Proseg and biPCA
+  `hightime`. Estimated full-size runtime and memory: `docs/running_full_benchmark.md`.
+
 * Full runs on Seqera Cloud: `run_full_seqeracloud.sh` runs the benchmark on the task's datasets
   on S3 with `full_paramsets.yaml` (the methods' own defaults and variants, no gene caps or fast
   settings). `resources.sh` makes each dataset twice, as it is and with 20% simulated spillover
