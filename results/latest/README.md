@@ -1,19 +1,34 @@
 # Latest benchmark results
 
 
-**Update, 11 December (partial):** the boards now also include the first batch of datasets added
-on 11 December (glioblastoma ZH881T1 and three Visium HD mouse lung metastasis sections, each clean
-and with spillover: 94 datasets), run at the same settings from `main` at fc0aaa9. More batches follow;
-the text below still describes the 86-dataset run.
-
-**Run:** all methods on all 43 test datasets across 11 assays, each also with 20% simulated
-spillover (86 datasets), on the team's cloud machine, 10 to 11 December 2026 (`main` at 5a4abd4; settings in `scripts/run_benchmark/ci_paramsets.yaml`):
-the six test datasets hosted by OpenProblems and 37 crops of LaminDB datasets
-(`scripts/create_test_resources/crop_datasets.yaml`). Molecule positions: the Xenium datasets and
-five of the six CosMx sections (all but 120). Scored with `scripts/run_benchmark/score_boards.py`.
-On CosMx section 221, DenoIST's fit failed for every cell with its random seed and returned the
-training counts; its two molecule-position variants were rerun there with the fix of #68 (seed 1)
-and the boards rescored on 11 December (DenoIST's overall score drops by about 0.005).
+**Run:** all methods on all 79 test datasets across 14 assays, each also with 20% simulated
+spillover (158 datasets), on the team's cloud machine, 10 to 11 December 2026, settings in
+`scripts/run_benchmark/ci_paramsets.yaml`: the six test datasets hosted by OpenProblems and 73 crops of
+LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored with
+`scripts/run_benchmark/score_boards.py`.
+- The first 43 datasets (86 with spillover) are the big run of 10 December (`main` at 5a4abd4).
+  On CosMx section 221, DenoIST's fit failed for every cell with its random seed and returned the
+  training counts; its two molecule-position variants were rerun there with the fix of #68 (seed 1).
+- The 36 datasets added on 11 December (#70-#75; see the main README and
+  `docs/dataset_provenance.md`) were run in three batches at the same settings, from `main` at
+  fc0aaa9, 38cdd73 and 981f073 (the methods did not change between these and 5a4abd4 except the
+  DenoIST retry of #68): glioblastoma ZH881T1 and Visium HD (new assay); the datasets of the STAGATE,
+  MIST, DenoIST, resolVI and Proseg papers (DLPFC 12 sections, 10x Visium tumours and mouse brain,
+  Slide-seqV2 hippocampus, Stereo-seq olfactory bulb, STARmap, Spatial Transcriptomics mouse brain,
+  four Xenium sections with molecule positions). Their scores were added to the per-dataset scores
+  of the big run (scaling is per dataset, so this is the same as scoring all runs together), and
+  the boards redrawn with every run's trace.
+- Molecule positions: all Xenium datasets, five of the six CosMx sections (all but 120) and the
+  Stereo-seq olfactory bulb.
+- Not scored on every dataset: biPCA did not converge on three of the four Spatial Transcriptomics
+  datasets (155 of 158). Batches 2 and 3 ran at the same time on the machine, so the runtimes of their
+  datasets are longer than they would be alone; the runtime column mixes both.
+- DenoIST on the new datasets: on no dataset did the fit fail for most cells (at most 54 of 500, on
+  a Spatial Transcriptomics section). With molecule positions or at centroids it removes 0% on the
+  10x Visium and ST spot grids (its default radius; as on the Visium datasets of the big run), and
+  the radius-1 variant removes 2-16% there.
+- An experimental board against a known true expression (STpuppeteer simulations, not part of
+  these boards) is in [simulated_truth/](simulated_truth/README.md).
 
 **Reduced settings, so that the run fits in one evening on one machine.** These make the
 benchmark weaker than one at full size; rankings may change at full size.
@@ -29,8 +44,9 @@ benchmark weaker than one at full size; rankings may change at full size.
   on a dataset only loses that dataset (the leaderboard shows the mean over the datasets it has).
 
 **Summary.**
-- Reconstruction: SAVER 0.59, biPCA 0.54, MAGIC 0.54, ALRA without rescaling 0.54; no denoising
-  0.53. Spillover removal: SAVER 0.58, MAGIC 0.53, biPCA 0.53; no denoising 0.52.
+- Reconstruction: SAVER 0.60, MAGIC 0.55, biPCA 0.55, MAGIC (approximate) 0.54, ALRA without
+  rescaling 0.54; no denoising 0.54. Spillover removal: SAVER 0.59, MAGIC 0.54, MAGIC (approximate)
+  0.54, Sanity 0.53, biPCA 0.53; no denoising 0.52.
 - Most methods gain on MCV but lose on spatial contrast and cell-cell geometry, where smoothing
   makes neighbouring or similar cells too alike; SAVER is the only method well above no denoising
   on the contrast metrics.
@@ -38,9 +54,10 @@ benchmark weaker than one at full size; rankings may change at full size.
   (Proseg returns the training counts there), so they sit near no denoising. With positions,
   DenoIST removes 13-38% of the counts on the five CosMx sections with positions and 26-29% on
   the Xenium kidney; Proseg removes net 21-42% on CosMx.
-- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 577 of 578
-  cases; the exception is own-marker retention on one glioblastoma crop, where shuffled profiles
-  score 0.51.
+- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 1,068 of
+  1,074 cases; the exceptions are own-marker retention on one glioblastoma crop and two DLPFC
+  sections (both boards), and cell-cell geometry on one Spatial Transcriptomics section with
+  spillover.
 
 ## Reconstruction
 
@@ -118,4 +135,5 @@ out the resource columns if there is none. `--plot-only` redraws the figures fro
 `scaled_scores.tsv` in the output directory, without scoring again.
 
 The previous leaderboard, on 43 datasets with the earlier scoring, is in
-[`results/2026-12-09_43_datasets`](../2026-12-09_43_datasets/README.md).
+[`results/2026-12-09_43_datasets`](../2026-12-09_43_datasets/README.md). The boards of the big run alone
+(86 datasets, before the datasets of 11 December) are in this directory at commit 052f12c.

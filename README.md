@@ -223,6 +223,12 @@ the methods saw them; the held-out molecules were not.
 
 [![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
 
+**Experimental: scores against a known truth.** On five STpuppeteer simulations of the Xenium kidney
+crop with known leakage (0 to 40%), the true expression per cell and gene is known, and methods are
+scored against it in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
+Method ranks there agree only moderately with the held-out boards (Spearman 0.5): methods that
+smooth cells towards similar cells score higher against the truth.
+
 ## Running the benchmark
 
 **Runs on all test datasets** (79 crops and hosted datasets, each also with simulated spillover)
