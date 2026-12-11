@@ -131,8 +131,11 @@ HOSTED = {"mouse_brain_coronal": "Visium", "spatialsimbench_mobnew": "Visium", "
           "vannan2025_lung_xenium": "Xenium", "slidetags_human_cortex": "Slide-tags", "whole_brain_atlas_test": "MERFISH"}
 
 
+CLUSTER_LABELS = set()  # datasets whose labels are clusters of each section, not comparable between sections
 for spec in yaml.safe_load((ROOT / "scripts" / "create_test_resources" / "crop_datasets.yaml").read_text())["datasets"]:
   HOSTED.setdefault(spec["id"], spec.get("assay", spec["id"]))
+  if str(spec.get("label_column", "")).startswith("cluster"):
+    CLUSTER_LABELS.add(spec["id"])
 
 
 def assay_of(dataset_id):
@@ -145,8 +148,8 @@ def assay_of(dataset_id):
 
 # sections of the same tissue (as REPLICATE_GROUPS in run_test_local.sh); the seeds of an STpuppeteer
 # simulation are replicates too
-REPLICATE_GROUPS = ["cosmx_colorectal_cancer", "merfish_mouse_brain", "greenwald2024_glioblastoma", "spamosaic_human_tonsil",
-                    "spamosaic_human_lymph_node", "visium_human_dlpfc", "visium_human_breast_cancer_block_a"]
+_groups = re.search(r'REPLICATE_GROUPS="\$\{REPLICATE_GROUPS:-([^}]*)\}"', (ROOT / "scripts" / "run_benchmark" / "run_test_local.sh").read_text())
+REPLICATE_GROUPS = os.environ.get("REPLICATE_GROUPS", _groups.group(1) if _groups else "").split()
 NOISE_F = args.noise_aware
 _phi_cache = {}
 
@@ -164,6 +167,9 @@ def replicate_overdispersion(dataset, var_names):
   if base in _phi_cache:
     return _phi_cache[base]
   group, found = replicate_group(base), None
+  if group is not None and any(base.startswith(c) for c in CLUSTER_LABELS):
+    print(f"  {base}: its labels are per-section clusters; no replicate overdispersion", flush=True)
+    group = None
   if group is not None:
     reps = []
     for path in sorted(glob.glob(os.path.join(args.replicate_crops, group + "*", "dataset.*"))):
