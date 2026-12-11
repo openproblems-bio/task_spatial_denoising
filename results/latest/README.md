@@ -74,8 +74,11 @@ benchmark weaker than one at full size; rankings may change at full size.
   reconstruction (8th, close behind DCA; 0.61 in spillover removal), **SpotClean** 0.50 (it changes
   only Visium-type spot data and returns the training counts elsewhere), **DecontX** 0.47 and **SEDR**
   0.43, both below no denoising: DecontX removes counts as contamination, which costs it on MCV, and
-  SEDR's reconstruction smooths cells strongly. The background-aware MCV and simulated-truth boards do
-  not include these four yet.
+  SEDR's reconstruction smooths cells strongly. Against the simulated truth (kidney
+  simulations), spARC scores 0.77 (7th) and SEDR 0.70 (11th), well above no denoising (0.54), unlike on
+  the held-out boards; DecontX 0.49 and SpotClean 0.54. On the background-aware MCV boards: SEDR 0.60,
+  spARC 0.59, SpotClean 0.51, DecontX 0.46 (no denoising 0.51). The rank comparison of the simulated
+  truth with the held-out metrics (`simulated_truth/rank_comparison.tsv`) is from before these four.
 - The contrast metrics are the calibration slope since 11 December
   ([docs/contrast_metrics.md](../../docs/contrast_metrics.md)): whether a method shrinks the noisy
   observed contrast to its true size. Most denoisers do so well (SAVER 0.96, MAGIC and biPCA about
