@@ -159,6 +159,13 @@ parser.add_argument("--contrast-metrics", action="store_true",
                     help="experimental: also score the contrast calibration slope, the cross-split contrast direction "
                     "and the spatial power spectrum (src/utils/contrast_metrics.py, docs/contrast_metrics.md), as extra "
                     "columns; use another output dir")
+parser.add_argument("--raw-only", action="store_true",
+                    help="only write the raw distances (raw_scores.tsv) and stop; datasets without the control "
+                    "predictions are scored too. For adding methods to an existing raw table")
+parser.add_argument("--from-raw", default=None,
+                    help="scale and draw from this raw score table (e.g. the existing raw_scores.tsv with new "
+                    "methods' rows appended) instead of scoring predictions; run dirs are still used to look "
+                    "up molecule positions for --subset molecules")
 args = parser.parse_args()
 run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_dir)
 only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
@@ -477,7 +484,7 @@ def seed_sd(s, metrics):
 
 rows = []
 data_dir = {}
-for run_dir in [] if args.plot_only else run_dirs:
+for run_dir in [] if (args.plot_only or args.from_raw) else run_dirs:
   base = run_dir / "temp" / "test_benchmark"
   for d in sorted(os.listdir(base)) if base.exists() else []:
     if (base / d / "solution.anndata.zarr").exists() and (only is None or only.fullmatch(d)):
@@ -540,7 +547,7 @@ for dataset, ddir in sorted(data_dir.items()):
     preds[IDEAL] = test * (train.sum() / test.sum())  # at the training depth, as predictions are
   if spill:
     preds["original_counts"] = original  # a reference: the training counts before the spillover
-  if "no_denoising" not in preds or "shuffled_denoising" not in preds:
+  if ("no_denoising" not in preds or "shuffled_denoising" not in preds) and not args.raw_only:
     print(dataset, "lacks controls; skipped", flush=True)
     continue
 
@@ -633,10 +640,12 @@ for dataset, ddir in sorted(data_dir.items()):
 if args.plot_only:
   scaled = pd.read_csv(out_dir / f"scaled_scores{SCORES}.tsv", sep="\t")
 else:
-  if not rows:
+  if not rows and not args.from_raw:
     sys.exit("no dataset scored" + (" (none has a replicate prior)" if REPLICATE or NOISE_F is not None else ""))
-  raw = pd.DataFrame(rows)
+  raw = pd.read_csv(args.from_raw, sep="\t") if args.from_raw else pd.DataFrame(rows)
   raw.to_csv(out_dir / f"raw_scores{SCORES}.tsv", sep="\t", index=False)
+  if args.raw_only:
+    sys.exit(0)
 
   # the ideal: the held-out counts for MCV (their own loss), distance 0 for the others
   scaled = []
