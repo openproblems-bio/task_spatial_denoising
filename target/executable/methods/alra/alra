@@ -459,9 +459,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods alra"
-LABEL org.opencontainers.image.created="2026-12-11T19:14:04Z"
+LABEL org.opencontainers.image.created="2026-12-11T19:24:08Z"
 LABEL org.opencontainers.image.source="https://github.com/KlugerLab/ALRA"
-LABEL org.opencontainers.image.revision="2013a33eb5e2b5b72e0a9791d04e295ea54d5493"
+LABEL org.opencontainers.image.revision="8003706088d6e36bf74d6650ebfa81aaeb213a4b"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
