@@ -71,8 +71,9 @@ geometry corrections becomes s^2 (y + F phi y (y - 1)) instead of s^2 y. F = 0 g
 board. Datasets without replicate sections are skipped. Use another output dir.
 
 Simulated truth: with `--truth true_mu`, the truth is the simulation's true expression
-(`layers['true_mu']` of the crop, e.g. the STpuppeteer simulations of
-scripts/create_resources/stpuppeteer_leakage_truth.py; looked up in `<run dir>/resources_test/common/cropped`
+(`layers['true_mu']` of the crop: the STpuppeteer simulations of
+scripts/create_resources/stpuppeteer_leakage_truth.py and stpuppeteer_tissues.py, the scDesign3 simulations of
+scripts/create_resources/scdesign3_spatial.py; looked up in `<run dir>/resources_test/common/cropped`
 and this repository's), scaled to the total of the held-out counts; datasets without it are skipped.
 The seven metrics are the same with that truth in place of the held-out counts: MCV against the true
 expression (its own loss is the ideal), the true contrast, the true marker shares and amounts of each
@@ -81,9 +82,11 @@ markers are chosen from the data as on the other boards: in the STpuppeteer simu
 true mean profiles differ by less than 3-fold except for one type, so the same rule on the true
 expression finds too few markers. The
 true expression (`true_expression`) is the ideal; the held-out counts (`perfect_denoising`) become a
-control, a 10% sample of each cell. The columns after the metrics are the leakage levels
-(`..._leak<L>_...`) instead of the assays, each averaged over its seeds (`..._seed<n>`), and the
-tables add each method's standard deviation across seeds (`*_sd_seeds`). Use another output dir.
+control, a 10% sample of each cell. The columns after the metrics are, instead of the assays, each
+simulator's mean and one column per simulator and base dataset (ids `<simulator>_<base>[_leak<L>]_seed<n>`),
+each averaged over its seeds and leakage levels; the tables add each leakage level (`level: ...`), each
+base dataset and level (`detail: ...`) and each method's standard deviation across seeds (`*_sd_seeds`).
+With `--truth-columns leakage`, the columns are the leakage levels instead. Use another output dir.
 """
 
 import argparse
@@ -138,6 +141,9 @@ parser.add_argument("--noise-aware", type=float, default=float(os.environ["NOISE
 parser.add_argument("--replicate-crops", default=str(ROOT / "resources_test" / "common" / "cropped"),
                     help="directory of the section crops (<crop>/dataset.*) used to estimate the overdispersion "
                     "for --noise-aware")
+parser.add_argument("--truth-columns", choices=["base", "leakage"], default="base",
+                    help="with --truth true_mu: one column per simulator and base dataset (default; the leakage "
+                    "levels averaged, each level in the tables), or one per leakage level")
 parser.add_argument("--truth", choices=["heldout", "true_mu"], default="heldout",
                     help="the truth: the held-out counts (default) or, for simulated datasets, the true expression "
                     "(`layers['true_mu']` of the crop, at the held-out depth); see 'Simulated truth' above")
@@ -211,7 +217,7 @@ _phi_cache = {}
 
 
 def replicate_group(base):
-  m = re.fullmatch(r"(stpuppeteer_.*_seed)\d+", base)
+  m = re.fullmatch(r"((?:stpuppeteer|scdesign3)_.*_seed)\d+", base)
   if m:
     return m.group(1)
   return next((g for g in REPLICATE_GROUPS if base.startswith(g + "_")), None)
@@ -375,7 +381,9 @@ def marker_values(x, boundary, markers, cell_type):
 
 
 # --- simulated truth (--truth true_mu) -------------------------------------------------------------
-COLUMN_GROUP = "Leakage level (number of datasets)" if TRUE_MU else "Assays (number of datasets)"
+BY_LEAKAGE = TRUE_MU and args.truth_columns == "leakage"
+COLUMN_GROUP = ("Leakage level (number of datasets)" if BY_LEAKAGE else "Simulations (number of datasets)") \
+  if TRUE_MU else "Assays (number of datasets)"
 _truth_crops = [d / "resources_test" / "common" / "cropped" for d in run_dirs] + [ROOT / "resources_test" / "common" / "cropped"]
 
 
@@ -410,6 +418,47 @@ def leakage_label(dataset):
   """The column of a simulated dataset: its leakage level (`..._leak<L>_...`, in percent)."""
   m = re.search(r"_leak(\d+)", dataset)
   return f"Leakage {int(m.group(1))}%" if m else "other"
+
+
+SIMULATORS = {"stpuppeteer": "STpuppeteer", "scdesign3": "scDesign3"}
+# the base datasets of the simulations (`<simulator>_<base>[_leak<L>]_seed<s>`), short names for the boards
+SIM_BASES = {
+  "kidney": "Xenium kidney", "xenium_mouse_brain": "Xenium mouse brain", "xenium_lung_fibrosis": "Xenium lung fibrosis",
+  "xenium_breast_cancer": "Xenium breast cancer", "cosmx_liver": "CosMx liver", "cosmx_colorectal": "CosMx colorectal",
+  "merfish_human_cortex": "MERFISH human cortex", "visium_dlpfc": "Visium DLPFC",
+  "visium_colorectal_cancer": "Visium colorectal cancer", "slideseqv2_hippocampus": "Slide-seqV2 hippocampus",
+  "stereoseq_olfactory_bulb": "Stereo-seq olfactory bulb", "visiumhd_lung_metastasis": "Visium HD lung metastasis",
+}
+
+
+def sim_parts(dataset):
+  """(simulator, base, leakage level) of a simulated dataset id."""
+  d = re.sub(r"_spillover\d+$", "", dataset)
+  m = re.fullmatch(r"([a-z0-9]+?)_(.+?)(?:_leak(\d+))?_seed\d+", d)
+  if not m:
+    return "other", d, None
+  return SIMULATORS.get(m.group(1), m.group(1)), m.group(2), None if m.group(3) is None else int(m.group(3))
+
+
+def simulator_of(dataset):
+  return sim_parts(dataset)[0]
+
+
+def base_label(dataset):
+  """The column of a simulated dataset: its simulator and base dataset."""
+  sim, base, _ = sim_parts(dataset)
+  return f"{sim}: {SIM_BASES.get(base, base.replace('_', ' '))}"
+
+
+def level_label(dataset):
+  """A simulated dataset's leakage level within its simulator (scDesign3 simulates none)."""
+  sim, _, leak = sim_parts(dataset)
+  return f"{sim} leakage {leak}%" if leak is not None else f"{sim} no leakage"
+
+
+def column_order(label):
+  sim = re.split(r"[: ]", str(label))[0]
+  return (list(SIMULATORS.values()).index(sim) if sim in SIMULATORS.values() else 9, str(label))
 
 
 def seed_sd(s, metrics):
@@ -610,7 +659,7 @@ else:
         scaled.append({"dataset": dataset, "board": board, "method": meth, "metric": m, "scaled": sc[meth],
                        "dir": g.loc[meth, m + "_dir"] if m in TWO_SIDED and m + "_dir" in g else 0.0})
   scaled = pd.DataFrame(scaled)
-  scaled["assay"] = scaled["dataset"].map(leakage_label if TRUE_MU else assay_of)
+  scaled["assay"] = scaled["dataset"].map((leakage_label if BY_LEAKAGE else base_label) if TRUE_MU else assay_of)
   scaled.to_csv(out_dir / f"scaled_scores{SCORES}.tsv", sep="\t", index=False)
 
 # --- subsets of the datasets ----------------------------------------------------------------------
@@ -628,7 +677,7 @@ def has_molecules(dataset):
 
 SUFFIX = "" if args.subset == "all" else f"_{args.subset}"
 if args.subset != "all":
-  scaled = scaled[scaled["assay"] != "STpuppeteer simulation"]
+  scaled = scaled[~scaled["dataset"].str.match(r"(stpuppeteer|scdesign3)_")]
   imaging = scaled["assay"].isin(IMAGING)
   if args.subset == "imaging":
     scaled = scaled[imaging]
@@ -776,8 +825,17 @@ def board_figure(board, title, subtitle):
   overall = by_metric.mean(axis=1)
   by_assay = s.groupby(["method", "assay", "metric"])["scaled"].mean().groupby(["method", "assay"]).mean().unstack()
   assays = s.groupby("assay")["dataset"].nunique().sort_values(ascending=False)
-  if TRUE_MU:  # leakage levels, in order
+  if BY_LEAKAGE:  # leakage levels, in order
     assays = assays.sort_index(key=lambda a: a.map(leakage_value))
+  elif TRUE_MU:  # each simulator's mean first, then its base datasets
+    assays = assays.loc[sorted(assays.index, key=column_order)]
+    sims = s.assign(sim=s["dataset"].map(simulator_of))
+    by_sim = sims.groupby(["method", "sim", "metric"])["scaled"].mean().groupby(["method", "sim"]).mean().unstack()
+    n_sim = sims.groupby("sim")["dataset"].nunique()
+    n_sim = n_sim.loc[sorted(n_sim.index, key=column_order)]
+    if len(n_sim) > 1:
+      by_assay = pd.concat([by_sim.rename(columns=lambda c: f"{c} (all)"), by_assay], axis=1)
+      assays = pd.concat([n_sim.rename(lambda c: f"{c} (all)"), assays])
   by_assay = by_assay[assays.index]
   ctl = [c for c in CONTROLS + ["original_counts"] if c in overall.index]
   methods = [m for m in overall.sort_values(ascending=False).index if m not in ctl]
@@ -788,6 +846,16 @@ def board_figure(board, title, subtitle):
   if not res.empty:
     table = table.join(res[["mean_realtime_s", "mean_peak_rss_gb"]])
   table_out = table.join(seed_sd(s, metrics)) if TRUE_MU else table
+  if TRUE_MU and not BY_LEAKAGE:  # the leakage levels, overall and per base dataset
+    lv = s.assign(level=s["dataset"].map(level_label))
+    per = lambda keys: lv.groupby(["method", *keys, "metric"])["scaled"].mean().groupby(["method", *keys]).mean()  # noqa: E731
+    lev_key = lambda lev: (column_order(lev)[0], int(re.search(r"(\d+)%", lev).group(1)) if "%" in lev else -1)  # noqa: E731
+    by_level = per(["level"]).unstack()
+    by_level = by_level[sorted(by_level.columns, key=lev_key)]
+    detail = per(["assay", "level"]).unstack(["assay", "level"])
+    detail = detail[sorted(detail.columns, key=lambda c: (column_order(c[0]), lev_key(c[1])))]
+    detail.columns = [f"{a}, {lev.split(' ', 1)[1]}" for a, lev in detail.columns]
+    table_out = table_out.join(by_level.add_prefix("level: ")).join(detail.add_prefix("detail: "))
   table_out.round(4).to_csv(out_dir / f"leaderboard_{board}{SUFFIX}.tsv", sep="\t")
   for from_baseline in [False, True]:
     draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, rows_, not res.empty, from_baseline)
@@ -924,7 +992,9 @@ ON = f" ({SUBSET_TITLE[args.subset]})" if args.subset != "all" else ""
 NOTE = ""
 if TRUE_MU:
   n_seeds = scaled["dataset"].str.extract(r"_seed(\d+)", expand=False).nunique()
-  NOTE = (f"\nSTpuppeteer kidney simulations, {n_seeds} seeds per leakage level (averaged). "
+  n_base = scaled["dataset"].map(lambda d: sim_parts(d)[:2]).nunique()
+  NOTE = (f"\nSimulations ({', '.join(sorted(set(scaled['dataset'].map(simulator_of)), key=column_order))}) on {n_base} "
+          f"base datasets, {n_seeds} seeds and the leakage levels averaged. "
           "The held-out counts are a 10% sample of the cell, not the ideal.")
   TRUTH = ("the simulation's true expression, true_mu, at the held-out depth", "true expression")
   ON = " (simulated truth)"

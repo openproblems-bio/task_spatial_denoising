@@ -222,6 +222,54 @@ Other datasets of the two papers:
 - The DenoIST reproducibility record (Zenodo 10.5281/zenodo.17595028, CC BY 4.0) holds container
   images and DenoIST outputs of the lung data, no new input data.
 
+### 2.6 Simulations with a known true expression (STpuppeteer and scDesign3)
+
+Simulated datasets for the simulated-truth boards (`results/latest/simulated_truth/`, `score_boards.py --truth true_mu`),
+not the main boards. Each simulation is made on the cells or spots of a crop of a real dataset (the 2,500-cell crop
+that `crop_datasets.py` makes, so positions and cell types are real) and keeps the true expression in
+`layers['true_mu']` (`extra_layers: [true_mu]` keeps it in the benchmark's crop). The crop's `assay` is the base
+dataset's; `uns['dataset_simulator']` and `uns['dataset_base']` name the simulator and the base. Ids:
+`stpuppeteer_<base>_leak<L>_seed<s>` and `scdesign3_<base>_seed<s>`. The licence status is the base dataset's.
+
+- **STpuppeteer** ([github.com/pkharchenko/STpuppeteer](https://github.com/pkharchenko/STpuppeteer), public commit
+  `d2110ff59bf1`, MIT licence), on six imaging datasets with molecule positions:
+  [`scripts/create_resources/stpuppeteer_tissues.py`](../scripts/create_resources/stpuppeteer_tissues.py). One
+  nucleus per real cell (a disc at its position), cells grown by STpuppeteer (Voronoi-clipped); 10 expression
+  programs fitted by NMF to the real counts, with each cell type's mean and spread of program activity; the
+  dispersion of the kidney simulations. Leakage 0, 10 and 20%: that share of each cell's molecules is moved
+  outside it (within one cell radius) and counted in the cell it lands in, or in none. `true_mu` = s_c *
+  max(b + W_g . z_c, floor), the expected count of the cell's own molecules before Gamma-Poisson noise and
+  leakage. Checked per simulation: STpuppeteer's counts reproduce exactly from `true_mu` and the seed; counts /
+  `true_mu` 0.997-1.003; the log-count correlation with `true_mu` within 0.002 of a fresh Gamma-Poisson draw;
+  at leakage 0 the observed counts equal the draw; the moved share equals the level (within 0.001), and every
+  molecule is accounted for (stayed, counted in another cell, in no cell). `counts_without_leakage` (the own
+  molecules that stayed) is kept in the upload, not in the crop. Molecule columns that give the answer away
+  (source cell, its type, whether it moved, nucleus overlap) are dropped; `cell_id` of a molecule is the cell
+  it lies in or `UNASSIGNED`.
+- **scDesign3** (Song et al. 2024, *Nat Biotechnol*, [10.1038/s41587-023-01772-1](https://doi.org/10.1038/s41587-023-01772-1);
+  [github.com/SONGDONGYUAN1994/scDesign3](https://github.com/SONGDONGYUAN1994/scDesign3) version 1.7.6, MIT licence),
+  on five spot or sequencing-based datasets: [`scripts/create_resources/scdesign3_spatial.py`](../scripts/create_resources/scdesign3_spatial.py)
+  with [`scdesign3_fit.R`](../scripts/create_resources/scdesign3_fit.R). The 500 genes with the most counts; per
+  gene a negative binomial GAM, mu ~ cell_type + s(x, y, bs = "gp", k = 50), and a Gaussian copula; counts drawn
+  by `simu_new()` on the same spots (one draw per seed; the fit does not depend on the seed). `true_mu` is the
+  fitted mean (`extract_para()$mean_mat`). Checked: counts / `true_mu` within 1% overall and per gene (median),
+  and the log-count correlation with `true_mu` within 0.02 of a fresh negative binomial draw (0.0004-0.018). Spillover comes from
+  the benchmark's own `_spillover20` versions.
+
+| Simulator | Base dataset (crop, LaminDB uid of the base) | Simulations (`hackathon/spatial_denoising/<id>.{spatialdata,anndata}.zarr`, uid) |
+|---|---|---|
+| STpuppeteer | `xenium_mouse_brain_coronal` (`8HPjGWS0pxD8Y9JS0000`): Xenium, mouse brain (248 genes) | `stpuppeteer_xenium_mouse_brain_leak00_seed1` `zlyrORwnbB6yf6Ph0000`, `stpuppeteer_xenium_mouse_brain_leak00_seed2` `oQevYCGPGcNKlvzy0000`, `stpuppeteer_xenium_mouse_brain_leak10_seed1` `qQh7qgaVTRNsRFOU0000`, `stpuppeteer_xenium_mouse_brain_leak10_seed2` `ZQLtlVmPmjHLJ2cL0000`, `stpuppeteer_xenium_mouse_brain_leak20_seed1` `Ubeic09B2UAgoqvJ0000`, `stpuppeteer_xenium_mouse_brain_leak20_seed2` `MhoAPbRBRpQeYxwk0000` |
+| STpuppeteer | `xenium_human_lung_fibrosis_vuild91ma` (`G6qDYtNjhQmBn4M40000`): Xenium, human lung, IPF sample VUILD91MA (343 genes) | `stpuppeteer_xenium_lung_fibrosis_leak00_seed1` `RPhrlhEJCi3GoKCx0000`, `stpuppeteer_xenium_lung_fibrosis_leak00_seed2` `ObYXy59K2boUt52K0000`, `stpuppeteer_xenium_lung_fibrosis_leak10_seed1` `3a2KFCRW2KvOu9OC0000`, `stpuppeteer_xenium_lung_fibrosis_leak10_seed2` `VOpoJ0A889NOM43r0000`, `stpuppeteer_xenium_lung_fibrosis_leak20_seed1` `hutgxrTCfhkJkoeb0000`, `stpuppeteer_xenium_lung_fibrosis_leak20_seed2` `ItvB7i5DvyjpPoaD0000` |
+| STpuppeteer | `xenium_human_breast_cancer` (`NVjWMDVS5tktgT4U0000`): Xenium, human breast cancer (313 genes) | `stpuppeteer_xenium_breast_cancer_leak00_seed1` `4IwqyZLGHTryd4nD0000`, `stpuppeteer_xenium_breast_cancer_leak00_seed2` `GNP2taY0AtKZprUp0000`, `stpuppeteer_xenium_breast_cancer_leak10_seed1` `VnZDkopP8aqtNkmb0000`, `stpuppeteer_xenium_breast_cancer_leak10_seed2` `KX3pj5s6VbYcXNej0000`, `stpuppeteer_xenium_breast_cancer_leak20_seed1` `s28uXsROvlYVi3oA0000`, `stpuppeteer_xenium_breast_cancer_leak20_seed2` `LL4JN20WZ5KPHEZU0000` |
+| STpuppeteer | `cosmx_human_liver_normal` (`Gud5JKM4CwlKLabA0000`): CosMx, normal human liver (1,000 genes; 12 k-means types) | `stpuppeteer_cosmx_liver_leak00_seed1` `4WxUtZeJAswpxt1Q0000`, `stpuppeteer_cosmx_liver_leak00_seed2` `0JnPyoWRztSLE1qS0000`, `stpuppeteer_cosmx_liver_leak10_seed1` `Rz5qpzYq8GSyQCe00000`, `stpuppeteer_cosmx_liver_leak10_seed2` `rGFoOokjMAQ92NfN0000`, `stpuppeteer_cosmx_liver_leak20_seed1` `GwX92WfRW42pnpyg0000`, `stpuppeteer_cosmx_liver_leak20_seed2` `dPEC9fK4jDGa3qCX0000` |
+| STpuppeteer | `cosmx_colorectal_cancer_210` (`vuDSjWB02UK0RMsX0001`): CosMx, human colorectal cancer section 210 (2,000 genes) | `stpuppeteer_cosmx_colorectal_leak00_seed1` `GE8d4Fm6rAnED2430000`, `stpuppeteer_cosmx_colorectal_leak00_seed2` `Ov1rnWQkIqamVDOs0000`, `stpuppeteer_cosmx_colorectal_leak10_seed1` `PJHANzOA2JYhiGqO0000`, `stpuppeteer_cosmx_colorectal_leak10_seed2` `mAvrgC7Igz33EHub0000`, `stpuppeteer_cosmx_colorectal_leak20_seed1` `e2J4pAmYmQRzJ9uZ0000`, `stpuppeteer_cosmx_colorectal_leak20_seed2` `HJhPUkSOVpBKZJra0000` |
+| STpuppeteer | `merfish_human_cortex` (`c5VLdPK7geTkuIRl0000`): MERFISH, human cortex (250 genes) | `stpuppeteer_merfish_human_cortex_leak00_seed1` `OPN8gr9eRTBftF4T0000`, `stpuppeteer_merfish_human_cortex_leak00_seed2` `Ws7Ti2leGELbnTG10000`, `stpuppeteer_merfish_human_cortex_leak10_seed1` `izlkzWIYSP7jEPS40000`, `stpuppeteer_merfish_human_cortex_leak10_seed2` `5XWg2OdhwCCzhl6V0000`, `stpuppeteer_merfish_human_cortex_leak20_seed1` `BuKYRHMYhYKJZdwH0000`, `stpuppeteer_merfish_human_cortex_leak20_seed2` `6vJxMqKKTQUvPAWS0000` |
+| scDesign3 | `visium_human_dlpfc_151673` (`ThYtD0vscGR9FMpP0001`): Visium, human DLPFC section 151673 | `scdesign3_visium_dlpfc_seed1` `zTnxSU2IcJLDDM1n0000`, `scdesign3_visium_dlpfc_seed2` `xPhf4cB6SuwixxYz0000` |
+| scDesign3 | `visium_human_colorectal_cancer_wta` (`eULALB1U8tVXYt9M0000`): Visium, human colorectal cancer | `scdesign3_visium_colorectal_cancer_seed1` `9hmcacRHq7esgMts0000`, `scdesign3_visium_colorectal_cancer_seed2` `X1qXNsG2SOSeYqG10000` |
+| scDesign3 | `slideseqv2_mouse_hippocampus` (`dGGvJRO1URfV0EEY0000`): Slide-seqV2, mouse hippocampus | `scdesign3_slideseqv2_hippocampus_seed1` `wfwcdafM4fOPl5Cf0000`, `scdesign3_slideseqv2_hippocampus_seed2` `PzGO63ywjpS8O81s0000` |
+| scDesign3 | `stereoseq_mouse_olfactory_bulb` (`Xi6jjho01HA75hRs0000`): Stereo-seq, mouse olfactory bulb (10 k-means types) | `scdesign3_stereoseq_olfactory_bulb_seed1` `U94zp2ZqlxfJ2ga40000`, `scdesign3_stereoseq_olfactory_bulb_seed2` `arfkQjHuxUb5wbd40000` |
+| scDesign3 | `visiumhd_mouse_lung_metastasis_spac_seq_m001` (`OMolcBz70V1z2Yly0002`): Visium HD, mouse lung metastasis (mouse m001) | `scdesign3_visiumhd_lung_metastasis_seed1` `l7kq3VSYHtWbjMjM0000`, `scdesign3_visiumhd_lung_metastasis_seed2` `4XL4vFOCBJpv8cUk0000` |
+
 ## Datasets without a stated open licence
 
 The benchmark includes publicly available datasets even when their source states no licence (the
@@ -238,7 +286,8 @@ for information.
 | `st_mouse_brain_alzheimer` (2) | GEO GSE152506: no licence stated | 11 Dec |
 | `starmap_mouse_visual_cortex` (1) | original (authors' Dropbox, deleted): none stated; CC BY 4.0 only on a third-party Zenodo copy (10.5281/zenodo.10698912) | 11 Dec |
 | `slideseqv2_mouse_hippocampus` (1) | Single Cell Portal terms (SCP815); file from Zenodo 12785822 (record CC BY 4.0) | 11 Dec |
-| `stpuppeteer_kidney_leak*_seed{1,2,3}` (15, experimental boards only) | simulation: no licence stated; the base 10x Xenium data are CC BY 4.0 | 11 Dec |
+| `stpuppeteer_kidney_leak*_seed{1,2,3}` (15, simulated-truth boards only) | simulation: no licence stated; the base 10x Xenium data are CC BY 4.0 | 11 Dec |
+| `stpuppeteer_xenium_lung_fibrosis_*`, `stpuppeteer_cosmx_liver_*`, `scdesign3_slideseqv2_hippocampus_*`, `scdesign3_stereoseq_olfactory_bulb_*`, `scdesign3_visiumhd_lung_metastasis_*` (simulated-truth boards only) | simulations (STpuppeteer and scDesign3: MIT) of base datasets in this table; the status is the base dataset's | 11 Dec |
 | `vannan2025_lung_xenium` (hosted test dataset) | GEO GSE250346: not stated (NOASSERTION in the openproblems-bio/datasets audit) | before |
 | `spatialsimbench_mobnew` (hosted test dataset) | figshare 10.6084/m9.figshare.26054188: none stated; original study not recorded | before |
 | `stereoseq_mouse_embryo` (8) | unknown provenance (section 5) | before |
