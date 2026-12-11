@@ -382,7 +382,7 @@ def marker_values(x, boundary, markers, cell_type):
 
 # --- simulated truth (--truth true_mu) -------------------------------------------------------------
 BY_LEAKAGE = TRUE_MU and args.truth_columns == "leakage"
-COLUMN_GROUP = ("Leakage level (number of datasets)" if BY_LEAKAGE else "Simulator and base dataset (number of datasets)") \
+COLUMN_GROUP = ("Leakage level (number of datasets)" if BY_LEAKAGE else "Simulations (number of datasets)") \
   if TRUE_MU else "Assays (number of datasets)"
 _truth_crops = [d / "resources_test" / "common" / "cropped" for d in run_dirs] + [ROOT / "resources_test" / "common" / "cropped"]
 
@@ -457,7 +457,7 @@ def level_label(dataset):
 
 
 def column_order(label):
-  sim = str(label).split(":")[0]
+  sim = re.split(r"[: ]", str(label))[0]
   return (list(SIMULATORS.values()).index(sim) if sim in SIMULATORS.values() else 9, str(label))
 
 
@@ -849,8 +849,11 @@ def board_figure(board, title, subtitle):
   if TRUE_MU and not BY_LEAKAGE:  # the leakage levels, overall and per base dataset
     lv = s.assign(level=s["dataset"].map(level_label))
     per = lambda keys: lv.groupby(["method", *keys, "metric"])["scaled"].mean().groupby(["method", *keys]).mean()  # noqa: E731
+    lev_key = lambda lev: (column_order(lev)[0], int(re.search(r"(\d+)%", lev).group(1)) if "%" in lev else -1)  # noqa: E731
     by_level = per(["level"]).unstack()
+    by_level = by_level[sorted(by_level.columns, key=lev_key)]
     detail = per(["assay", "level"]).unstack(["assay", "level"])
+    detail = detail[sorted(detail.columns, key=lambda c: (column_order(c[0]), lev_key(c[1])))]
     detail.columns = [f"{a}, {lev.split(' ', 1)[1]}" for a, lev in detail.columns]
     table_out = table_out.join(by_level.add_prefix("level: ")).join(detail.add_prefix("detail: "))
   table_out.round(4).to_csv(out_dir / f"leaderboard_{board}{SUFFIX}.tsv", sep="\t")
