@@ -16,7 +16,8 @@ the total of the held-out counts) in place of the held-out counts as the truth:
 
 - MCV Poisson and MCV over 15 neighbours: the Poisson loss against the true expression, minus the
   true expression's own loss;
-- spatial and within-type contrast: correlation with the true contrast;
+- spatial and within-type contrast: the calibration slope against the true contrast, exact
+  (`|log beta|`, `beta = sum(P C*) / sum(P^2)`; docs/contrast_metrics.md);
 - marker leakage and own-marker retention: each boundary cell's true share of other types' markers
   and true amount of its own. The markers are chosen from the data, as on the main boards: the
   simulated types' true mean profiles differ by less than 3-fold except for one type, so the same
