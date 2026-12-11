@@ -471,3 +471,45 @@ datasets:
     uid: MhoAPbRBRpQeYxwk0000
     assay: Xenium
     extra_layers: [true_mu]
+  # scDesign3 1.7.6 simulations on the real spots of five spot and sequencing-based crops (500 genes; NB GAM
+  # cell_type + s(x, y)), seeds 1-2, true expression (fitted mean) in layers['true_mu'] (scripts/create_resources/scdesign3_spatial.py)
+  - id: scdesign3_slideseqv2_hippocampus_seed1
+    uid: wfwcdafM4fOPl5Cf0000
+    assay: Slide-seqV2
+    extra_layers: [true_mu]
+  - id: scdesign3_slideseqv2_hippocampus_seed2
+    uid: PzGO63ywjpS8O81s0000
+    assay: Slide-seqV2
+    extra_layers: [true_mu]
+  - id: scdesign3_stereoseq_olfactory_bulb_seed1
+    uid: U94zp2ZqlxfJ2ga40000
+    assay: Stereo-seq
+    extra_layers: [true_mu]
+  - id: scdesign3_stereoseq_olfactory_bulb_seed2
+    uid: arfkQjHuxUb5wbd40000
+    assay: Stereo-seq
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_colorectal_cancer_seed1
+    uid: 9hmcacRHq7esgMts0000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_colorectal_cancer_seed2
+    uid: X1qXNsG2SOSeYqG10000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_dlpfc_seed1
+    uid: zTnxSU2IcJLDDM1n0000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_dlpfc_seed2
+    uid: xPhf4cB6SuwixxYz0000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visiumhd_lung_metastasis_seed1
+    uid: l7kq3VSYHtWbjMjM0000
+    assay: Visium HD
+    extra_layers: [true_mu]
+  - id: scdesign3_visiumhd_lung_metastasis_seed2
+    uid: 4XL4vFOCBJpv8cUk0000
+    assay: Visium HD
+    extra_layers: [true_mu]
