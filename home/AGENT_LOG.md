@@ -11,6 +11,16 @@ Brief: ~/HANDOFF3.md. Runner deadline 2026-12-12T12:00Z.
 
 - 17:55 UTC: **Section E rewritten in ~/HANDOFF3.md:** the simulated-truth boards must be the same figure as the main boards (the same 7 metrics against the true expression, leakage levels as columns, runtime and memory, both boards and scalings, seeds 1-3). The user found the current one inconsistent. Do E first once bigrun3s is scored.
 
+- 17:40 UTC: **Backup loop (supervisor, tmux `backup`, ~/backup_loop.sh, log ~/backup.log).** Every hour it pushes small files to the GitHub branch `agent-backup`: this log, the briefs, the run tooling, traces, score tables and figures. It also uploads every run directory's predictions and solutions per dataset to LaminDB `hackathon/spatial_denoising/results/predictions/<run>/<dataset>.tar`, again whenever they change. It uses its own HOME for LaminDB, so it does not clash with ~/with_lamin.sh. Do not stop it. Keep new run dirs under ~/runs/bigrun* so it picks them up.
+
+- 17:40 UTC: **Parallelise.** The user is asking about progress on the metrics. Start helper agents NOW for section C (contrast slope, cross-split direction, spatial spectrum), D (background-aware MCV and its board) and E (simulated-truth boards in the main style), while the dataset batches run. C can be developed on the seed-1 simulations and the existing runs. E needs bigrun3s, whose methods are almost done. D needs the negative-control datasets: the Xenium sets in bigrun3s, and CosMx liver in bigrun3t. Do not wait for the folds.
+
+- 17:40 UTC: **Supervisor started three helper agents for C, D and E.** They run in tmux h_contrast, h_bgmcv and h_simtruth, with clones ~/work/h_<name> and status ~/work/STATUS_h_<name>.md, and they open and merge their own PRs. **Do NOT start your own helpers for C, D or E, and do not duplicate them.** Your remaining job: fold the dataset batches (bigrun3s, bigrun3t) into results/latest and the READMEs, and keep score_boards.py merges compatible with theirs. The noise-aware board (B) is finished; the user wants no more work on it.
+
+- 18:05 UTC: The supervisor PR "README: simulated-truth boards first, not experimental" changes the main README layout: the simulations now come before the real-data boards, without the word experimental. Rebase on it, keep that order, and keep it in the dataset-count updates.
+
+- 18:15 UTC: **Section F added to ~/HANDOFF3.md: four new methods** (spARC, SpotClean, GraphST or SEDR, DecontX). Supervisor helpers h_sparc, h_spotclean, h_graphnn and h_decontx write and merge the components. **Your job: run each merged method on all existing datasets (same splits) and fold it into every board and README.** Do not create ~/AGENT_STOP before F is done.
+
 ## Status
 - 15:48 Session start. Plan: A1 wording (quick PR), A2 datasets via helper agent, B noise-aware board.
 
@@ -51,6 +61,18 @@ Brief: ~/HANDOFF3.md. Runner deadline 2026-12-12T12:00Z.
 - 17:24 bigrun3s 1026/1080 method tasks, no failures. bigrun3t (melanoma + liver) PREPARING in tmux b3t (prepare only; start Nextflow with
   `RUN=bigrun3t ~/bigrun2/supervise.sh` in tmux once bigrun3s methods are done). Fold script: ~/bigrun2/fold3.sh <out> (base ~/results/base_a3 = main results/latest
   before A3; new = ~/runs/bigrun3*; redraws all + imaging/sequencing/molecules subsets). #87 checks running; background job merges it.
+- 17:45 #87 merged (noise-aware code + doc, default unchanged). bigrun3s methods done (no failed tasks; DenoIST no failed fits, removes 28-41% with molecules).
+  Folded -> ~/bigrun2/fold_3s (178 datasets); results PR on branch results-a3 (89 test datasets). bigrun3t Nextflow running (tmux b3tnf).
+- 17:55 Merged #89 (results/latest: 89 test datasets). PR simtruth-3seeds (#90?): simulated_truth on 30 sim datasets (3 seeds; truth vs heldout 0.51/0.49, vs main 0.38/0.36)
+  + noise-aware addendum (all seeds: noise-aware 0.66/0.65-0.68 < no-contrast default 0.74; NB MCV agreement 0.93 -> 0.82). Merge when checks pass.
+- TODO final: after bigrun3t -> fold (fold3.sh, all bigrun3*), README dataset table (Xenium rows: mouse brain reps, lung fibrosis, renal; CosMx liver; ST melanoma),
+  line ~174 'Five STpuppeteer' -> fifteen, counts 89 -> 99, results README batch bullet, subset table numbers.
+- 17:45 (actual clock; some earlier entries' times were estimates, up to ~10 min late) #90 merged. Branch results-a3b pushed (README dataset table for the
+  new datasets; no PR yet). bigrun3t 128/540.
+- NEXT STEPS (if restarted): wait for `~/bigrun2/methods_done.sh bigrun3t` = 540/540; then `tmux new -d -s fold3 "~/bigrun2/fold3.sh ~/bigrun2/fold_3all > ~/bigrun2/fold_3all.log 2>&1"`
+  (NEW_RUNS unset = all ~/runs/bigrun3*); run `bash ~/bigrun2/check_denoist.sh bigrun3t`; copy fold_3all/*.tsv/png/svg into results/latest on branch results-a3b;
+  update counts (89 -> 99 test datasets, 198 with spillover; subset table; results README batch bullet for #84/#86; main README counts 89->99 and subset numbers line ~229);
+  PR, merge; then final log + ~/AGENT_STOP.
 - Remaining: bigrun3s finishes -> fold seeds 2/3 into simulated_truth? (optional) + fold the 4 xenium datasets (rep2/3, lung_fibrosis, renal) into main boards;
   then batch bigrun3t (st_human_melanoma, cosmx_human_liver) and fold; update READMEs (dataset count, assays). in score_boards.py; run new datasets in batches as they land (~/bigrun tooling, new RUN dirs bigrun3*).
 

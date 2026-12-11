@@ -5,9 +5,9 @@
 set -euo pipefail
 export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
 OUT="$1"; mkdir -p "$OUT/new"
-new_runs=$(ls -d "$HOME"/runs/bigrun3* | paste -sd, -)
+new_runs=${NEW_RUNS:-$(ls -d "$HOME"/runs/bigrun3* | paste -sd, -)}
 all_runs="$HOME/runs/bigrun,$(ls -d "$HOME"/runs/bigrun2* | paste -sd, -),$new_runs"
-new_traces=$(ls "$HOME"/bigrun2/bigrun3*/results/trace_*.txt | paste -sd, -)
+new_traces=$(for r in ${new_runs//,/ }; do ls "$HOME"/bigrun2/$(basename $r)/results/trace_*.txt; done | paste -sd, -)
 all_traces="$(ls "$HOME"/bigrun/results/trace_*.txt "$HOME"/bigrun2/bigrun2*/results/trace_*.txt | paste -sd, -),$new_traces"
 cd "$HOME/work/task_spatial_denoising"  # main: its crop_datasets.yaml gives the assays
 uv run -q scripts/run_benchmark/score_boards.py "$new_runs" "$OUT/new" '(?!stpuppeteer_).*' --trace "$new_traces" > "$OUT/new.log" 2>&1

@@ -222,4 +222,31 @@ the same code.
    the rank comparison with the held-out boards, now metric by metric.
 5. **Merge once checks pass.** The user wants this on main.
 
-Assignment 3 is done when A-E are finished or skipped with reasons.
+(See section F below.)
+
+## F. Four new methods: spARC, SpotClean, GraphST or SEDR, DecontX (added 11 Dec 18:15 UTC, from the user)
+
+**Who does what:**
+
+- **Components:** the supervisor started four helper agents (tmux `h_sparc`, `h_spotclean`,
+  `h_graphnn`, `h_decontx`, status files `~/work/STATUS_h_<name>.md`). Each one writes a viash
+  component, tests it with `viash test` on its own component, registers it in the workflow, opens a
+  PR and merges it once the checks pass.
+- **Runs (your job, the lead):** once a component is merged, run it on ALL datasets of the existing
+  runs (`~/runs/bigrun`, `bigrun2`, `bigrun2b`, `bigrun2c`, `bigrun3s`, `bigrun3t`), clean and with
+  spillover.
+  - Use the same processed datasets (the same split), not new ones. Reuse each run directory's
+    `temp/test_benchmark/<dataset>`, or rerun from `main` with `METHODS=<new method>` and check that
+    the solution files are identical to the existing ones (the processor is deterministic).
+  - Put the predictions in new run directories under `~/runs/bigrun*`, so the backup picks them up.
+  - Methods can be run together once two or more are merged. Do not wait for all four.
+- **Fold** the new methods into `results/latest`: all boards (main, subsets, simulated truth), the
+  READMEs, and the methods table in the main README.
+
+**Applicability:**
+
+- SpotClean applies only to Visium-type spot data. On other assays it returns the input (log it),
+  as DenoIST's centroid mode does.
+- The helpers record such limits in each method's README.
+
+Assignment 3 is done when A-F are finished or skipped with reasons.

@@ -1,0 +1,629 @@
+2026-12-11T17:33:03Z github backup pushed
+2026-12-11T17:33:18Z lamindb: 208 datasets to upload
+[92m→[0m connected lamindb: openproblems-bio/openproblems-staging
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_120.tar:  0.0%... uploading cosmx_colorectal_cancer_120.tar: 27.4%... uploading cosmx_colorectal_cancer_120.tar: 72.6%... uploading cosmx_colorectal_cancer_120.tar: 100.0%
+/home/spacehack/backup_upload.py:18: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(datetime.datetime.utcnow().isoformat(timespec="seconds"), "uploaded", key, flush=True)
+2026-12-11T17:33:29 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_120.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_120_spillover20.tar:  0.0%... uploading cosmx_colorectal_cancer_120_spillover20.tar: 19.1%... uploading cosmx_colorectal_cancer_120_spillover20.tar: 73.0%... uploading cosmx_colorectal_cancer_120_spillover20.tar: 100.0%
+2026-12-11T17:33:32 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_120_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_210.tar:  0.0%... uploading cosmx_colorectal_cancer_210.tar: 100.0%
+2026-12-11T17:33:35 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_210.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_210_spillover20.tar:  0.0%... uploading cosmx_colorectal_cancer_210_spillover20.tar: 100.0%
+2026-12-11T17:33:38 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_210_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_221.tar:  0.0%... uploading cosmx_colorectal_cancer_221.tar: 100.0%
+2026-12-11T17:33:40 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_221.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_221_spillover20.tar:  0.0%... uploading cosmx_colorectal_cancer_221_spillover20.tar: 100.0%
+2026-12-11T17:33:43 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_221_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_231.tar:  0.0%... uploading cosmx_colorectal_cancer_231.tar: 100.0%
+2026-12-11T17:33:45 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_231.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_231_spillover20.tar:  0.0%... uploading cosmx_colorectal_cancer_231_spillover20.tar: 100.0%
+2026-12-11T17:33:47 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_231_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_232.tar:  0.0%... uploading cosmx_colorectal_cancer_232.tar: 100.0%
+2026-12-11T17:33:49 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_232.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_232_spillover20.tar:  0.0%... uploading cosmx_colorectal_cancer_232_spillover20.tar: 100.0%
+2026-12-11T17:33:52 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_232_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_242.tar:  0.0%... uploading cosmx_colorectal_cancer_242.tar: 100.0%
+2026-12-11T17:33:54 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_242.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading cosmx_colorectal_cancer_242_spillover20.tar:  0.0%... uploading cosmx_colorectal_cancer_242_spillover20.tar: 100.0%
+2026-12-11T17:33:57 uploaded hackathon/spatial_denoising/results/predictions/bigrun/cosmx_colorectal_cancer_242_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading dbitseq_mouse_embryo.tar:  0.0%... uploading dbitseq_mouse_embryo.tar:  3.3%... uploading dbitseq_mouse_embryo.tar: 16.6%... uploading dbitseq_mouse_embryo.tar: 36.6%... uploading dbitseq_mouse_embryo.tar: 69.9%... uploading dbitseq_mouse_embryo.tar: 100.0%
+2026-12-11T17:34:07 uploaded hackathon/spatial_denoising/results/predictions/bigrun/dbitseq_mouse_embryo.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading dbitseq_mouse_embryo_spillover20.tar:  0.0%... uploading dbitseq_mouse_embryo_spillover20.tar:  3.3%... uploading dbitseq_mouse_embryo_spillover20.tar: 36.3%... uploading dbitseq_mouse_embryo_spillover20.tar: 56.2%... uploading dbitseq_mouse_embryo_spillover20.tar: 69.4%... uploading dbitseq_mouse_embryo_spillover20.tar: 100.0%
+2026-12-11T17:34:18 uploaded hackathon/spatial_denoising/results/predictions/bigrun/dbitseq_mouse_embryo_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh1007inf.tar:  0.0%... uploading greenwald2024_glioblastoma_zh1007inf.tar:  5.2%... uploading greenwald2024_glioblastoma_zh1007inf.tar: 53.1%... uploading greenwald2024_glioblastoma_zh1007inf.tar: 58.3%... uploading greenwald2024_glioblastoma_zh1007inf.tar: 100.0%
+2026-12-11T17:34:26 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh1007inf.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh1007inf_spillover20.tar:  0.0%... uploading greenwald2024_glioblastoma_zh1007inf_spillover20.tar:  4.0%... uploading greenwald2024_glioblastoma_zh1007inf_spillover20.tar: 31.9%... uploading greenwald2024_glioblastoma_zh1007inf_spillover20.tar: 43.9%... uploading greenwald2024_glioblastoma_zh1007inf_spillover20.tar: 80.1%... uploading greenwald2024_glioblastoma_zh1007inf_spillover20.tar: 84.1%... uploading greenwald2024_glioblastoma_zh1007inf_spillover20.tar: 100.0%
+2026-12-11T17:34:37 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh1007inf_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh1007nec.tar:  0.0%... uploading greenwald2024_glioblastoma_zh1007nec.tar:  3.4%... uploading greenwald2024_glioblastoma_zh1007nec.tar: 20.6%... uploading greenwald2024_glioblastoma_zh1007nec.tar: 37.7%... uploading greenwald2024_glioblastoma_zh1007nec.tar: 68.6%... uploading greenwald2024_glioblastoma_zh1007nec.tar: 69.1%... uploading greenwald2024_glioblastoma_zh1007nec.tar: 72.6%... uploading greenwald2024_glioblastoma_zh1007nec.tar: 100.0%
+2026-12-11T17:34:47 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh1007nec.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh1007nec_spillover20.tar:  0.0%... uploading greenwald2024_glioblastoma_zh1007nec_spillover20.tar:  3.4%... uploading greenwald2024_glioblastoma_zh1007nec_spillover20.tar: 33.7%... uploading greenwald2024_glioblastoma_zh1007nec_spillover20.tar: 37.1%... uploading greenwald2024_glioblastoma_zh1007nec_spillover20.tar: 69.7%... uploading greenwald2024_glioblastoma_zh1007nec_spillover20.tar: 100.0%
+2026-12-11T17:34:56 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh1007nec_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh8811bbulk.tar:  0.0%... uploading greenwald2024_glioblastoma_zh8811bbulk.tar:  3.6%... uploading greenwald2024_glioblastoma_zh8811bbulk.tar: 39.2%... uploading greenwald2024_glioblastoma_zh8811bbulk.tar: 71.5%... uploading greenwald2024_glioblastoma_zh8811bbulk.tar: 75.1%... uploading greenwald2024_glioblastoma_zh8811bbulk.tar: 100.0%
+2026-12-11T17:35:05 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh8811bbulk.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh8811bbulk_spillover20.tar:  0.0%... uploading greenwald2024_glioblastoma_zh8811bbulk_spillover20.tar:  4.5%... uploading greenwald2024_glioblastoma_zh8811bbulk_spillover20.tar: 49.2%... uploading greenwald2024_glioblastoma_zh8811bbulk_spillover20.tar: 91.0%... uploading greenwald2024_glioblastoma_zh8811bbulk_spillover20.tar: 95.5%... uploading greenwald2024_glioblastoma_zh8811bbulk_spillover20.tar: 100.0%
+2026-12-11T17:35:13 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh8811bbulk_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh916t1.tar:  0.0%... uploading greenwald2024_glioblastoma_zh916t1.tar:  4.7%... uploading greenwald2024_glioblastoma_zh916t1.tar: 47.3%... uploading greenwald2024_glioblastoma_zh916t1.tar: 52.0%... uploading greenwald2024_glioblastoma_zh916t1.tar: 94.6%... uploading greenwald2024_glioblastoma_zh916t1.tar: 100.0%
+2026-12-11T17:35:20 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh916t1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh916t1_spillover20.tar:  0.0%... uploading greenwald2024_glioblastoma_zh916t1_spillover20.tar:  3.7%... uploading greenwald2024_glioblastoma_zh916t1_spillover20.tar: 40.6%... uploading greenwald2024_glioblastoma_zh916t1_spillover20.tar: 74.2%... uploading greenwald2024_glioblastoma_zh916t1_spillover20.tar: 77.9%... uploading greenwald2024_glioblastoma_zh916t1_spillover20.tar: 100.0%
+2026-12-11T17:35:28 uploaded hackathon/spatial_denoising/results/predictions/bigrun/greenwald2024_glioblastoma_zh916t1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_human_cortex.tar:  0.0%... uploading merfish_human_cortex.tar: 100.0%
+2026-12-11T17:35:31 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_human_cortex.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_human_cortex_spillover20.tar:  0.0%... uploading merfish_human_cortex_spillover20.tar: 100.0%
+2026-12-11T17:35:32 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_human_cortex_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_mouse_brain_c57bl6j_2_036.tar:  0.0%... uploading merfish_mouse_brain_c57bl6j_2_036.tar: 100.0%
+2026-12-11T17:35:35 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_mouse_brain_c57bl6j_2_036.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_mouse_brain_c57bl6j_2_036_spillover20.tar:  0.0%... uploading merfish_mouse_brain_c57bl6j_2_036_spillover20.tar: 100.0%
+2026-12-11T17:35:38 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_mouse_brain_c57bl6j_2_036_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_mouse_brain_c57bl6j_2_039.tar:  0.0%... uploading merfish_mouse_brain_c57bl6j_2_039.tar: 100.0%
+2026-12-11T17:35:40 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_mouse_brain_c57bl6j_2_039.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_mouse_brain_c57bl6j_2_039_spillover20.tar:  0.0%... uploading merfish_mouse_brain_c57bl6j_2_039_spillover20.tar: 100.0%
+2026-12-11T17:35:43 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_mouse_brain_c57bl6j_2_039_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_mouse_brain_c57bl6j_2_041.tar:  0.0%... uploading merfish_mouse_brain_c57bl6j_2_041.tar: 100.0%
+2026-12-11T17:35:46 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_mouse_brain_c57bl6j_2_041.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading merfish_mouse_brain_c57bl6j_2_041_spillover20.tar:  0.0%... uploading merfish_mouse_brain_c57bl6j_2_041_spillover20.tar: 100.0%
+2026-12-11T17:35:48 uploaded hackathon/spatial_denoising/results/predictions/bigrun/merfish_mouse_brain_c57bl6j_2_041_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading mouse_brain_coronal.tar:  0.0%... uploading mouse_brain_coronal.tar:  3.7%... uploading mouse_brain_coronal.tar: 18.4%... uploading mouse_brain_coronal.tar: 40.5%... uploading mouse_brain_coronal.tar: 69.9%... uploading mouse_brain_coronal.tar: 74.2%... uploading mouse_brain_coronal.tar: 77.9%... uploading mouse_brain_coronal.tar: 100.0%
+2026-12-11T17:35:57 uploaded hackathon/spatial_denoising/results/predictions/bigrun/mouse_brain_coronal.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading mouse_brain_coronal_spillover20.tar:  0.0%... uploading mouse_brain_coronal_spillover20.tar:  3.6%... uploading mouse_brain_coronal_spillover20.tar: 32.7%... uploading mouse_brain_coronal_spillover20.tar: 39.9%... uploading mouse_brain_coronal_spillover20.tar: 74.6%... uploading mouse_brain_coronal_spillover20.tar: 100.0%
+2026-12-11T17:36:07 uploaded hackathon/spatial_denoising/results/predictions/bigrun/mouse_brain_coronal_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading mouse_brain_xenium.tar:  0.0%... uploading mouse_brain_xenium.tar: 100.0%
+2026-12-11T17:36:09 uploaded hackathon/spatial_denoising/results/predictions/bigrun/mouse_brain_xenium.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading mouse_brain_xenium_spillover20.tar:  0.0%... uploading mouse_brain_xenium_spillover20.tar: 100.0%
+2026-12-11T17:36:12 uploaded hackathon/spatial_denoising/results/predictions/bigrun/mouse_brain_xenium_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading seqfish_mouse_organogenesis.tar:  0.0%... uploading seqfish_mouse_organogenesis.tar: 100.0%
+2026-12-11T17:36:13 uploaded hackathon/spatial_denoising/results/predictions/bigrun/seqfish_mouse_organogenesis.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading seqfish_mouse_organogenesis_spillover20.tar:  0.0%... uploading seqfish_mouse_organogenesis_spillover20.tar: 100.0%
+2026-12-11T17:36:15 uploaded hackathon/spatial_denoising/results/predictions/bigrun/seqfish_mouse_organogenesis_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slideseqv2_mouse_olfactory_bulb.tar:  0.0%... uploading slideseqv2_mouse_olfactory_bulb.tar: 18.2%... uploading slideseqv2_mouse_olfactory_bulb.tar: 100.0%
+2026-12-11T17:36:19 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slideseqv2_mouse_olfactory_bulb.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slideseqv2_mouse_olfactory_bulb_spillover20.tar:  0.0%... uploading slideseqv2_mouse_olfactory_bulb_spillover20.tar: 11.7%... uploading slideseqv2_mouse_olfactory_bulb_spillover20.tar: 64.7%... uploading slideseqv2_mouse_olfactory_bulb_spillover20.tar: 100.0%
+2026-12-11T17:36:22 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slideseqv2_mouse_olfactory_bulb_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_human_cortex.tar:  0.0%... uploading slidetags_human_cortex.tar:  3.9%... uploading slidetags_human_cortex.tar: 30.8%... uploading slidetags_human_cortex.tar: 38.5%... uploading slidetags_human_cortex.tar: 42.4%... uploading slidetags_human_cortex.tar: 80.7%... uploading slidetags_human_cortex.tar: 100.0%
+2026-12-11T17:36:33 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_human_cortex.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_human_cortex_spillover20.tar:  0.0%... uploading slidetags_human_cortex_spillover20.tar:  3.8%... uploading slidetags_human_cortex_spillover20.tar: 30.2%... uploading slidetags_human_cortex_spillover20.tar: 41.5%... uploading slidetags_human_cortex_spillover20.tar: 75.4%... uploading slidetags_human_cortex_spillover20.tar: 77.4%... uploading slidetags_human_cortex_spillover20.tar: 100.0%
+2026-12-11T17:36:44 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_human_cortex_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_human_melanoma.tar:  0.0%... uploading slidetags_human_melanoma.tar:  4.9%... uploading slidetags_human_melanoma.tar: 43.9%... uploading slidetags_human_melanoma.tar: 48.8%... uploading slidetags_human_melanoma.tar: 53.7%... uploading slidetags_human_melanoma.tar: 97.6%... uploading slidetags_human_melanoma.tar: 100.0%
+2026-12-11T17:36:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_human_melanoma.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_human_melanoma_spillover20.tar:  0.0%... uploading slidetags_human_melanoma_spillover20.tar:  3.7%... uploading slidetags_human_melanoma_spillover20.tar: 11.1%... uploading slidetags_human_melanoma_spillover20.tar: 33.2%... uploading slidetags_human_melanoma_spillover20.tar: 40.5%... uploading slidetags_human_melanoma_spillover20.tar: 70.0%... uploading slidetags_human_melanoma_spillover20.tar: 74.2%... uploading slidetags_human_melanoma_spillover20.tar: 77.9%... uploading slidetags_human_melanoma_spillover20.tar: 100.0%
+2026-12-11T17:37:04 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_human_melanoma_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_human_tonsil.tar:  0.0%... uploading slidetags_human_tonsil.tar:  3.4%... uploading slidetags_human_tonsil.tar: 37.0%... uploading slidetags_human_tonsil.tar: 50.4%... uploading slidetags_human_tonsil.tar: 69.8%... uploading slidetags_human_tonsil.tar: 100.0%
+2026-12-11T17:37:15 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_human_tonsil.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_human_tonsil_spillover20.tar:  0.0%... uploading slidetags_human_tonsil_spillover20.tar:  6.5%... uploading slidetags_human_tonsil_spillover20.tar: 67.5%... uploading slidetags_human_tonsil_spillover20.tar: 74.0%... uploading slidetags_human_tonsil_spillover20.tar: 100.0%
+2026-12-11T17:37:23 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_human_tonsil_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_mouse_embryo.tar:  0.0%... uploading slidetags_mouse_embryo.tar:  7.9%... uploading slidetags_mouse_embryo.tar: 84.2%... uploading slidetags_mouse_embryo.tar: 100.0%
+2026-12-11T17:37:28 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_mouse_embryo.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slidetags_mouse_embryo_spillover20.tar:  0.0%... uploading slidetags_mouse_embryo_spillover20.tar:  7.8%... uploading slidetags_mouse_embryo_spillover20.tar: 85.5%... uploading slidetags_mouse_embryo_spillover20.tar: 100.0%
+2026-12-11T17:37:34 uploaded hackathon/spatial_denoising/results/predictions/bigrun/slidetags_mouse_embryo_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_lymph_node_s1.tar:  0.0%... uploading spamosaic_human_lymph_node_s1.tar:  8.1%... uploading spamosaic_human_lymph_node_s1.tar: 83.9%... uploading spamosaic_human_lymph_node_s1.tar: 91.9%... uploading spamosaic_human_lymph_node_s1.tar: 100.0%
+2026-12-11T17:37:39 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_lymph_node_s1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_lymph_node_s1_spillover20.tar:  0.0%... uploading spamosaic_human_lymph_node_s1_spillover20.tar:  8.1%... uploading spamosaic_human_lymph_node_s1_spillover20.tar: 83.9%... uploading spamosaic_human_lymph_node_s1_spillover20.tar: 91.9%... uploading spamosaic_human_lymph_node_s1_spillover20.tar: 100.0%
+2026-12-11T17:37:44 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_lymph_node_s1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_lymph_node_s2.tar:  0.0%... uploading spamosaic_human_lymph_node_s2.tar: 10.0%... uploading spamosaic_human_lymph_node_s2.tar: 100.0%
+2026-12-11T17:37:48 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_lymph_node_s2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_lymph_node_s2_spillover20.tar:  0.0%... uploading spamosaic_human_lymph_node_s2_spillover20.tar:  9.9%... uploading spamosaic_human_lymph_node_s2_spillover20.tar: 100.0%
+2026-12-11T17:37:52 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_lymph_node_s2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_lymph_node_s3.tar:  0.0%... uploading spamosaic_human_lymph_node_s3.tar: 10.1%... uploading spamosaic_human_lymph_node_s3.tar: 100.0%
+2026-12-11T17:37:56 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_lymph_node_s3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_lymph_node_s3_spillover20.tar:  0.0%... uploading spamosaic_human_lymph_node_s3_spillover20.tar: 10.0%... uploading spamosaic_human_lymph_node_s3_spillover20.tar: 100.0%
+2026-12-11T17:38:00 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_lymph_node_s3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_tonsil_s1.tar:  0.0%... uploading spamosaic_human_tonsil_s1.tar:  6.9%... uploading spamosaic_human_tonsil_s1.tar: 72.5%... uploading spamosaic_human_tonsil_s1.tar: 93.1%... uploading spamosaic_human_tonsil_s1.tar: 100.0%
+2026-12-11T17:38:06 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_tonsil_s1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_tonsil_s1_spillover20.tar:  0.0%... uploading spamosaic_human_tonsil_s1_spillover20.tar:  6.9%... uploading spamosaic_human_tonsil_s1_spillover20.tar: 72.5%... uploading spamosaic_human_tonsil_s1_spillover20.tar: 100.0%
+2026-12-11T17:38:12 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_tonsil_s1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_tonsil_s2.tar:  0.0%... uploading spamosaic_human_tonsil_s2.tar:  7.4%... uploading spamosaic_human_tonsil_s2.tar: 77.8%... uploading spamosaic_human_tonsil_s2.tar: 100.0%
+2026-12-11T17:38:17 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_tonsil_s2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_tonsil_s2_spillover20.tar:  0.0%... uploading spamosaic_human_tonsil_s2_spillover20.tar:  7.2%... uploading spamosaic_human_tonsil_s2_spillover20.tar: 78.3%... uploading spamosaic_human_tonsil_s2_spillover20.tar: 100.0%
+2026-12-11T17:38:22 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_tonsil_s2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_tonsil_s3.tar:  0.0%... uploading spamosaic_human_tonsil_s3.tar:  6.1%... uploading spamosaic_human_tonsil_s3.tar: 63.6%... uploading spamosaic_human_tonsil_s3.tar: 75.7%... uploading spamosaic_human_tonsil_s3.tar: 100.0%
+2026-12-11T17:38:28 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_tonsil_s3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spamosaic_human_tonsil_s3_spillover20.tar:  0.0%... uploading spamosaic_human_tonsil_s3_spillover20.tar:  6.0%... uploading spamosaic_human_tonsil_s3_spillover20.tar: 64.1%... uploading spamosaic_human_tonsil_s3_spillover20.tar: 100.0%
+2026-12-11T17:38:34 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spamosaic_human_tonsil_s3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spatialsimbench_mobnew.tar:  0.0%... uploading spatialsimbench_mobnew.tar: 100.0%
+2026-12-11T17:38:37 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spatialsimbench_mobnew.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading spatialsimbench_mobnew_spillover20.tar:  0.0%... uploading spatialsimbench_mobnew_spillover20.tar: 100.0%
+2026-12-11T17:38:39 uploaded hackathon/spatial_denoising/results/predictions/bigrun/spatialsimbench_mobnew_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_drosophila_embryo.tar:  0.0%... uploading stereoseq_drosophila_embryo.tar: 17.5%... uploading stereoseq_drosophila_embryo.tar: 64.9%... uploading stereoseq_drosophila_embryo.tar: 100.0%
+2026-12-11T17:38:43 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_drosophila_embryo.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_drosophila_embryo_spillover20.tar:  0.0%... uploading stereoseq_drosophila_embryo_spillover20.tar: 17.1%... uploading stereoseq_drosophila_embryo_spillover20.tar: 82.9%... uploading stereoseq_drosophila_embryo_spillover20.tar: 100.0%
+2026-12-11T17:38:46 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_drosophila_embryo_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e10_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e10_5.tar:  7.2%... uploading stereoseq_mouse_embryo_e10_5.tar: 72.0%... uploading stereoseq_mouse_embryo_e10_5.tar: 79.2%... uploading stereoseq_mouse_embryo_e10_5.tar: 100.0%
+2026-12-11T17:38:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e10_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e10_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e10_5_spillover20.tar:  6.5%... uploading stereoseq_mouse_embryo_e10_5_spillover20.tar: 67.3%... uploading stereoseq_mouse_embryo_e10_5_spillover20.tar: 73.8%... uploading stereoseq_mouse_embryo_e10_5_spillover20.tar: 100.0%
+2026-12-11T17:38:59 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e10_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e11_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e11_5.tar:  7.9%... uploading stereoseq_mouse_embryo_e11_5.tar: 87.4%... uploading stereoseq_mouse_embryo_e11_5.tar: 100.0%
+2026-12-11T17:39:06 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e11_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e11_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e11_5_spillover20.tar:  8.0%... uploading stereoseq_mouse_embryo_e11_5_spillover20.tar: 84.0%... uploading stereoseq_mouse_embryo_e11_5_spillover20.tar: 100.0%
+2026-12-11T17:39:12 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e11_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e12_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e12_5.tar:  7.9%... uploading stereoseq_mouse_embryo_e12_5.tar: 84.2%... uploading stereoseq_mouse_embryo_e12_5.tar: 100.0%
+2026-12-11T17:39:17 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e12_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e12_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e12_5_spillover20.tar:  7.6%... uploading stereoseq_mouse_embryo_e12_5_spillover20.tar: 77.2%... uploading stereoseq_mouse_embryo_e12_5_spillover20.tar: 84.8%... uploading stereoseq_mouse_embryo_e12_5_spillover20.tar: 100.0%
+2026-12-11T17:39:24 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e12_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e13_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e13_5.tar:  7.7%... uploading stereoseq_mouse_embryo_e13_5.tar: 84.9%... uploading stereoseq_mouse_embryo_e13_5.tar: 100.0%
+2026-12-11T17:39:30 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e13_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e13_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e13_5_spillover20.tar:  7.8%... uploading stereoseq_mouse_embryo_e13_5_spillover20.tar: 84.5%... uploading stereoseq_mouse_embryo_e13_5_spillover20.tar: 100.0%
+2026-12-11T17:39:35 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e13_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e14_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e14_5.tar:  8.2%... uploading stereoseq_mouse_embryo_e14_5.tar: 83.6%... uploading stereoseq_mouse_embryo_e14_5.tar: 91.8%... uploading stereoseq_mouse_embryo_e14_5.tar: 100.0%
+2026-12-11T17:39:42 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e14_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e14_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e14_5_spillover20.tar:  8.3%... uploading stereoseq_mouse_embryo_e14_5_spillover20.tar: 83.4%... uploading stereoseq_mouse_embryo_e14_5_spillover20.tar: 91.7%... uploading stereoseq_mouse_embryo_e14_5_spillover20.tar: 100.0%
+2026-12-11T17:39:48 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e14_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e15_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e15_5.tar:  9.3%... uploading stereoseq_mouse_embryo_e15_5.tar: 100.0%
+2026-12-11T17:39:54 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e15_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e15_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e15_5_spillover20.tar:  9.3%... uploading stereoseq_mouse_embryo_e15_5_spillover20.tar: 100.0%
+2026-12-11T17:40:00 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e15_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e16_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e16_5.tar:  5.9%... uploading stereoseq_mouse_embryo_e16_5.tar: 59.0%... uploading stereoseq_mouse_embryo_e16_5.tar: 64.9%... uploading stereoseq_mouse_embryo_e16_5.tar: 100.0%
+2026-12-11T17:40:07 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e16_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e16_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e16_5_spillover20.tar:  7.7%... uploading stereoseq_mouse_embryo_e16_5_spillover20.tar: 100.0%
+2026-12-11T17:40:13 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e16_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e9_5.tar:  0.0%... uploading stereoseq_mouse_embryo_e9_5.tar:  7.1%... uploading stereoseq_mouse_embryo_e9_5.tar: 64.3%... uploading stereoseq_mouse_embryo_e9_5.tar: 71.5%... uploading stereoseq_mouse_embryo_e9_5.tar: 78.6%... uploading stereoseq_mouse_embryo_e9_5.tar: 100.0%
+2026-12-11T17:40:21 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e9_5.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_embryo_e9_5_spillover20.tar:  0.0%... uploading stereoseq_mouse_embryo_e9_5_spillover20.tar:  7.1%... uploading stereoseq_mouse_embryo_e9_5_spillover20.tar: 49.6%... uploading stereoseq_mouse_embryo_e9_5_spillover20.tar: 71.7%... uploading stereoseq_mouse_embryo_e9_5_spillover20.tar: 78.7%... uploading stereoseq_mouse_embryo_e9_5_spillover20.tar: 100.0%
+2026-12-11T17:40:29 uploaded hackathon/spatial_denoising/results/predictions/bigrun/stereoseq_mouse_embryo_e9_5_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading vannan2025_lung_xenium.tar:  0.0%... uploading vannan2025_lung_xenium.tar: 100.0%
+2026-12-11T17:40:33 uploaded hackathon/spatial_denoising/results/predictions/bigrun/vannan2025_lung_xenium.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading vannan2025_lung_xenium_spillover20.tar:  0.0%... uploading vannan2025_lung_xenium_spillover20.tar: 100.0%
+2026-12-11T17:40:36 uploaded hackathon/spatial_denoising/results/predictions/bigrun/vannan2025_lung_xenium_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading whole_brain_atlas_test.tar:  0.0%... uploading whole_brain_atlas_test.tar: 100.0%
+2026-12-11T17:40:38 uploaded hackathon/spatial_denoising/results/predictions/bigrun/whole_brain_atlas_test.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading whole_brain_atlas_test_spillover20.tar:  0.0%... uploading whole_brain_atlas_test_spillover20.tar: 100.0%
+2026-12-11T17:40:41 uploaded hackathon/spatial_denoising/results/predictions/bigrun/whole_brain_atlas_test_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_kidney.tar:  0.0%... uploading xenium_human_kidney.tar: 100.0%
+2026-12-11T17:40:43 uploaded hackathon/spatial_denoising/results/predictions/bigrun/xenium_human_kidney.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_kidney_spillover20.tar:  0.0%... uploading xenium_human_kidney_spillover20.tar: 100.0%
+2026-12-11T17:40:45 uploaded hackathon/spatial_denoising/results/predictions/bigrun/xenium_human_kidney_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_ovarian_cancer.tar:  0.0%... uploading xenium_ovarian_cancer.tar: 37.4%... uploading xenium_ovarian_cancer.tar: 100.0%
+2026-12-11T17:40:49 uploaded hackathon/spatial_denoising/results/predictions/bigrun/xenium_ovarian_cancer.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_ovarian_cancer_spillover20.tar:  0.0%... uploading xenium_ovarian_cancer_spillover20.tar: 26.0%... uploading xenium_ovarian_cancer_spillover20.tar: 100.0%
+2026-12-11T17:40:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun/xenium_ovarian_cancer_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh881t1.tar:  0.0%... uploading greenwald2024_glioblastoma_zh881t1.tar:  7.4%... uploading greenwald2024_glioblastoma_zh881t1.tar: 51.7%... uploading greenwald2024_glioblastoma_zh881t1.tar: 77.8%... uploading greenwald2024_glioblastoma_zh881t1.tar: 92.6%... uploading greenwald2024_glioblastoma_zh881t1.tar: 100.0%
+2026-12-11T17:41:00 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/greenwald2024_glioblastoma_zh881t1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading greenwald2024_glioblastoma_zh881t1_spillover20.tar:  0.0%... uploading greenwald2024_glioblastoma_zh881t1_spillover20.tar:  7.4%... uploading greenwald2024_glioblastoma_zh881t1_spillover20.tar: 77.9%... uploading greenwald2024_glioblastoma_zh881t1_spillover20.tar: 100.0%
+2026-12-11T17:41:06 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/greenwald2024_glioblastoma_zh881t1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visiumhd_mouse_lung_metastasis_spac_seq_m001.tar:  0.0%... uploading visiumhd_mouse_lung_metastasis_spac_seq_m001.tar: 100.0%
+2026-12-11T17:41:10 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/visiumhd_mouse_lung_metastasis_spac_seq_m001.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20.tar:  0.0%... uploading visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20.tar: 100.0%
+2026-12-11T17:41:13 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visiumhd_mouse_lung_metastasis_spac_seq_m002.tar:  0.0%... uploading visiumhd_mouse_lung_metastasis_spac_seq_m002.tar: 100.0%
+2026-12-11T17:41:16 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/visiumhd_mouse_lung_metastasis_spac_seq_m002.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20.tar:  0.0%... uploading visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20.tar: 100.0%
+2026-12-11T17:41:19 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visiumhd_mouse_lung_metastasis_spac_seq_m003.tar:  0.0%... uploading visiumhd_mouse_lung_metastasis_spac_seq_m003.tar: 100.0%
+2026-12-11T17:41:23 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/visiumhd_mouse_lung_metastasis_spac_seq_m003.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20.tar:  0.0%... uploading visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20.tar: 100.0%
+2026-12-11T17:41:26 uploaded hackathon/spatial_denoising/results/predictions/bigrun2/visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slideseqv2_mouse_hippocampus.tar:  0.0%... uploading slideseqv2_mouse_hippocampus.tar:  5.0%... uploading slideseqv2_mouse_hippocampus.tar: 20.8%... uploading slideseqv2_mouse_hippocampus.tar: 52.5%... uploading slideseqv2_mouse_hippocampus.tar: 100.0%
+2026-12-11T17:41:31 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/slideseqv2_mouse_hippocampus.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading slideseqv2_mouse_hippocampus_spillover20.tar:  0.0%... uploading slideseqv2_mouse_hippocampus_spillover20.tar:  8.4%... uploading slideseqv2_mouse_hippocampus_spillover20.tar: 69.5%... uploading slideseqv2_mouse_hippocampus_spillover20.tar: 100.0%
+2026-12-11T17:41:35 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/slideseqv2_mouse_hippocampus_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_olfactory_bulb.tar:  0.0%... uploading stereoseq_mouse_olfactory_bulb.tar: 12.6%... uploading stereoseq_mouse_olfactory_bulb.tar: 87.4%... uploading stereoseq_mouse_olfactory_bulb.tar: 100.0%
+2026-12-11T17:41:39 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stereoseq_mouse_olfactory_bulb.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stereoseq_mouse_olfactory_bulb_spillover20.tar:  0.0%... uploading stereoseq_mouse_olfactory_bulb_spillover20.tar: 11.8%... uploading stereoseq_mouse_olfactory_bulb_spillover20.tar: 100.0%
+2026-12-11T17:41:44 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stereoseq_mouse_olfactory_bulb_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak00_seed1.tar:  0.0%... uploading stpuppeteer_kidney_leak00_seed1.tar: 100.0%
+2026-12-11T17:41:46 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak00_seed1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak00_seed1_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak00_seed1_spillover20.tar: 100.0%
+2026-12-11T17:41:48 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak00_seed1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak05_seed1.tar:  0.0%... uploading stpuppeteer_kidney_leak05_seed1.tar: 100.0%
+2026-12-11T17:41:49 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak05_seed1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak05_seed1_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak05_seed1_spillover20.tar: 100.0%
+2026-12-11T17:41:51 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak05_seed1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak10_seed1.tar:  0.0%... uploading stpuppeteer_kidney_leak10_seed1.tar: 100.0%
+2026-12-11T17:41:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak10_seed1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak10_seed1_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak10_seed1_spillover20.tar: 100.0%
+2026-12-11T17:41:55 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak10_seed1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak20_seed1.tar:  0.0%... uploading stpuppeteer_kidney_leak20_seed1.tar: 100.0%
+2026-12-11T17:41:57 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak20_seed1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak20_seed1_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak20_seed1_spillover20.tar: 100.0%
+2026-12-11T17:41:59 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak20_seed1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak40_seed1.tar:  0.0%... uploading stpuppeteer_kidney_leak40_seed1.tar: 100.0%
+2026-12-11T17:42:01 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak40_seed1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak40_seed1_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak40_seed1_spillover20.tar: 100.0%
+2026-12-11T17:42:03 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/stpuppeteer_kidney_leak40_seed1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151507.tar:  0.0%... uploading visium_human_dlpfc_151507.tar: 10.2%... uploading visium_human_dlpfc_151507.tar: 89.8%... uploading visium_human_dlpfc_151507.tar: 100.0%
+2026-12-11T17:42:07 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151507.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151507_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151507_spillover20.tar: 10.2%... uploading visium_human_dlpfc_151507_spillover20.tar: 100.0%
+2026-12-11T17:42:12 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151507_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151508.tar:  0.0%... uploading visium_human_dlpfc_151508.tar:  3.5%... uploading visium_human_dlpfc_151508.tar: 14.3%... uploading visium_human_dlpfc_151508.tar: 100.0%
+2026-12-11T17:42:16 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151508.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151508_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151508_spillover20.tar:  4.0%... uploading visium_human_dlpfc_151508_spillover20.tar: 14.7%... uploading visium_human_dlpfc_151508_spillover20.tar: 100.0%
+2026-12-11T17:42:20 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151508_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151509.tar:  0.0%... uploading visium_human_dlpfc_151509.tar:  9.0%... uploading visium_human_dlpfc_151509.tar: 100.0%
+2026-12-11T17:42:24 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151509.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151509_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151509_spillover20.tar: 10.0%... uploading visium_human_dlpfc_151509_spillover20.tar: 100.0%
+2026-12-11T17:42:29 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151509_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151510.tar:  0.0%... uploading visium_human_dlpfc_151510.tar:  9.2%... uploading visium_human_dlpfc_151510.tar: 100.0%
+2026-12-11T17:42:34 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151510.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151510_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151510_spillover20.tar:  9.2%... uploading visium_human_dlpfc_151510_spillover20.tar: 100.0%
+2026-12-11T17:42:39 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151510_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151669.tar:  0.0%... uploading visium_human_dlpfc_151669.tar:  8.3%... uploading visium_human_dlpfc_151669.tar: 83.5%... uploading visium_human_dlpfc_151669.tar: 91.7%... uploading visium_human_dlpfc_151669.tar: 100.0%
+2026-12-11T17:42:45 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151669.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151669_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151669_spillover20.tar:  8.2%... uploading visium_human_dlpfc_151669_spillover20.tar: 83.7%... uploading visium_human_dlpfc_151669_spillover20.tar: 91.8%... uploading visium_human_dlpfc_151669_spillover20.tar: 100.0%
+2026-12-11T17:42:50 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151669_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151670.tar:  0.0%... uploading visium_human_dlpfc_151670.tar: 10.0%... uploading visium_human_dlpfc_151670.tar: 100.0%
+2026-12-11T17:42:55 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151670.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151670_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151670_spillover20.tar:  9.8%... uploading visium_human_dlpfc_151670_spillover20.tar: 100.0%
+2026-12-11T17:42:59 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151670_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151671.tar:  0.0%... uploading visium_human_dlpfc_151671.tar:  9.2%... uploading visium_human_dlpfc_151671.tar: 100.0%
+2026-12-11T17:43:04 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151671.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151671_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151671_spillover20.tar:  9.2%... uploading visium_human_dlpfc_151671_spillover20.tar: 100.0%
+2026-12-11T17:43:09 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151671_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151672.tar:  0.0%... uploading visium_human_dlpfc_151672.tar:  9.0%... uploading visium_human_dlpfc_151672.tar: 91.0%... uploading visium_human_dlpfc_151672.tar: 100.0%
+2026-12-11T17:43:15 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151672.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151672_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151672_spillover20.tar:  8.9%... uploading visium_human_dlpfc_151672_spillover20.tar: 91.1%... uploading visium_human_dlpfc_151672_spillover20.tar: 100.0%
+2026-12-11T17:43:20 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151672_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151673.tar:  0.0%... uploading visium_human_dlpfc_151673.tar:  9.3%... uploading visium_human_dlpfc_151673.tar: 100.0%
+2026-12-11T17:43:24 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151673.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151673_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151673_spillover20.tar:  9.1%... uploading visium_human_dlpfc_151673_spillover20.tar: 100.0%
+2026-12-11T17:43:30 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151673_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151674.tar:  0.0%... uploading visium_human_dlpfc_151674.tar:  7.8%... uploading visium_human_dlpfc_151674.tar: 84.3%... uploading visium_human_dlpfc_151674.tar: 100.0%
+2026-12-11T17:43:35 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151674.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151674_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151674_spillover20.tar:  7.7%... uploading visium_human_dlpfc_151674_spillover20.tar: 76.9%... uploading visium_human_dlpfc_151674_spillover20.tar: 84.6%... uploading visium_human_dlpfc_151674_spillover20.tar: 100.0%
+2026-12-11T17:43:42 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151674_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151675.tar:  0.0%... uploading visium_human_dlpfc_151675.tar:  9.0%... uploading visium_human_dlpfc_151675.tar: 91.0%... uploading visium_human_dlpfc_151675.tar: 100.0%
+2026-12-11T17:43:48 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151675.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151675_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151675_spillover20.tar:  9.1%... uploading visium_human_dlpfc_151675_spillover20.tar: 100.0%
+2026-12-11T17:43:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151675_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151676.tar:  0.0%... uploading visium_human_dlpfc_151676.tar:  8.8%... uploading visium_human_dlpfc_151676.tar: 91.2%... uploading visium_human_dlpfc_151676.tar: 100.0%
+2026-12-11T17:43:58 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151676.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_dlpfc_151676_spillover20.tar:  0.0%... uploading visium_human_dlpfc_151676_spillover20.tar:  8.8%... uploading visium_human_dlpfc_151676_spillover20.tar: 87.8%... uploading visium_human_dlpfc_151676_spillover20.tar: 91.2%... uploading visium_human_dlpfc_151676_spillover20.tar: 100.0%
+2026-12-11T17:44:03 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/visium_human_dlpfc_151676_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_breast_cancer.tar:  0.0%... uploading xenium_human_breast_cancer.tar: 100.0%
+2026-12-11T17:44:05 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/xenium_human_breast_cancer.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_breast_cancer_spillover20.tar:  0.0%... uploading xenium_human_breast_cancer_spillover20.tar: 100.0%
+2026-12-11T17:44:08 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/xenium_human_breast_cancer_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_cancer.tar:  0.0%... uploading xenium_human_lung_cancer.tar: 100.0%
+2026-12-11T17:44:10 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/xenium_human_lung_cancer.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_cancer_spillover20.tar:  0.0%... uploading xenium_human_lung_cancer_spillover20.tar: 100.0%
+2026-12-11T17:44:12 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/xenium_human_lung_cancer_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_coronal.tar:  0.0%... uploading xenium_mouse_brain_coronal.tar: 100.0%
+2026-12-11T17:44:14 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/xenium_mouse_brain_coronal.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_coronal_spillover20.tar:  0.0%... uploading xenium_mouse_brain_coronal_spillover20.tar: 100.0%
+2026-12-11T17:44:16 uploaded hackathon/spatial_denoising/results/predictions/bigrun2b/xenium_mouse_brain_coronal_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_mouse_brain_alzheimer_b06_e1.tar:  0.0%... uploading st_mouse_brain_alzheimer_b06_e1.tar:  5.1%... uploading st_mouse_brain_alzheimer_b06_e1.tar: 25.3%... uploading st_mouse_brain_alzheimer_b06_e1.tar: 45.6%... uploading st_mouse_brain_alzheimer_b06_e1.tar: 50.7%... uploading st_mouse_brain_alzheimer_b06_e1.tar: 54.4%... uploading st_mouse_brain_alzheimer_b06_e1.tar: 100.0%
+2026-12-11T17:44:24 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/st_mouse_brain_alzheimer_b06_e1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_mouse_brain_alzheimer_b06_e1_spillover20.tar:  0.0%... uploading st_mouse_brain_alzheimer_b06_e1_spillover20.tar:  4.6%... uploading st_mouse_brain_alzheimer_b06_e1_spillover20.tar: 50.6%... uploading st_mouse_brain_alzheimer_b06_e1_spillover20.tar: 95.4%... uploading st_mouse_brain_alzheimer_b06_e1_spillover20.tar: 100.0%
+2026-12-11T17:44:32 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/st_mouse_brain_alzheimer_b06_e1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_mouse_brain_alzheimer_n06_d2.tar:  0.0%... uploading st_mouse_brain_alzheimer_n06_d2.tar:  5.2%... uploading st_mouse_brain_alzheimer_n06_d2.tar: 15.5%... uploading st_mouse_brain_alzheimer_n06_d2.tar: 53.4%... uploading st_mouse_brain_alzheimer_n06_d2.tar: 58.6%... uploading st_mouse_brain_alzheimer_n06_d2.tar: 100.0%
+2026-12-11T17:44:42 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/st_mouse_brain_alzheimer_n06_d2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading st_mouse_brain_alzheimer_n06_d2_spillover20.tar:  0.0%... uploading st_mouse_brain_alzheimer_n06_d2_spillover20.tar:  5.4%... uploading st_mouse_brain_alzheimer_n06_d2_spillover20.tar: 56.7%... uploading st_mouse_brain_alzheimer_n06_d2_spillover20.tar: 67.5%... uploading st_mouse_brain_alzheimer_n06_d2_spillover20.tar: 100.0%
+2026-12-11T17:44:52 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/st_mouse_brain_alzheimer_n06_d2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading starmap_mouse_visual_cortex.tar:  0.0%... uploading starmap_mouse_visual_cortex.tar: 100.0%
+2026-12-11T17:44:54 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/starmap_mouse_visual_cortex.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading starmap_mouse_visual_cortex_spillover20.tar:  0.0%... uploading starmap_mouse_visual_cortex_spillover20.tar: 100.0%
+2026-12-11T17:44:58 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/starmap_mouse_visual_cortex_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_cancer_block_a_section_1.tar:  0.0%... uploading visium_human_breast_cancer_block_a_section_1.tar:  5.9%... uploading visium_human_breast_cancer_block_a_section_1.tar: 29.3%... uploading visium_human_breast_cancer_block_a_section_1.tar: 52.7%... uploading visium_human_breast_cancer_block_a_section_1.tar: 59.0%... uploading visium_human_breast_cancer_block_a_section_1.tar: 64.9%... uploading visium_human_breast_cancer_block_a_section_1.tar: 100.0%
+2026-12-11T17:45:05 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_cancer_block_a_section_1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_cancer_block_a_section_1_spillover20.tar:  0.0%... uploading visium_human_breast_cancer_block_a_section_1_spillover20.tar:  5.7%... uploading visium_human_breast_cancer_block_a_section_1_spillover20.tar: 60.1%... uploading visium_human_breast_cancer_block_a_section_1_spillover20.tar: 71.5%... uploading visium_human_breast_cancer_block_a_section_1_spillover20.tar: 100.0%
+2026-12-11T17:45:14 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_cancer_block_a_section_1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_cancer_block_a_section_2.tar:  0.0%... uploading visium_human_breast_cancer_block_a_section_2.tar:  6.6%... uploading visium_human_breast_cancer_block_a_section_2.tar: 66.9%... uploading visium_human_breast_cancer_block_a_section_2.tar: 73.5%... uploading visium_human_breast_cancer_block_a_section_2.tar: 100.0%
+2026-12-11T17:45:22 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_cancer_block_a_section_2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_cancer_block_a_section_2_spillover20.tar:  0.0%... uploading visium_human_breast_cancer_block_a_section_2_spillover20.tar:  6.7%... uploading visium_human_breast_cancer_block_a_section_2_spillover20.tar: 33.4%... uploading visium_human_breast_cancer_block_a_section_2_spillover20.tar: 60.1%... uploading visium_human_breast_cancer_block_a_section_2_spillover20.tar: 73.4%... uploading visium_human_breast_cancer_block_a_section_2_spillover20.tar: 100.0%
+2026-12-11T17:45:31 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_cancer_block_a_section_2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_dcis_ffpe.tar:  0.0%... uploading visium_human_breast_dcis_ffpe.tar:  8.3%... uploading visium_human_breast_dcis_ffpe.tar: 74.8%... uploading visium_human_breast_dcis_ffpe.tar: 83.4%... uploading visium_human_breast_dcis_ffpe.tar: 91.7%... uploading visium_human_breast_dcis_ffpe.tar: 100.0%
+2026-12-11T17:45:43 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_dcis_ffpe.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_dcis_ffpe_spillover20.tar:  0.0%... uploading visium_human_breast_dcis_ffpe_spillover20.tar:  8.1%... uploading visium_human_breast_dcis_ffpe_spillover20.tar: 81.1%... uploading visium_human_breast_dcis_ffpe_spillover20.tar: 83.8%... uploading visium_human_breast_dcis_ffpe_spillover20.tar: 91.9%... uploading visium_human_breast_dcis_ffpe_spillover20.tar: 100.0%
+2026-12-11T17:45:49 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_dcis_ffpe_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_idc_cd3.tar:  0.0%... uploading visium_human_breast_idc_cd3.tar:  7.5%... uploading visium_human_breast_idc_cd3.tar: 67.8%... uploading visium_human_breast_idc_cd3.tar: 77.4%... uploading visium_human_breast_idc_cd3.tar: 84.9%... uploading visium_human_breast_idc_cd3.tar: 100.0%
+2026-12-11T17:45:56 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_idc_cd3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_breast_idc_cd3_spillover20.tar:  0.0%... uploading visium_human_breast_idc_cd3_spillover20.tar:  7.5%... uploading visium_human_breast_idc_cd3_spillover20.tar: 60.1%... uploading visium_human_breast_idc_cd3_spillover20.tar: 75.1%... uploading visium_human_breast_idc_cd3_spillover20.tar: 77.5%... uploading visium_human_breast_idc_cd3_spillover20.tar: 85.0%... uploading visium_human_breast_idc_cd3_spillover20.tar: 100.0%
+2026-12-11T17:46:04 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_breast_idc_cd3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_colorectal_cancer_wta.tar:  0.0%... uploading visium_human_colorectal_cancer_wta.tar:  7.5%... uploading visium_human_colorectal_cancer_wta.tar: 67.1%... uploading visium_human_colorectal_cancer_wta.tar: 77.6%... uploading visium_human_colorectal_cancer_wta.tar: 85.1%... uploading visium_human_colorectal_cancer_wta.tar: 100.0%
+2026-12-11T17:46:11 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_colorectal_cancer_wta.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_colorectal_cancer_wta_spillover20.tar:  0.0%... uploading visium_human_colorectal_cancer_wta_spillover20.tar:  7.3%... uploading visium_human_colorectal_cancer_wta_spillover20.tar: 51.3%... uploading visium_human_colorectal_cancer_wta_spillover20.tar: 66.0%... uploading visium_human_colorectal_cancer_wta_spillover20.tar: 78.0%... uploading visium_human_colorectal_cancer_wta_spillover20.tar: 92.7%... uploading visium_human_colorectal_cancer_wta_spillover20.tar: 100.0%
+2026-12-11T17:46:20 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_colorectal_cancer_wta_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_glioblastoma.tar:  0.0%... uploading visium_human_glioblastoma.tar:  6.2%... uploading visium_human_glioblastoma.tar: 62.7%... uploading visium_human_glioblastoma.tar: 68.9%... uploading visium_human_glioblastoma.tar: 100.0%
+2026-12-11T17:46:28 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_glioblastoma.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_glioblastoma_spillover20.tar:  0.0%... uploading visium_human_glioblastoma_spillover20.tar:  6.3%... uploading visium_human_glioblastoma_spillover20.tar: 63.0%... uploading visium_human_glioblastoma_spillover20.tar: 68.5%... uploading visium_human_glioblastoma_spillover20.tar: 100.0%
+2026-12-11T17:46:36 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_glioblastoma_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_ovarian_cancer.tar:  0.0%... uploading visium_human_ovarian_cancer.tar:  7.2%... uploading visium_human_ovarian_cancer.tar: 78.3%... uploading visium_human_ovarian_cancer.tar: 100.0%
+2026-12-11T17:46:43 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_ovarian_cancer.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_ovarian_cancer_spillover20.tar:  0.0%... uploading visium_human_ovarian_cancer_spillover20.tar:  7.0%... uploading visium_human_ovarian_cancer_spillover20.tar: 71.9%... uploading visium_human_ovarian_cancer_spillover20.tar: 78.9%... uploading visium_human_ovarian_cancer_spillover20.tar: 100.0%
+2026-12-11T17:46:50 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_ovarian_cancer_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_prostate_acinar_carcinoma.tar:  0.0%... uploading visium_human_prostate_acinar_carcinoma.tar:  6.7%... uploading visium_human_prostate_acinar_carcinoma.tar: 60.4%... uploading visium_human_prostate_acinar_carcinoma.tar: 73.2%... uploading visium_human_prostate_acinar_carcinoma.tar: 100.0%
+2026-12-11T17:46:58 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_prostate_acinar_carcinoma.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_prostate_acinar_carcinoma_spillover20.tar:  0.0%... uploading visium_human_prostate_acinar_carcinoma_spillover20.tar:  6.6%... uploading visium_human_prostate_acinar_carcinoma_spillover20.tar: 65.8%... uploading visium_human_prostate_acinar_carcinoma_spillover20.tar: 67.1%... uploading visium_human_prostate_acinar_carcinoma_spillover20.tar: 73.7%... uploading visium_human_prostate_acinar_carcinoma_spillover20.tar: 100.0%
+2026-12-11T17:47:06 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_prostate_acinar_carcinoma_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_prostate_adenocarcinoma.tar:  0.0%... uploading visium_human_prostate_adenocarcinoma.tar:  7.6%... uploading visium_human_prostate_adenocarcinoma.tar: 75.7%... uploading visium_human_prostate_adenocarcinoma.tar: 77.3%... uploading visium_human_prostate_adenocarcinoma.tar: 84.9%... uploading visium_human_prostate_adenocarcinoma.tar: 100.0%
+2026-12-11T17:47:13 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_prostate_adenocarcinoma.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_human_prostate_adenocarcinoma_spillover20.tar:  0.0%... uploading visium_human_prostate_adenocarcinoma_spillover20.tar:  7.5%... uploading visium_human_prostate_adenocarcinoma_spillover20.tar: 77.4%... uploading visium_human_prostate_adenocarcinoma_spillover20.tar: 85.0%... uploading visium_human_prostate_adenocarcinoma_spillover20.tar: 100.0%
+2026-12-11T17:47:21 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_human_prostate_adenocarcinoma_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_mouse_brain_coronal_ff.tar:  0.0%... uploading visium_mouse_brain_coronal_ff.tar:  7.0%... uploading visium_mouse_brain_coronal_ff.tar: 63.2%... uploading visium_mouse_brain_coronal_ff.tar: 70.3%... uploading visium_mouse_brain_coronal_ff.tar: 71.9%... uploading visium_mouse_brain_coronal_ff.tar: 78.9%... uploading visium_mouse_brain_coronal_ff.tar: 100.0%
+2026-12-11T17:47:29 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_mouse_brain_coronal_ff.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_mouse_brain_coronal_ff_spillover20.tar:  0.0%... uploading visium_mouse_brain_coronal_ff_spillover20.tar:  7.0%... uploading visium_mouse_brain_coronal_ff_spillover20.tar: 72.1%... uploading visium_mouse_brain_coronal_ff_spillover20.tar: 79.1%... uploading visium_mouse_brain_coronal_ff_spillover20.tar: 100.0%
+2026-12-11T17:47:36 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_mouse_brain_coronal_ff_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_mouse_brain_sagittal_posterior.tar:  0.0%... uploading visium_mouse_brain_sagittal_posterior.tar:  7.4%... uploading visium_mouse_brain_sagittal_posterior.tar: 77.7%... uploading visium_mouse_brain_sagittal_posterior.tar: 100.0%
+2026-12-11T17:47:42 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_mouse_brain_sagittal_posterior.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading visium_mouse_brain_sagittal_posterior_spillover20.tar:  0.0%... uploading visium_mouse_brain_sagittal_posterior_spillover20.tar:  7.3%... uploading visium_mouse_brain_sagittal_posterior_spillover20.tar: 78.0%... uploading visium_mouse_brain_sagittal_posterior_spillover20.tar: 100.0%
+2026-12-11T17:47:49 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/visium_mouse_brain_sagittal_posterior_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_rep1.tar:  0.0%... uploading xenium_mouse_brain_rep1.tar: 100.0%
+2026-12-11T17:47:51 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/xenium_mouse_brain_rep1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_rep1_spillover20.tar:  0.0%... uploading xenium_mouse_brain_rep1_spillover20.tar: 100.0%
+2026-12-11T17:47:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun2c/xenium_mouse_brain_rep1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak00_seed2.tar:  0.0%... uploading stpuppeteer_kidney_leak00_seed2.tar: 100.0%
+2026-12-11T17:47:55 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak00_seed2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak00_seed2_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak00_seed2_spillover20.tar: 100.0%
+2026-12-11T17:47:57 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak00_seed2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak00_seed3.tar:  0.0%... uploading stpuppeteer_kidney_leak00_seed3.tar: 100.0%
+2026-12-11T17:47:59 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak00_seed3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak00_seed3_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak00_seed3_spillover20.tar: 100.0%
+2026-12-11T17:48:01 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak00_seed3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak05_seed2.tar:  0.0%... uploading stpuppeteer_kidney_leak05_seed2.tar: 100.0%
+2026-12-11T17:48:03 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak05_seed2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak05_seed2_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak05_seed2_spillover20.tar: 100.0%
+2026-12-11T17:48:05 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak05_seed2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak05_seed3.tar:  0.0%... uploading stpuppeteer_kidney_leak05_seed3.tar: 100.0%
+2026-12-11T17:48:07 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak05_seed3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak05_seed3_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak05_seed3_spillover20.tar: 100.0%
+2026-12-11T17:48:09 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak05_seed3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak10_seed2.tar:  0.0%... uploading stpuppeteer_kidney_leak10_seed2.tar: 100.0%
+2026-12-11T17:48:11 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak10_seed2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak10_seed2_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak10_seed2_spillover20.tar: 100.0%
+2026-12-11T17:48:13 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak10_seed2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak10_seed3.tar:  0.0%... uploading stpuppeteer_kidney_leak10_seed3.tar: 100.0%
+2026-12-11T17:48:15 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak10_seed3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak10_seed3_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak10_seed3_spillover20.tar: 100.0%
+2026-12-11T17:48:17 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak10_seed3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak20_seed2.tar:  0.0%... uploading stpuppeteer_kidney_leak20_seed2.tar: 100.0%
+2026-12-11T17:48:19 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak20_seed2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak20_seed2_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak20_seed2_spillover20.tar: 100.0%
+2026-12-11T17:48:20 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak20_seed2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak20_seed3.tar:  0.0%... uploading stpuppeteer_kidney_leak20_seed3.tar: 100.0%
+2026-12-11T17:48:22 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak20_seed3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak20_seed3_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak20_seed3_spillover20.tar: 100.0%
+2026-12-11T17:48:24 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak20_seed3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak40_seed2.tar:  0.0%... uploading stpuppeteer_kidney_leak40_seed2.tar: 100.0%
+2026-12-11T17:48:26 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak40_seed2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak40_seed2_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak40_seed2_spillover20.tar: 100.0%
+2026-12-11T17:48:28 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak40_seed2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak40_seed3.tar:  0.0%... uploading stpuppeteer_kidney_leak40_seed3.tar: 100.0%
+2026-12-11T17:48:30 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak40_seed3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading stpuppeteer_kidney_leak40_seed3_spillover20.tar:  0.0%... uploading stpuppeteer_kidney_leak40_seed3_spillover20.tar: 100.0%
+2026-12-11T17:48:32 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/stpuppeteer_kidney_leak40_seed3_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuhd069.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuhd069.tar: 100.0%
+2026-12-11T17:48:34 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuhd069.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuhd069_spillover20.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuhd069_spillover20.tar: 100.0%
+2026-12-11T17:48:36 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuhd069_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuhd095.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuhd095.tar: 100.0%
+2026-12-11T17:48:38 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuhd095.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuhd095_spillover20.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuhd095_spillover20.tar: 100.0%
+2026-12-11T17:48:40 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuhd095_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuild102ma.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuild102ma.tar: 100.0%
+2026-12-11T17:48:42 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuild102ma.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuild102ma_spillover20.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuild102ma_spillover20.tar: 100.0%
+2026-12-11T17:48:44 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuild102ma_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuild91ma.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuild91ma.tar: 100.0%
+2026-12-11T17:48:46 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuild91ma.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_lung_fibrosis_vuild91ma_spillover20.tar:  0.0%... uploading xenium_human_lung_fibrosis_vuild91ma_spillover20.tar: 100.0%
+2026-12-11T17:48:49 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_lung_fibrosis_vuild91ma_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor1_region4.tar:  0.0%... uploading xenium_human_renal_cancer_tumor1_region4.tar: 100.0%
+2026-12-11T17:48:51 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor1_region4.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor1_region4_spillover20.tar:  0.0%... uploading xenium_human_renal_cancer_tumor1_region4_spillover20.tar: 100.0%
+2026-12-11T17:48:53 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor1_region4_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor2_region4.tar:  0.0%... uploading xenium_human_renal_cancer_tumor2_region4.tar: 100.0%
+2026-12-11T17:48:55 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor2_region4.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor2_region4_spillover20.tar:  0.0%... uploading xenium_human_renal_cancer_tumor2_region4_spillover20.tar: 100.0%
+2026-12-11T17:48:57 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor2_region4_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor3_region1.tar:  0.0%... uploading xenium_human_renal_cancer_tumor3_region1.tar: 100.0%
+2026-12-11T17:49:00 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor3_region1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor3_region1_spillover20.tar:  0.0%... uploading xenium_human_renal_cancer_tumor3_region1_spillover20.tar: 100.0%
+2026-12-11T17:49:02 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor3_region1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor4_region1.tar:  0.0%... uploading xenium_human_renal_cancer_tumor4_region1.tar: 100.0%
+2026-12-11T17:49:04 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor4_region1.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_human_renal_cancer_tumor4_region1_spillover20.tar:  0.0%... uploading xenium_human_renal_cancer_tumor4_region1_spillover20.tar: 100.0%
+2026-12-11T17:49:06 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_human_renal_cancer_tumor4_region1_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_rep2.tar:  0.0%... uploading xenium_mouse_brain_rep2.tar: 100.0%
+2026-12-11T17:49:08 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_mouse_brain_rep2.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_rep2_spillover20.tar:  0.0%... uploading xenium_mouse_brain_rep2_spillover20.tar: 100.0%
+2026-12-11T17:49:10 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_mouse_brain_rep2_spillover20.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_rep3.tar:  0.0%... uploading xenium_mouse_brain_rep3.tar: 100.0%
+2026-12-11T17:49:13 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_mouse_brain_rep3.tar
+[93m![0m no run & transform got linked, call `ln.track()` & re-run
+... uploading xenium_mouse_brain_rep3_spillover20.tar:  0.0%... uploading xenium_mouse_brain_rep3_spillover20.tar: 100.0%
+2026-12-11T17:49:15 uploaded hackathon/spatial_denoising/results/predictions/bigrun3s/xenium_mouse_brain_rep3_spillover20.tar
