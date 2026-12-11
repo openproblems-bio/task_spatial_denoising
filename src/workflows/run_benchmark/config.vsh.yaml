@@ -157,6 +157,7 @@ dependencies:
   - name: methods/dca
   - name: methods/sanity
   - name: methods/stagate
+  - name: methods/sparc
   - name: metrics/mcv
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast
