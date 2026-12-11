@@ -167,3 +167,10 @@ datasets:
   - id: stereoseq_mouse_olfactory_bulb
     uid: Xi6jjho01HA75hRs0000  # hackathon/spatial_denoising/stereoseq_mouse_olfactory_bulb.spatialdata.zarr, cell bins, with molecules
     assay: Stereo-seq
+  # more datasets of the STAGATE paper (docs/dataset_provenance.md section 2.3)
+  - id: visium_mouse_brain_coronal_ff
+    uid: uprlRR2ZFbvRdogV0000  # hackathon/spatial_denoising/visium_mouse_brain_coronal_ff.anndata.zarr, 10x V1_Adult_Mouse_Brain_Coronal_Section_1
+    assay: Visium
+  - id: visium_mouse_brain_sagittal_posterior
+    uid: iGW8pQfnTMq2pAdG0000  # hackathon/spatial_denoising/visium_mouse_brain_sagittal_posterior.anndata.zarr, 10x V1_Mouse_Brain_Sagittal_Posterior
+    assay: Visium
