@@ -55,6 +55,16 @@ the replicate-informed held-out target (docs/replicate_heldout_target.md), made 
 prior that `process_dataset --replicates` stores in the solution; datasets without it are skipped.
 The target itself (`replicate_target`) is the ideal, and the held-out counts become a control. Use
 another output dir.
+
+Experimental: with `--noise-aware F` (or `NOISE_AWARE_F=F`), the truth stays the held-out counts, but
+their noise is modelled as negative binomial instead of Poisson (docs/noise_aware_board.md). The
+overdispersion phi_tj of each gene and cell type is estimated from the other sections of the same
+tissue (`replicate_prior` in src/utils/spatial_mcv.py, on the crops in `--replicate-crops`, groups as
+`REPLICATE_GROUPS` in run_test_local.sh, plus the seeds of each STpuppeteer simulation), and only the
+share F of it is treated as technical noise: MCV and MCV over 15 neighbours become negative-binomial
+losses with overdispersion F phi, and the noise variance of the held-out counts in the contrast and
+geometry corrections becomes s^2 (y + F phi y (y - 1)) instead of s^2 y. F = 0 gives the default
+board. Datasets without replicate sections are skipped. Use another output dir.
 """
 
 import argparse
@@ -73,8 +83,9 @@ from sklearn.neighbors import NearestNeighbors
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "utils"))
 from spatial_mcv import (  # noqa: E402
-  check_prediction, geometry_correlation, geometry_reference, local_contrast, poisson_deviance, poisson_nll,
-  replicate_heldout_target, rescale_prediction, row_normalize, spatial_knn_graph, to_dense,
+  check_prediction, geometry_correlation, geometry_reference, local_contrast, nb_nll, poisson_deviance, poisson_nll,
+  read_anndata, replicate_heldout_target, replicate_prior, rescale_prediction, row_normalize, spatial_knn_graph,
+  to_dense,
 )
 
 parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
@@ -96,6 +107,12 @@ parser.add_argument("--subset", choices=["all", "imaging", "sequencing", "molecu
                     "assays, or imaging datasets with molecule positions (the input of DenoIST and Proseg); "
                     "the figures and tables get the subset as a suffix. Scaling is per dataset, so a subset's "
                     "scores are the same as on the full boards, averaged over fewer datasets")
+parser.add_argument("--noise-aware", type=float, default=float(os.environ["NOISE_AWARE_F"]) if os.environ.get("NOISE_AWARE_F") else None,
+                    metavar="F", help="experimental: negative-binomial noise with the technical share F of the replicate "
+                    "overdispersion (docs/noise_aware_board.md); also set by NOISE_AWARE_F")
+parser.add_argument("--replicate-crops", default=str(ROOT / "resources_test" / "common" / "cropped"),
+                    help="directory of the section crops (<crop>/dataset.*) used to estimate the overdispersion "
+                    "for --noise-aware")
 args = parser.parse_args()
 run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_dir)
 only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
@@ -124,6 +141,65 @@ def assay_of(dataset_id):
     if dataset_id == prefix or dataset_id.startswith(prefix):
       return HOSTED[prefix]
   return "other"
+
+
+# sections of the same tissue (as REPLICATE_GROUPS in run_test_local.sh); the seeds of an STpuppeteer
+# simulation are replicates too
+REPLICATE_GROUPS = ["cosmx_colorectal_cancer", "merfish_mouse_brain", "greenwald2024_glioblastoma", "spamosaic_human_tonsil",
+                    "spamosaic_human_lymph_node", "visium_human_dlpfc", "visium_human_breast_cancer_block_a"]
+NOISE_F = args.noise_aware
+_phi_cache = {}
+
+
+def replicate_group(base):
+  m = re.fullmatch(r"(stpuppeteer_.*_seed)\d+", base)
+  if m:
+    return m.group(1)
+  return next((g for g in REPLICATE_GROUPS if base.startswith(g + "_")), None)
+
+
+def replicate_overdispersion(dataset, var_names):
+  """(types, m, phi) of `replicate_prior` from the other sections' crops, or None."""
+  base = re.sub(r"_spillover\d+$", "", dataset)
+  if base in _phi_cache:
+    return _phi_cache[base]
+  group, found = replicate_group(base), None
+  if group is not None:
+    reps = []
+    for path in sorted(glob.glob(os.path.join(args.replicate_crops, group + "*", "dataset.*"))):
+      crop = os.path.basename(os.path.dirname(path))
+      if crop == base or replicate_group(crop) != group:
+        continue
+      rep = read_anndata(path)
+      rep.var_names_make_unique()
+      if "cell_type" not in rep.obs:
+        continue
+      rc = sp.csr_matrix(rep.layers["counts"] if "counts" in rep.layers else rep.X, dtype=np.float64)
+      ok = (np.asarray(rc.sum(axis=1)).ravel() >= 10) & rep.obs["cell_type"].notna().to_numpy()
+      reps.append((rc[ok], rep.obs["cell_type"].astype(str).to_numpy()[ok], rep.var_names))
+      print(f"  replicate of {base}: {crop}, {ok.sum()} cells", flush=True)
+    if reps:
+      found = replicate_prior(reps, var_names)
+  _phi_cache[base] = found
+  return found
+
+
+def cell_overdispersion(prior, cell_type, n_genes):
+  """Per cell and gene: the replicate overdispersion phi of the cell's type; for genes or types
+  without an estimate, the gene's median over the types, else the median of all. Also the prior
+  means m (NaN where missing)."""
+  types, m, phi = prior
+  gene_med = np.nanmedian(np.where(np.isnan(phi), np.nan, phi), axis=1) if phi.shape[1] else np.full(n_genes, np.nan)
+  gene_med = np.where(np.isnan(gene_med), np.nanmedian(phi) if np.isfinite(phi).any() else 0.0, gene_med)
+  pos = {t: k for k, t in enumerate(types)}
+  ph = np.tile(gene_med, (len(cell_type), 1))
+  mm = np.full((len(cell_type), n_genes), np.nan)
+  for t, k in pos.items():
+    cells = cell_type == t
+    col = np.where(np.isnan(phi[:, k]), gene_med, phi[:, k])
+    ph[cells] = col
+    mm[cells] = m[:, k]
+  return ph, mm
 
 
 def predictions(dataset):
@@ -212,6 +288,23 @@ for dataset, ddir in sorted(data_dir.items()):
     test, test_var, _ = replicate_heldout_target(counts_test, sol.obs["cell_type"], sol.uns["replicate_cell_types"],
                                                  sol.varm["replicate_mean"], sol.varm["replicate_overdispersion"])
   train = to_dense(sol.layers["train_counts"])
+  phi_cell = None
+  if NOISE_F is not None:
+    if "cell_type" not in sol.obs:
+      print(dataset, "has no cell types; skipped", flush=True)
+      continue
+    prior = replicate_overdispersion(dataset, sol.var_names)
+    if prior is None or len(prior[0]) == 0:
+      print(dataset, "has no replicate sections; skipped", flush=True)
+      continue
+    ct_ = np.asarray(sol.obs["cell_type"].astype(str))
+    phi_full, m_cell = cell_overdispersion(prior, ct_, test.shape[1])
+    phi_cell = NOISE_F * phi_full
+    covered = np.isin(ct_, prior[0]).mean()
+    print(f"  {dataset}: {len(prior[0])} types (cover {covered:.0%} of cells), median phi {np.nanmedian(prior[2]):.3g}", flush=True)
+    test_var = test + phi_cell * test * (test - 1)  # unbiased for the NB variance mu + F phi mu^2
+    # pooled over 15 neighbours: overdispersion of the sum, from the replicate means (noise-free)
+    mu_cell = np.where(np.isnan(m_cell), test, test.sum(axis=1, keepdims=True) * np.nan_to_num(m_cell))
   if spill and "train_counts_original" not in sol.layers:
     print(dataset, "has no original training counts; skipped", flush=True)
     continue
@@ -235,6 +328,9 @@ for dataset, ddir in sorted(data_dir.items()):
   # MCV, per cell and pooled over 15 neighbours
   adj15 = spatial_knn_graph(coords, 15, include_self=True)
   agg_test = np.asarray(adj15 @ test)
+  if phi_cell is not None:
+    with np.errstate(divide="ignore", invalid="ignore"):
+      phi_agg = np.nan_to_num(np.asarray(adj15 @ (phi_cell * mu_cell ** 2)) / np.asarray(adj15 @ mu_cell) ** 2)
   # contrast: depth-normalised profiles; the held-out counts scaled by s_i = mean depth / training depth
   lib = np.maximum(train.sum(axis=1), 1)
   s = (lib.mean() / lib)[:, None]
@@ -271,12 +367,16 @@ for dataset, ddir in sorted(data_dir.items()):
       f_true, o_true = marker_cells(test * (train_sum / test_sum), boundary, markers, cell_type)
       scored_f, scored_o = ~np.isnan(f_true), ~np.isnan(o_true)
       has_markers = scored_f.any() and scored_o.any()
-  geometry_ref = geometry_reference(test, train)
+  geometry_ref = geometry_reference(test, train, test_var=test_var if phi_cell is not None else None)
   for name, x in preds.items():
     r = {"dataset": dataset, "board": "spillover" if spill else "reconstruction", "method": name}
     xc = rescale_prediction(x, train_sum, test_sum)
-    r["mcv_poisson"] = poisson_nll(xc, test)
-    r["mcv_knn15"] = poisson_deviance(np.asarray(adj15 @ xc), agg_test)
+    if phi_cell is None:
+      r["mcv_poisson"] = poisson_nll(xc, test)
+      r["mcv_knn15"] = poisson_deviance(np.asarray(adj15 @ xc), agg_test)
+    else:  # negative binomial (the names are kept for the figures)
+      r["mcv_poisson"] = nb_nll(xc, test, phi_cell)
+      r["mcv_knn15"] = nb_nll(np.asarray(adj15 @ xc), agg_test, phi_agg) - nb_nll(agg_test, agg_test, phi_agg)
     xn = x / np.maximum(x.sum(axis=1, keepdims=True), 1e-12) * lib.mean()
     for key, (avg, rows_ok, keep, w, t, noise, true_var) in contrast_ref.items():
       c = local_contrast(xn, avg)[rows_ok][:, keep]
@@ -287,9 +387,14 @@ for dataset, ddir in sorted(data_dir.items()):
       vc, vt = np.mean(cw ** 2), np.mean(tw ** 2) - np.mean(noise * w)
       corr = np.mean(cw * tw) / np.sqrt(vc * vt) if vc > 0 and vt > 0 else 0.0
       r[key] = max(1.0 - float(corr), 0.0)
+      if NOISE_F is not None:
+        r[key + "_r"] = float(corr)  # before clipping
       r[key + "_dir"] = float(np.sign(np.mean(c ** 2 * w) - true_var))  # its size above (+) or below (-) the true size
     # cell-cell geometry: distance 1 - r from the noise-corrected correlation (r > 1 for the held-out counts)
-    r["cell_geometry"] = max(1.0 - geometry_correlation(x, geometry_ref), 0.0)
+    geometry_r = geometry_correlation(x, geometry_ref)
+    r["cell_geometry"] = max(1.0 - geometry_r, 0.0)
+    if NOISE_F is not None:
+      r["cell_geometry_r"] = geometry_r  # before clipping
     if has_markers:
       f, o = marker_cells(x, boundary, markers, cell_type)
       ok_f = scored_f & ~np.isnan(f)
@@ -303,7 +408,7 @@ if args.plot_only:
   scaled = pd.read_csv(out_dir / "scaled_scores.tsv", sep="\t")
 else:
   if not rows:
-    sys.exit("no dataset scored" + (" (none has a replicate prior)" if REPLICATE else ""))
+    sys.exit("no dataset scored" + (" (none has a replicate prior)" if REPLICATE or NOISE_F is not None else ""))
   raw = pd.DataFrame(rows)
   raw.to_csv(out_dir / "raw_scores.tsv", sep="\t", index=False)
 
