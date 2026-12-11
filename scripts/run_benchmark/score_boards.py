@@ -91,6 +91,11 @@ parser.add_argument("--heldout-target", choices=["counts", "replicate"],
                     default=os.environ.get("HELDOUT_TARGET", "counts"),
                     help="the truth: the held-out counts (default) or, experimental, the replicate-informed "
                     "target (docs/replicate_heldout_target.md); also set by HELDOUT_TARGET")
+parser.add_argument("--subset", choices=["all", "imaging", "sequencing", "molecules"], default="all",
+                    help="draw the boards on a subset of the datasets: imaging-based assays, sequencing-based "
+                    "assays, or imaging datasets with molecule positions (the input of DenoIST and Proseg); "
+                    "the figures and tables get the subset as a suffix. Scaling is per dataset, so a subset's "
+                    "scores are the same as on the full boards, averaged over fewer datasets")
 args = parser.parse_args()
 run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_dir)
 only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
@@ -326,6 +331,31 @@ else:
   scaled["assay"] = scaled["dataset"].map(assay_of)
   scaled.to_csv(out_dir / "scaled_scores.tsv", sep="\t", index=False)
 
+# --- subsets of the datasets ----------------------------------------------------------------------
+IMAGING = {"Xenium", "Xenium Prime 5K", "CosMx", "MERFISH", "seqFISH", "STARmap"}
+SUBSET_TITLE = {"imaging": "imaging-based assays", "sequencing": "sequencing-based assays",
+                "molecules": "imaging datasets with molecule positions"}
+
+
+def has_molecules(dataset):
+  """Whether the training data of a dataset has molecule positions (uns['transcripts'])."""
+  return any((d / "temp" / "test_benchmark" / dataset / "train.anndata.zarr" / "uns" / "transcripts").exists()
+             for d in run_dirs)
+
+
+SUFFIX = "" if args.subset == "all" else f"_{args.subset}"
+if args.subset != "all":
+  scaled = scaled[scaled["assay"] != "STpuppeteer simulation"]
+  imaging = scaled["assay"].isin(IMAGING)
+  if args.subset == "imaging":
+    scaled = scaled[imaging]
+  elif args.subset == "sequencing":
+    scaled = scaled[~imaging]
+  else:
+    with_mol = {d for d in scaled["dataset"].unique() if has_molecules(d)}
+    scaled = scaled[imaging & scaled["dataset"].isin(with_mol)]
+  print(f"subset {args.subset}: {scaled['dataset'].nunique()} datasets")
+
 # --- runtime and memory, from Nextflow's trace ---------------------------------------------------
 # A method's task is named `...:<method>_process (<dataset>/<method>/<variant>)`, where the variant
 # is the paramset id, or `default` for a component without variants (as in the predictions' paths).
@@ -386,7 +416,7 @@ for board in ["reconstruction", "spillover"]:
 resources = pd.DataFrame(resources, columns=["board", "method", "datasets", "mean_realtime_s", "max_realtime_s",
                                              "mean_peak_rss_gb", "max_peak_rss_gb"])
 if not resources.empty:
-  resources.round(4).to_csv(out_dir / "runtime_memory.tsv", sep="\t", index=False)
+  resources.round(4).to_csv(out_dir / f"runtime_memory{SUFFIX}.tsv", sep="\t", index=False)
 
 # --- figures -------------------------------------------------------------------------------------
 import matplotlib  # noqa: E402
@@ -460,7 +490,7 @@ def board_figure(board, title, subtitle):
   res = resources[resources["board"] == board].set_index("method")
   if not res.empty:
     table = table.join(res[["mean_realtime_s", "mean_peak_rss_gb"]])
-  table.round(4).to_csv(out_dir / f"leaderboard_{board}.tsv", sep="\t")
+  table.round(4).to_csv(out_dir / f"leaderboard_{board}{SUFFIX}.tsv", sep="\t")
   for from_baseline in [False, True]:
     draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, rows_, not res.empty, from_baseline)
   print(table.round(3).to_string())
@@ -577,7 +607,7 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
     ax.text(name_x, legy + 1.5, "Resources: mean per dataset of each method's task (wall time and peak memory "
             "from Nextflow's trace; CPU memory only), on crops on one machine with an H100 GPU. Darker is less.",
             fontsize=7.5, color="#555555", va="center")
-  name = f"leaderboard_{board}" + ("_from_baseline" if from_baseline else "")
+  name = f"leaderboard_{board}{SUFFIX}" + ("_from_baseline" if from_baseline else "")
   # tight: long notes are not cut off at the right edge
   fig.savefig(out_dir / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.15)
   fig.savefig(out_dir / f"{name}.svg", bbox_inches="tight", pad_inches=0.15)
@@ -589,9 +619,10 @@ n_sp = scaled.loc[scaled.board == "spillover", "dataset"].nunique()
 n_metrics = sum(m in set(scaled["metric"]) for m in METRICS)
 TRUTH = ("the replicate-informed held-out target (experimental)", "replicate-informed target") if REPLICATE else \
   ("each cell's held-out molecules", "held-out counts")
-board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it",
+ON = f" ({SUBSET_TITLE[args.subset]})" if args.subset != "all" else ""
+board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it" + ON,
              f"{n_rec} datasets. Truth: {TRUTH[0]}, for all {n_metrics} metrics. "
              f"Scaled per dataset: shuffled 0, no denoising 0.5 (red line), {TRUTH[1]} 1.")
-board_figure("spillover", "Spillover removal: denoise counts with 20% of molecules moved to neighbours",
+board_figure("spillover", "Spillover removal: denoise counts with 20% of molecules moved to neighbours" + ON,
              f"{n_sp} datasets with simulated spillover in the training counts. Truth: {TRUTH[0]} "
              f"(never spilled). Scaled: shuffled 0, no denoising 0.5, {TRUTH[1]} 1.")

@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component control_methods shuffled_denoising"
-LABEL org.opencontainers.image.created="2026-12-11T16:02:47Z"
+LABEL org.opencontainers.image.created="2026-12-11T16:18:36Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="92582f87915c9429200ed03f4e726528a760038d"
+LABEL org.opencontainers.image.revision="312d0c8159ad2cd806c9c301e0699b9760d6b08f"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

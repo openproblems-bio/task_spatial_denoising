@@ -227,6 +227,10 @@ the methods saw them; the held-out molecules were not.
 
 [![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
 
+**Boards on subsets of the datasets:** imaging-based assays (21 datasets), sequencing-based assays
+(58), and imaging datasets with molecule positions (12, where DenoIST and Proseg use them), in
+[results/latest](results/latest/README.md#boards-on-subsets-of-the-datasets).
+
 **Experimental: scores against a known truth.** On five STpuppeteer simulations of the Xenium kidney
 crop with known leakage (0 to 40%), the true expression per cell and gene is known, and methods are
 scored against it in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
