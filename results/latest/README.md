@@ -132,11 +132,12 @@ marker metrics against the held-out counts (which contain the same real segmenta
 
 ## Background-aware MCV on datasets with negative controls
 
-A separate pair of boards on the 13 imaging datasets that count negative controls per cell:
+A separate pair of boards on the 15 imaging datasets that count negative controls per cell:
 
 - Xenium mouse brain replicates 1-3 and the hosted `mouse_brain_xenium`.
 - Xenium lung fibrosis (4 sections) and the hosted `vannan2025_lung_xenium`.
 - Xenium renal cancer (4 patients).
+- CosMx liver (normal and carcinoma).
 
 Files `leaderboard_*_negcontrol*`. The two MCV columns are replaced by `mcv_background` and `mcv_background_knn15`:
 
@@ -146,18 +147,20 @@ Files `leaderboard_*_negcontrol*`. The two MCV columns are replaced by `mcv_back
 
 The other five metrics are unchanged. A method that keeps the background predicts it twice. Removing exactly the background is ideal. Equation and data: [docs/background_mcv.md](../../docs/background_mcv.md).
 
-| Check (13 datasets, both boards) | Result |
+| Check (15 datasets, both boards) | Result |
 |---|---|
-| Controls: held-out < no denoising < shuffled (distance to the ideal) | holds on 26 of 26 for both metrics |
-| Rank agreement with the ordinary MCV, method means (MCV / 15 neighbours) | Spearman 1.000 / 0.985 (reconstruction), 0.999 / 0.985 (spillover) |
-| Overall board rank, all seven metrics | Spearman 0.999 (reconstruction), 0.999 (spillover). 2 of 22 methods move on each board, each by one place |
+| Controls: held-out < no denoising < shuffled (distance to the ideal) | holds on 30 of 30 for both metrics |
+| Rank agreement with the ordinary MCV, method means (MCV / 15 neighbours) | Spearman 0.997 / 0.955 (reconstruction), 0.998 / 0.963 (spillover) |
+| Overall board rank, all seven metrics | Spearman 1.000 (reconstruction, no method moves), 0.994 (spillover, 4 of 22 methods move) |
 
-Rankings hardly change on these Xenium datasets, because their background is small: 0.0004 to 0.011 false molecules per gene and cell, against 0.5 to 1.3 molecules per gene and cell.
+Rankings hardly change, because the background is small next to the counts: on Xenium 0.0004 to
+0.011 false molecules per gene and cell, against 0.5 to 1.3 molecules per gene and cell; on the
+CosMx liver 0.04-0.07, larger, but still a small share of the counts of the 1,000-gene panel.
 
 - **Main effect:** every score moves towards no denoising. All methods carry the same background, so the distance to the ideal grows by a similar amount for all of them. The 15-neighbour version moves more, by about 0.05: pooling removes noise, so the bias counts for more.
-- **DenoIST:** gains, because it removes counts. The 15-neighbour score rises by +0.06 (molecules) and +0.04 (radius 1nn). It stays last.
-- **Proseg:** drops by 0.004 per cell and 0.013 over 15 neighbours. Per cell its rank is unchanged (17th). Over 15 neighbours it moves from 18th to 17th, as the methods around it drop more.
-- **Low-rank methods (15-neighbour version, reconstruction):** truncated SVD drops by 0.06 and moves from 13th to 15th of 22. ALRA drops by 0.02-0.03 and rises by one place. biPCA drops by 0.06 and moves from 3rd to 4th.
+- **DenoIST:** gains, because it removes counts. The 15-neighbour score rises by +0.07 (molecules) and +0.04 (radius 1nn). It stays at the bottom (21st-22nd).
+- **Proseg:** drops by 0.007 per cell and 0.017 over 15 neighbours. Per cell its rank is unchanged (17th). Over 15 neighbours it moves from 19th to 17th (reconstruction), as the methods around it drop more.
+- **Low-rank methods (15-neighbour version, reconstruction):** truncated SVD drops by 0.07 and moves from 12th to 15th of 22. ALRA drops by 0.03 and rises by one place. biPCA drops by 0.08 and moves from 3rd to 4th.
 
 A side effect: the background is a floor under predictions of exactly zero. The Poisson loss of a zero prediction for a held-out molecule is large ($\log 10^{-6}$), and a floor of $s f_i$ lowers it. This helps the training counts and methods that output zeros (DenoIST, Proseg, ALRA), even where $f_i$ is tiny.
 
@@ -165,7 +168,6 @@ Per-method details are in `background_mcv_ranks.tsv` (each MCV metric) and `back
 
 Not included:
 
-- **CosMx liver:** it has negative controls (background 0.04-0.07 per gene and cell, larger than Xenium), but its methods were still running when these boards were made.
 - **CosMx colorectal:** its per-cell counts were not kept.
 
 ![Reconstruction, datasets with negative controls, background-aware MCV](leaderboard_reconstruction_negcontrol.png)
