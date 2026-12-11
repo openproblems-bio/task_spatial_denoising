@@ -4,7 +4,7 @@
 leakage L = 0, 5, 10, 20 and 40% of each cell's molecules counted in a neighbour, seeds 1-3, each
 clean and with the benchmark's 20% simulated spillover: 15 datasets per board, 30 in all. Run on 11
 December at the big run's settings (500 cells, `scripts/run_benchmark/ci_paramsets.yaml`): seed 1
-from `main` at 38cdd73, seeds 2 and 3 from `main` after #82. The simulation's true expression per
+from `main` at 38cdd73, seeds 2 and 3 (#82) from `main` at 92582f8 (same methods). The simulation's true expression per
 cell and gene (`layers['true_mu']`, the expected count before the Gamma-Poisson noise and the
 leakage) is rebuilt exactly from the stored simulation parameters
 (`scripts/create_resources/stpuppeteer_leakage_truth.py`; see `docs/dataset_provenance.md`). These

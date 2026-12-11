@@ -212,7 +212,7 @@ What the evaluation does suggest:
 ## Addendum: all three seeds
 
 With seeds 2 and 3 run as well (30 simulated datasets; phi for each seed from the other two), the
-default held-out board agrees with the truth at 0.51 (reconstruction) and 0.49 (spillover). The
+default held-out board agrees with the four-metric truth board (`simulated_truth/four_metrics/`) at 0.51 (reconstruction) and 0.49 (spillover). The
 noise-aware board agrees at 0.66 and 0.65 (f = 0.5) and at 0.66 and 0.68 (f = 1). Per metric at
 f = 1 (reconstruction), MCV falls from 0.93 to 0.82, MCV over 15 neighbours from 0.80 to 0.76, and
 geometry stays at 0.55; the contrast metrics are undefined. The default board without its contrast
