@@ -141,8 +141,8 @@ Rankings hardly change on these Xenium datasets, because their background is sma
 
 - **Main effect:** every score moves towards no denoising. All methods carry the same background, so the distance to the ideal grows by a similar amount for all of them. The 15-neighbour version moves more, by about 0.05: pooling removes noise, so the bias counts for more.
 - **DenoIST:** gains, because it removes counts. The 15-neighbour score rises by +0.06 (molecules) and +0.04 (radius 1nn). It stays last.
-- **Proseg:** drops by 0.01. Its rank is unchanged (17th per cell, 17th-18th over 15 neighbours).
-- **Low-rank methods:** truncated SVD drops by 0.06 on the 15-neighbour version (12th to 15th of 22 on that metric). ALRA drops by 0.02-0.03 and rises by one place. biPCA drops by 0.06 and moves from 3rd to 4th.
+- **Proseg:** drops by 0.004 per cell and 0.013 over 15 neighbours. Per cell its rank is unchanged (17th). Over 15 neighbours it moves from 18th to 17th, as the methods around it drop more.
+- **Low-rank methods (15-neighbour version, reconstruction):** truncated SVD drops by 0.06 and moves from 13th to 15th of 22. ALRA drops by 0.02-0.03 and rises by one place. biPCA drops by 0.06 and moves from 3rd to 4th.
 
 A side effect: the background is a floor under predictions of exactly zero. The Poisson loss of a zero prediction for a held-out molecule is large ($\log 10^{-6}$), and a floor of $s f_i$ lowers it. This helps the training counts and methods that output zeros (DenoIST, Proseg, ALRA), even where $f_i$ is tiny.
 
