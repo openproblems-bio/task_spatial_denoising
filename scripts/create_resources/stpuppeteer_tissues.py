@@ -45,8 +45,8 @@ For each base crop:
 Checks, per simulation (it stops if one fails): the counts reproduce from true_mu and the seed; the total of
 y over the total of true_mu is within 2% of 1 and the log-count correlation of y with true_mu is within 0.01
 of that of a fresh Gamma-Poisson draw; at leakage 0 the counts equal y; at every leakage, the counts of the
-molecules that stayed in their cell (`layers['counts_without_leakage']`) plus the molecules counted in
-another cell plus those in no cell add up to y, and the share of moved molecules is within 1% of the level.
+molecules that stayed in their cell (`layers['counts_without_leakage']`) plus the moved molecules counted in
+another cell, in no cell or (at most 0.1% of them) back in their own cell add up to y, and the share of moved molecules is within 1% of the level.
 
 The store has `tables/table` (counts, true_mu, counts_without_leakage; obs cell_id, cell_type, sim_scale;
 obsm spatial; the dataset metadata with `dataset_simulator` and `dataset_base`) and `points/transcripts`
@@ -107,6 +107,8 @@ else:
   real = ad.read_h5ad(base / "dataset.h5ad")
   base_uns = {}
 base_uns.update({k: real.uns[k] for k in real.uns if k.startswith("dataset_")})
+# plain strings (some stores keep the metadata as arrays)
+base_uns = {k: "; ".join(map(str, np.ravel(v))) if np.ndim(v) else str(v) for k, v in base_uns.items()}
 counts_real = sp.csr_matrix(real.layers["counts"]).astype(float)
 genes = [str(g) for g in real.var_names]
 xy = np.asarray(real.obsm["spatial"], dtype=float)[:, :2]
@@ -214,18 +216,23 @@ for seed in args.seeds:
     obs_counts = sp.csr_matrix((np.ones(counted.sum()), (where[counted], gene_idx[counted])), shape=(n, g))
     stayed = ~leaked
     assert np.array_equal(where[stayed], own_idx[stayed]), "a molecule that stayed is not counted in its own cell"
-    assert not np.any(where[leaked] == own_idx[leaked]), "a moved molecule lies in its own cell"
+    # STpuppeteer samples moved molecules in a ring around the cell; a very few land back in it
+    back = leaked & (where == own_idx)
+    if back.sum() > 0.001 * max(leaked.sum(), 1):
+      raise SystemExit(f"{int(back.sum())} moved molecules lie in their own cell")
     without = sp.csr_matrix((np.ones(stayed.sum()), (own_idx[stayed], gene_idx[stayed])), shape=(n, g))
     y_total = int(sim.count_array.sum())
-    n_other, n_none = int((leaked & counted).sum()), int((leaked & ~counted).sum())
-    assert int(without.sum()) + n_other + n_none == y_total == len(tx)
+    n_other, n_none = int((leaked & counted & ~back).sum()), int((leaked & ~counted).sum())
+    assert int(without.sum()) + n_other + n_none + int(back.sum()) == y_total == len(tx)
     share = leaked.mean()
     if abs(share - leakage) > 0.01:
       raise SystemExit(f"moved share {share:.4f} is not the leakage {leakage}")
     if leakage == 0:
       assert np.array_equal(obs_counts.toarray(), sim.count_array), "at leakage 0 the counts are not y"
-    checks.update({"moved_share": round(float(share), 4), "moved_to_other_cell": n_other, "moved_to_no_cell": n_none})
-    print(f"   {len(tx)} molecules, moved {share:.4f} ({n_other} counted in another cell, {n_none} in none)",
+    checks.update({"moved_share": round(float(share), 4), "moved_to_other_cell": n_other, "moved_to_no_cell": n_none,
+                   "moved_back_to_own_cell": int(back.sum())})
+    print(f"   {len(tx)} molecules, moved {share:.4f} ({n_other} counted in another cell, {n_none} in none, "
+          f"{int(back.sum())} back in their own)",
           flush=True)
 
     leak_pct = round(100 * leakage)
