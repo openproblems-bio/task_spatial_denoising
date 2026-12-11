@@ -2,6 +2,16 @@
 
 ## NEW FUNCTIONALITY
 
+* Leaderboards: the spatial and within-type contrast columns are now the calibration slope
+  `beta = sum(P T) / sum(P^2)` of the predicted against the held-out contrast (distance
+  `|log beta|`), instead of the noise-corrected correlation. Training and held-out noise are
+  independent, so the slope needs no noise subtraction, and it sees whether the contrast is shrunk
+  to the true size. On the STpuppeteer simulations it ranks methods like the slope against the true
+  expression (Spearman 0.93 and 0.80, against 0.72 and 0.36 for the correlation).
+  `src/utils/contrast_metrics.py`; validation, the other candidates (cross-split direction, relative
+  error, spatial power spectrum) and why they are not used: `docs/contrast_metrics.md`.
+  `score_boards.py --contrast correlation` gives the earlier metric.
+
 * Full runs on Seqera Cloud: `run_full_seqeracloud.sh` runs the benchmark on the task's datasets
   on S3 with `full_paramsets.yaml` (the methods' own defaults and variants, no gene caps or fast
   settings). `resources.sh` makes each dataset twice, as it is and with 20% simulated spillover

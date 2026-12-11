@@ -23,11 +23,15 @@ Seven metrics, each a distance to its ideal (lower is better):
     held-out counts themselves (the ideal).
   * MCV, 15 neighbours: the same as a Poisson deviance after pooling each cell with its 14 nearest
     spatial neighbours.
-  * Spatial contrast, within-type contrast: 1 minus the correlation between a cell's difference from
-    its 10 nearest neighbours (of any type, or of its own type) and the true difference, on profiles
-    normalised to the same depth per cell (so differences in depth between neighbours don't count),
-    noise-corrected with the held-out counts, so the true contrast is the ideal (correlation 1).
-    The colour shows whether the size of the contrast is above or below the true size.
+  * Spatial contrast, within-type contrast: the calibration slope of a cell's difference from its 10
+    nearest neighbours (of any type, or of its own type), on profiles normalised to the same depth
+    per cell (so differences in depth between neighbours don't count): beta = sum(P T) / sum(P^2),
+    with P the predicted and T the held-out contrast, distance |log beta| (src/utils/contrast_metrics.py,
+    docs/contrast_metrics.md). Training and held-out noise are independent, so no noise correction is
+    needed; the true contrast has beta = 1. The colour shows whether the predicted contrast is smaller
+    (over-smoothed) or larger than the true one. `--contrast correlation` gives the earlier
+    noise-corrected correlation (kept as `*_corr` in raw_scores.tsv); `--contrast-metrics` adds the
+    other candidates of docs/contrast_metrics.md as columns.
   * Marker leakage, own-marker retention: for each cell at a cell-type boundary, the squared
     difference between the prediction's share of other types' markers (its amount of the cell's own
     markers) and that of the cell's held-out counts (scaled to the training depth), averaged over
@@ -97,6 +101,7 @@ from sklearn.neighbors import NearestNeighbors
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "utils"))
+from contrast_metrics import ContrastReference  # noqa: E402
 from spatial_mcv import (  # noqa: E402
   check_prediction, geometry_correlation, geometry_reference, local_contrast, nb_nll, poisson_deviance, poisson_nll,
   read_anndata, replicate_heldout_target, replicate_prior, rescale_prediction, row_normalize, spatial_knn_graph,
@@ -136,6 +141,18 @@ parser.add_argument("--replicate-crops", default=str(ROOT / "resources_test" / "
 parser.add_argument("--truth", choices=["heldout", "true_mu"], default="heldout",
                     help="the truth: the held-out counts (default) or, for simulated datasets, the true expression "
                     "(`layers['true_mu']` of the crop, at the held-out depth); see 'Simulated truth' above")
+parser.add_argument("--contrast", choices=["slope", "correlation", "error"], default=os.environ.get("CONTRAST", "slope"),
+                    help="the spatial and within-type contrast metrics: the calibration slope |log beta| of the "
+                    "predicted against the held-out contrast (default; docs/contrast_metrics.md), the earlier "
+                    "noise-corrected correlation, or (experimental) the relative squared error; also set by CONTRAST")
+parser.add_argument("--spectrum", default=os.environ.get("SPECTRUM", "0") == "1", action=argparse.BooleanOptionalAction,
+                    help="experimental: add a spatial spectrum column, the calibration slope per band of the spatial "
+                    "graph's Laplacian eigenvectors (docs/contrast_metrics.md; not on the boards: it duplicates the "
+                    "contrast slope); also set by SPECTRUM=1")
+parser.add_argument("--contrast-metrics", action="store_true",
+                    help="experimental: also score the contrast calibration slope, the cross-split contrast direction "
+                    "and the spatial power spectrum (src/utils/contrast_metrics.py, docs/contrast_metrics.md), as extra "
+                    "columns; use another output dir")
 args = parser.parse_args()
 run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_dir)
 only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
@@ -156,6 +173,14 @@ if NEGCONTROL:
   METRICS = ["mcv_background", "mcv_background_knn15"] + METRICS[2:]
 SCORES = "_negcontrol" if NEGCONTROL else ""  # its own score tables, next to the default ones
 TWO_SIDED = {"spatial_contrast", "within_type_contrast", "marker_leakage", "own_marker_retention"}
+NEW_CONTRAST = ["spatial_contrast_slope", "within_type_contrast_slope", "spatial_contrast_nmse", "within_type_contrast_nmse",
+                "spatial_contrast_xsplit", "within_type_contrast_xsplit", "spatial_spectrum", "spectrum_slope"]
+if args.spectrum:
+  METRICS = METRICS + ["spectrum_slope"]
+  TWO_SIDED = TWO_SIDED | {"spectrum_slope"}
+if args.contrast_metrics:  # experimental extra columns (docs/contrast_metrics.md)
+  METRICS = METRICS + [m for m in NEW_CONTRAST if m not in METRICS]
+  TWO_SIDED = TWO_SIDED | {"spatial_contrast_slope", "within_type_contrast_slope", "spatial_spectrum"}
 import yaml  # noqa: E402
 
 HOSTED = {"mouse_brain_coronal": "Visium", "spatialsimbench_mobnew": "Visium", "mouse_brain_xenium": "Xenium",
@@ -274,6 +299,29 @@ def predictions(dataset):
 def contrast_parts(x, avg, keep, w):
   """Depth-normalised contrast of a prediction (rows scaled to the same total)."""
   return local_contrast(x, avg)[:, keep] * np.sqrt(w)
+
+
+def contrast_scores(ref, x):
+  """The contrast metrics from cross-split products (src/utils/contrast_metrics.py): all candidates as
+  raw columns; with --contrast slope (the default) or error, the calibration slope or the relative
+  squared error becomes the board's contrast column, with the direction of the calibration slope
+  (contrast larger or smaller than the true one)."""
+  new = ref.score(x)
+  r = {key: new[key] for key in NEW_CONTRAST + ["spatial_spectrum_high", "spectrum_slope_high"] if key in new}
+  for key in ["spatial_contrast", "within_type_contrast"]:
+    if key + "_slope_dir" in new:
+      # contrast larger (+, beta < 1: noise kept or sharpened) or smaller (-, shrunk) than the true contrast
+      r[key + "_slope_dir"] = r[key + "_nmse_dir"] = new[key + "_slope_dir"]
+      r[key + "_beta"] = new[key + "_beta"]
+      if args.contrast != "correlation":
+        r[key] = new[key + ("_slope" if args.contrast == "slope" else "_nmse")]
+        r[key + "_dir"] = new[key + "_slope_dir"]
+  if "spectrum_slope" in new:
+    betas = [new[k] for k in sorted(new) if k.startswith("spectrum_beta_b")]
+    hi = np.mean(np.log(np.clip(betas[-2:], 1e-3, 1e3)))
+    r["spectrum_slope_dir"] = float(-np.sign(hi))  # high-frequency power above (+) or below (-, smoothed) the truth
+  r["spatial_spectrum_dir"] = new.get("spatial_spectrum_dir", 0.0)
+  return r
 
 
 def markers_of(observed, cell_type, k=6, fold=3, min_detect=0.1, min_cells=20, coords=None):
@@ -490,6 +538,9 @@ for dataset, ddir in sorted(data_dir.items()):
       f_true, o_true = marker_cells(test * (train_sum / test_sum), boundary, markers, cell_type)
       scored_f, scored_o = ~np.isnan(f_true), ~np.isnan(o_true)
       has_markers = scored_f.any() and scored_o.any()
+  # the contrast metrics from cross-split products; against the true expression, exact (true=)
+  contrast_ref2 = ContrastReference(None, train, coords, cell_type, true=test) if TRUE_MU else \
+    ContrastReference(test, train, coords, cell_type)
   geometry_ref = geometry_reference(test, test if TRUE_MU else train, test_var=test_var if phi_cell is not None or TRUE_MU else None)
   for name, x in preds.items():
     r = {"dataset": dataset, "board": "spillover" if spill else "reconstruction", "method": name}
@@ -511,10 +562,11 @@ for dataset, ddir in sorted(data_dir.items()):
       cw, tw = cw - cw.mean(), tw - tw.mean()
       vc, vt = np.mean(cw ** 2), np.mean(tw ** 2) - np.mean(noise * w)
       corr = np.mean(cw * tw) / np.sqrt(vc * vt) if vc > 0 and vt > 0 else 0.0
-      r[key] = max(1.0 - float(corr), 0.0)
+      r[key] = r[key + "_corr"] = max(1.0 - float(corr), 0.0)  # `_corr`: kept for reference
       if NOISE_F is not None:
         r[key + "_r"] = float(corr)  # before clipping
       r[key + "_dir"] = float(np.sign(np.mean(c ** 2 * w) - true_var))  # its size above (+) or below (-) the true size
+    r.update(contrast_scores(contrast_ref2, x))
     # cell-cell geometry: distance 1 - r from the noise-corrected correlation (r > 1 for the held-out counts)
     geometry_r = geometry_correlation(x, geometry_ref)
     r["cell_geometry"] = max(1.0 - geometry_r, 0.0)
@@ -660,8 +712,19 @@ from matplotlib.transforms import ScaledTranslation  # noqa: E402
 LABEL = {"mcv_poisson": "MCV Poisson", "mcv_knn15": "MCV, 15 neighbours", "spatial_contrast": "Spatial contrast",
          "within_type_contrast": "Within-type contrast", "marker_leakage": "Marker leakage",
          "own_marker_retention": "Own-marker retention", "cell_geometry": "Cell-cell geometry",
-         "mcv_background": "MCV + background", "mcv_background_knn15": "MCV + bg., 15 nb."}
+         "mcv_background": "MCV + background", "mcv_background_knn15": "MCV + bg., 15 nb.",
+         "spatial_contrast_slope": "Contrast slope", "within_type_contrast_slope": "Within-type slope",
+         "spatial_contrast_xsplit": "Contrast, cross-split", "within_type_contrast_xsplit": "Within-type, cross-split",
+         "spatial_contrast_nmse": "Contrast error", "within_type_contrast_nmse": "Within-type error",
+         "spatial_spectrum": "Spatial power spectrum", "spectrum_slope": "Spatial spectrum"}
 COLOURED = ("marker_leakage", "own_marker_retention")  # the size of the contrast is too noisy for a direction
+if args.contrast != "correlation":  # the calibration slope gives an unbiased direction (size above or below the true one)
+  COLOURED += ("spatial_contrast", "within_type_contrast")
+if args.spectrum:
+  COLOURED += ("spectrum_slope",)
+if args.contrast_metrics:
+  COLOURED += ("spatial_contrast_slope", "within_type_contrast_slope", "spatial_contrast_nmse",
+               "within_type_contrast_nmse", "spatial_spectrum")
 ROW = 0.34  # row height (inches)
 CELL = 0.9 * ROW  # the largest mark (inches)
 
@@ -838,7 +901,9 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
             ha="center", va="center")
   ax.text(lx + 0.75 + 0.45 * len(steps), legy,
           f"Marker metrics: blue below the {TRUTH[1]} on average (foreign or own markers removed),\n"
-          "orange above (leakage added, own markers inflated), purple mixed.", fontsize=7.5, color="#555555", va="center")
+          "orange above (leakage added, own markers inflated), purple mixed."
+          + (f"\nContrast{' and spectrum' if args.spectrum else ''}: blue smaller than the true contrast "
+             "(over-smoothed), orange larger (noise kept)." if args.contrast != "correlation" or args.spectrum else ""), fontsize=7.5, color="#555555", va="center")
   if has_res:
     ax.text(name_x, legy + 1.5, "Resources: mean per dataset of each method's task (wall time and peak memory "
             "from Nextflow's trace; CPU memory only), on crops on one machine with an H100 GPU. Darker is less.",

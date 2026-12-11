@@ -48,7 +48,7 @@ Everything is in count space.
    reproduce the held-out noise, so the correction overshoots for them. The scores are clipped to
    their range (gain at most 1, correlation in $[-1, 1]$). The unclipped values are in the log.
 
-**On the leaderboard** (`scripts/run_benchmark/score_boards.py`), the contrast differs in three
+**On the leaderboard** (`scripts/run_benchmark/score_boards.py`), the contrast differs in two
 ways:
 
 - The profiles are normalised to the same depth per cell, so that differences in depth between
@@ -57,9 +57,26 @@ ways:
   $s_i y_{ij}$ with $s_i = \bar L / L_i$ and $L_i$ the training depth of cell $i$. Its noise
   variance is $s_i^2 y_{ij} + \sum_n w_{in}^2 s_n^2 y_{nj}$, and the gene weights are
   $1 / \overline{s y}_j$.
-- Only the correlation is used, as a distance $\max(1 - r, 0)$. It is scaled per dataset with the
-  controls: shuffled 0, no denoising 0.5, held-out counts 1.
-- The correlation is not clipped. A distance below 0 is set to 0.
+- The leaderboard does not use the correlation, but the **calibration slope** of the predicted
+  contrast against the held-out contrast (since 11 December 2026; docs/contrast_metrics.md). With
+  $P$ the prediction's contrast and $T$ the held-out contrast, both on depth-normalised profiles,
+  genes weighted by $1/m_j$ ($m_j$ the gene's mean in the normalised training counts, the 2,000
+  genes with the largest mean), and $T$ scaled by training total / held-out total:
+
+  $$\beta = \frac{\sum_{i,j} P_{ij} T_{ij}}{\sum_{i,j} P_{ij}^2}$$
+
+  The training and held-out noise are independent, so the numerator is unbiased for
+  $\sum P_{ij} C^*_{ij}$ with $C^*$ the true contrast, and no noise has to be subtracted. The true
+  contrast has $\beta = 1$. A prediction whose contrast is too small (over-smoothed) has
+  $\beta > 1$, one that keeps noise or exaggerates has $\beta < 1$, and one unrelated to the truth
+  has $\beta \approx 0$. The distance is $\lvert \log \beta \rvert$, capped at $\log 1000$ (also
+  for $\beta \le 0$, or a flat prediction). It is scaled per dataset with the controls: shuffled 0,
+  no denoising 0.5, distance 0 ($\beta = 1$) 1. The colour shows the direction: blue for a contrast
+  smaller than the true one ($\beta > 1$), orange for a larger one.
+- On the STpuppeteer simulations, the slope against the held-out counts ranks methods like the slope
+  against the true expression (mean Spearman 0.93 over 30 datasets), where the earlier
+  correlation did so at 0.72. `score_boards.py --contrast correlation` gives the earlier metric; the
+  raw scores keep it as `spatial_contrast_corr`.
 
 ## Parameters in this benchmark
 
@@ -71,7 +88,10 @@ ways:
 ## Caveats
 
 - The correlation does not see the size of the contrast. A method that halves every contrast
-  keeps its correlation. `spatial_contrast_mse_rel` penalises that, but is not on the leaderboard.
+  keeps its correlation. `spatial_contrast_mse_rel` penalises that. The leaderboard's calibration
+  slope measures the size only: a weak pattern shrunk to the right size has $\beta = 1$. Its
+  agreement with the true-expression slope on the simulations is the reason to prefer it
+  (docs/contrast_metrics.md).
 - In the component, contrast is in count space. Differences in depth between neighbouring cells
   count as contrast. The leaderboard removes them.
 - Most of the contrast between a cell and its 10 neighbours is the difference between cell types.
