@@ -820,7 +820,7 @@ if TRUE_MU:
   n_seeds = scaled["dataset"].str.extract(r"_seed(\d+)", expand=False).nunique()
   NOTE = (f"\nSTpuppeteer kidney simulations, {n_seeds} seeds per leakage level (averaged). "
           "The held-out counts are a 10% sample of the cell, not the ideal.")
-  TRUTH = ("the simulation's true expression (true_mu, at the held-out depth)", "true expression")
+  TRUTH = ("the simulation's true expression, true_mu, at the held-out depth", "true expression")
   ON = " (simulated truth)"
   n_rec = f"{n_rec} simulated"
   n_sp = f"{n_sp} simulated"
