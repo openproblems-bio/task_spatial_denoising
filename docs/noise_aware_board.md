@@ -107,7 +107,8 @@ technical. Nothing in the replicates tells the two apart, so f has to come from 
 ### (b) Agreement of the rankings with the simulated truth
 
 Spearman correlation between the ranks of the 22 methods on the noise-aware board and on
-`results/latest/simulated_truth/`, over the same 10 seed-1 simulations. f = 0 is the default
+the four-metric simulated-truth board of that time (now `results/latest/simulated_truth/four_metrics/`,
+on seeds 1-3), over the same 10 seed-1 simulations. f = 0 is the default
 held-out board.
 
 | f | Reconstruction | Spillover |
