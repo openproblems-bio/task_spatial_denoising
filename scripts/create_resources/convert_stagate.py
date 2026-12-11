@@ -31,6 +31,15 @@ stereoseq_mouse_olfactory_bulb: the Stereo-seq mouse olfactory bulb section used
   SpatialData store with the table and points/transcripts (one point per UMI at its DNB, with the
   cell id; the file only holds DNBs inside segmented cells, so there are no molecules outside cells).
   No labels.
+
+starmap_mouse_visual_cortex: STARmap mouse visual cortex, 1,020 genes (Wang et al. 2018, Science,
+  experiment 20180505_BY3_1kgenes), used by STAGATE. The authors' Dropbox link in the STAGATE paper is
+  deleted; this uses the re-host in Zenodo 10.5281/zenodo.10698912 (CC BY 4.0, X. M. Zhou):
+  STARmap_mouse_visual_cortex.zip, extracted in the input dir (STARmap_mouse_visual_cortex/). Its
+  STARmap_20180505_BY3_1k.h5ad (1,207 cells, integer counts, the file STAGATE's tutorial reads) and
+  gt/Annotation_STARmap_20180505_BY3_1k.txt (cell types `Annotation`, the same cells, counts and
+  positions). Cell types as obs['cell_type'], the annotated layers (L1-L6, CC, HPC; `label`) as
+  obs['layer']. Coordinates as in the file (pixels; unit not stated).
 """
 import json, os, shutil, sys
 import anndata as ad, numpy as np, pandas as pd, scipy.sparse as sp
@@ -97,7 +106,32 @@ def stereoseq_mouse_olfactory_bulb():
   return counts, obs, var, pos[["x", "y"]].to_numpy(float) * DNB_UM, "Stereo-seq", meta, tx
 
 
+def starmap_mouse_visual_cortex():
+  d = os.path.join(RAW, "STARmap_mouse_visual_cortex")
+  a = ad.read_h5ad(os.path.join(d, "STARmap_20180505_BY3_1k.h5ad"))
+  g = pd.read_csv(os.path.join(d, "gt", "Annotation_STARmap_20180505_BY3_1k.txt"), sep="\t", index_col=0).loc[a.obs_names]
+  assert (g["Total_counts"].values == np.asarray(a.X.sum(1)).ravel()).all()
+  assert np.allclose(g[["X", "Y"]].to_numpy(), np.asarray(a.obsm["spatial"]))
+  counts = sp.csr_matrix(a.X)
+  obs = pd.DataFrame({"cell_type": g["Annotation"].astype(str).values, "layer": a.obs["label"].astype(str).values},
+                     index=a.obs_names.astype(str))
+  var = pd.DataFrame({"feature_name": a.var_names.astype(str)}, index=a.var_names.astype(str))
+  meta = {
+    "dataset_name": "STARmap - Mouse Visual Cortex (1,020 genes)",
+    "dataset_url": "https://doi.org/10.5281/zenodo.10698912",
+    "dataset_reference": "wang2018three",
+    "dataset_summary": "Three-dimensional intact-tissue sequencing of single-cell transcriptional states.",
+    "dataset_description": "Mouse primary visual cortex profiled by STARmap with 1,020 genes (Wang et al. 2018, Science, "
+      "doi:10.1126/science.aat5691; experiment 20180505_BY3_1kgenes), 1,207 cells; used by STAGATE. Authors' cell "
+      "types as cell_type and the annotated layers (L1-L6, corpus callosum, hippocampus) as layer. From the re-host "
+      "in Zenodo 10.5281/zenodo.10698912 (CC BY 4.0).",
+    "dataset_organism": "Mus musculus",
+  }
+  return counts, obs, var, np.asarray(a.obsm["spatial"], float)[:, :2], "STARmap", meta
+
+
 fn = {"slideseqv2_mouse_hippocampus": slideseqv2_mouse_hippocampus,
+      "starmap_mouse_visual_cortex": starmap_mouse_visual_cortex,
       "stereoseq_mouse_olfactory_bulb": stereoseq_mouse_olfactory_bulb}[DID]
 counts, obs, var, coords, assay, meta, *points = fn()
 counts.data = np.rint(counts.data).astype(np.int64); counts.eliminate_zeros()

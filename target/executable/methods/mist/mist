@@ -459,9 +459,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods mist"
-LABEL org.opencontainers.image.created="2026-12-11T07:37:35Z"
+LABEL org.opencontainers.image.created="2026-12-11T07:38:47Z"
 LABEL org.opencontainers.image.source="https://github.com/linhuawang/MIST"
-LABEL org.opencontainers.image.revision="44bc772c2b69cff3770c8497bd38938ce645b592"
+LABEL org.opencontainers.image.revision="981f0733dc7ace535ec54f1b055b3799c07b685f"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
