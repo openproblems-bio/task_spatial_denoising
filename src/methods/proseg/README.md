@@ -44,8 +44,9 @@ $$
   cells and genes Proseg returns. Cells Proseg drops (no molecules left) and genes without molecule
   positions keep their training counts; the numbers are logged. Training counts without a molecule
   position (a few at the edge of a crop) are not in Proseg's counts.
-- **Datasets.** Only datasets with molecule positions (Xenium kidney; CosMx once its molecules are
-  added). On all others, the training counts are returned unchanged, as `no_denoising`.
+- **Datasets.** Only datasets with molecule positions: the Xenium kidney, breast cancer, lung cancer
+  and mouse brain coronal crops, the CosMx colorectal cancer sections but 120, and the hosted Xenium
+  test datasets (see `docs/dataset_provenance.md`). On all others, the training counts are returned unchanged, as `no_denoising`.
 - **Coordinates.** Proseg works in microns. If the median distance between neighbouring cell
   centres is between 3 and 40, the coordinates are taken as microns; otherwise they are scaled so
   that it is 10 µm (`--coordinate_scale` sets the factor).
