@@ -8,7 +8,7 @@
 # parameter sets in full_paramsets.yaml: their own defaults and variants, with gene caps for SAVER
 # and DenoIST.
 #
-# The methods with the `gpu` label (MIST, scVI, resolVI, STAGATE) go to the GPU queue of
+# The methods with the `gpu` label (MIST, scVI, resolVI, STAGATE, SEDR) go to the GPU queue of
 # common/nextflow_helpers/labels_tw.config; all others run on CPU nodes.
 #
 # Needs the Seqera Platform CLI (`tw`) with access to the OpenProblems workspace.

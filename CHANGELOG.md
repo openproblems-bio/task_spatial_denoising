@@ -28,6 +28,13 @@
   step with the methods' variants and arguments. Proseg gets `highmem`, Proseg and biPCA
   `hightime`. Estimated full-size runtime and memory: `docs/running_full_benchmark.md`.
 
+* `docs/running_full_benchmark.md`: running the whole benchmark at full size on the OpenProblems
+  cloud, for maintainers (prerequisites, commands, estimated runtime and memory per method, scoring,
+  adding datasets and methods). `run_full_seqeracloud.sh` stores the predictions
+  (`STORE_PREDICTIONS`, `--store_steps method`), and `scripts/run_benchmark/fetch_full_run.sh`
+  downloads a full run in the layout `score_boards.py` reads, so its leaderboards are made as those
+  of the test runs.
+
 * Full runs on Seqera Cloud: `run_full_seqeracloud.sh` runs the benchmark on the task's datasets
   on S3 with `full_paramsets.yaml` (the methods' own defaults and variants, no gene caps or fast
   settings). `resources.sh` makes each dataset twice, as it is and with 20% simulated spillover
