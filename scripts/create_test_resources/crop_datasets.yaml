@@ -162,6 +162,13 @@ datasets:
     uid: KVEiVTKb4npBCrj90000  # 4 patients x 2 replicate sections (mel<p>_rep<r>), the MIST melanoma data
     assay: Spatial Transcriptomics
     section_column: section_id
+  - id: cosmx_human_liver
+    # hackathon/spatial_denoising/cosmx_human_liver.spatialdata.zarr: Bruker CosMx human liver FFPE,
+    # central blocks of whole FOVs of the normal and the cancer section, with molecule positions
+    # (scripts/create_resources/cosmx_liver_transcripts.py)
+    uid: Gud5JKM4CwlKLabA0000
+    assay: CosMx
+    section_column: section_id
   - id: xenium_human_breast_cancer
     # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
     # Xenium breast cancer section (Janesick et al. 2023) with molecule positions
