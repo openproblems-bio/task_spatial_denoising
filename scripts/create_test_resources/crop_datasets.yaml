@@ -108,3 +108,6 @@ datasets:
     uid: ThYtD0vscGR9FMpP0001  # hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr, 12 sections, layer labels
     assay: Visium
     section_column: section_id
+  - id: slideseqv2_mouse_hippocampus
+    uid: dGGvJRO1URfV0EEY0000  # hackathon/spatial_denoising/slideseqv2_mouse_hippocampus.anndata.zarr, puck 200115_08
+    assay: Slide-seqV2
