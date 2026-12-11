@@ -30,13 +30,14 @@ LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored wi
 - An experimental board against a known true expression (STpuppeteer simulations, not part of
   these boards) is in [simulated_truth/](simulated_truth/README.md).
 
-**Licence unclear.** Some datasets on these boards have no stated open licence at the source, or
-only on a re-hosted copy: Visium HD (SPAC-seq), Stereo-seq olfactory bulb, Spatial Transcriptomics
-mouse brain, STARmap, Slide-seqV2 hippocampus, and from before 11 December the Vannan lung and
+**Datasets without a stated open licence.** Publicly available datasets are included even when
+their source states no licence: they can be downloaded without a login, registration or
+click-through terms, and [docs/dataset_provenance.md](../../docs/dataset_provenance.md) records each
+one's download location and processing script. These are Visium HD (SPAC-seq), Stereo-seq olfactory
+bulb, Spatial Transcriptomics mouse brain, STARmap, Slide-seqV2 hippocampus, the Vannan lung and
 SpatialSimBench test datasets, the Stereo-seq mouse embryo, and the Zenodo 12785822 datasets under
-Single Cell Portal terms or with no stated licence. The full table is in
-[docs/dataset_provenance.md](../../docs/dataset_provenance.md#licence-unclear); whether they stay is
-for the user to decide.
+Single Cell Portal terms or with no stated licence. Their licence status is listed in
+[the table](../../docs/dataset_provenance.md#datasets-without-a-stated-open-licence).
 
 **Reduced settings, so that the run fits in one evening on one machine.** These make the
 benchmark weaker than one at full size; rankings may change at full size.

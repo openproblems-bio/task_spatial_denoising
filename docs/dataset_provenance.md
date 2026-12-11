@@ -21,7 +21,7 @@ Sections:
 4. [Crops that could be made from datasets OpenProblems already loads](#4-crops-that-could-be-made-from-datasets-openproblems-already-loads)
 5. [Open problems](#5-open-problems)
 
-See also [Licence unclear](#licence-unclear).
+See also [Datasets without a stated open licence](#datasets-without-a-stated-open-licence).
 
 ## 1. The six hosted test datasets
 
@@ -203,14 +203,16 @@ Other datasets of the two papers:
 - The DenoIST reproducibility record (Zenodo 10.5281/zenodo.17595028, CC BY 4.0) holds container
   images and DenoIST outputs of the lung data, no new input data.
 
-## Licence unclear
+## Datasets without a stated open licence
 
-Datasets whose source states no open licence, or whose licence comes only from a re-hosted copy.
-Without a stated licence, redistribution is not clearly allowed. They stay in the benchmark for
-now, listed here so that the user can decide whether they stay. No further datasets without a
-stated open licence are added.
+The benchmark includes publicly available datasets even when their source states no licence (the
+user's decision of 11 December). They are included because they can be downloaded without a login,
+a registration form or accepting terms; for each one this document records where to download it and
+the script that processes it, so that the benchmark can be reproduced from the sources. Data behind
+a login, a registration form or click-through terms are not included. The licence status below is
+for information.
 
-| Dataset (crops) | Licence situation | Added |
+| Dataset (crops) | Licence status | Added |
 |---|---|---|
 | `visiumhd_mouse_lung_metastasis` (3) | SPAC-seq data portal (spac.pku-genomics.org): no licence stated | 11 Dec |
 | `stereoseq_mouse_olfactory_bulb` (1) | copy in the JinmiaoChenLab/SEDR_analyses GitHub repository: no licence; the CNGB original not checked | 11 Dec |
