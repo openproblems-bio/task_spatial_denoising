@@ -22,20 +22,20 @@ info:
 arguments:
   - name: "--bleeding_rate"
     type: double
-    default: 0.3
+    default: 0.403
     description: |
       Share of each spot's molecules that bleeds to other spots. SpotClean estimates it from the
       tissue-free spots of a slide, which the crops do not have; the default is SpotClean's estimate
       on its own example slide (10x Visium adult mouse brain).
   - name: "--distal_rate"
     type: double
-    default: 0.1
+    default: 0.359
     description: |
       Share of the bled molecules spread uniformly over the slide (the rest follows the Gaussian
       kernel). Default: SpotClean's estimate on its example slide.
   - name: "--contamination_radius"
     type: double
-    default: 5
+    default: 10
     description: |
       Radius within which 95% of the kernel bleeding falls, in Visium array columns (half a spot
       spacing), as SpotClean computes it: the Gaussian kernel has a standard deviation of half the

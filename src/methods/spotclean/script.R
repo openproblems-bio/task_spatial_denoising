@@ -7,9 +7,9 @@ suppressPackageStartupMessages({
 par <- list(
   input_train = "resources_test/task_spatial_denoising/mouse_brain_coronal/train.anndata.zarr",
   output = "prediction.anndata.zarr",
-  bleeding_rate = 0.3,
-  distal_rate = 0.1,
-  contamination_radius = 5,
+  bleeding_rate = 0.403,
+  distal_rate = 0.359,
+  contamination_radius = 10,
   maxit = 30L,
   tol = 1
 )

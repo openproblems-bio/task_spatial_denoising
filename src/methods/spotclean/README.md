@@ -55,8 +55,10 @@ Spots without tissue have $\mu_{gj} = 0$ and only receive. SpotClean works in tw
    by optim`), and without them the bleeding is not identifiable anyway. So step 1 is skipped and
    the contamination parameters are fixed to SpotClean's estimates on its own example slide, the
    10x Visium adult mouse brain section that comes with the package (`mbrain_raw`, 4,992 spots,
-   with tissue-free spots), with all default settings: $r_\beta$ = BLEED, $r_\gamma$ = DISTAL,
-   radius RADIUS array columns.
+   2,702 of them in tissue, 100 genes), with all default settings: $r_\beta$ = 0.403,
+   $r_\gamma$ = 0.359 and a radius of 10 array columns (14 minutes). On that slide this means
+   that 37% of the counts of a tissue spot came from other spots, in line with the paper's "more
+   than 30%".
 3. Step 2 is SpotClean's own code (`keepHighGene` and the internal `.decont_EM`) on the crop, every
    spot a tissue spot, with SpotClean's defaults (30 iterations, tolerance 1). Genes with a mean of
    at most 0.1 (filtered by `createSlide`) and genes not selected by `keepHighGene` keep their
@@ -66,25 +68,32 @@ Spots without tissue have $\mu_{gj} = 0$ and only receive. SpotClean works in tw
 
 | Parameter | Value | Why |
 |---|---|---|
-| `bleeding_rate` | BLEED | SpotClean's estimate on its example Visium slide (the crops have no tissue-free spots to estimate it from) |
-| `distal_rate` | DISTAL | the same |
-| `contamination_radius` | RADIUS | the same (array columns; a Gaussian standard deviation of RADIUS_SIGMA spot spacings) |
+| `bleeding_rate` | 0.403 | SpotClean's estimate on its example Visium slide (the crops have no tissue-free spots to estimate it from) |
+| `distal_rate` | 0.359 | the same |
+| `contamination_radius` | 10 | the same (in array columns: a Gaussian standard deviation of 5 columns, 2.5 spot spacings) |
 | `maxit`, `tol` | 30, 1 | SpotClean's defaults |
 
 There is no paramset in `ci_paramsets.yaml`: SpotClean takes under a minute per test crop.
 
 ## Test runs (500-spot crops of the benchmark)
 
-| Dataset | Genes decontaminated | EM iterations | Time | Peak memory |
-|---|---|---|---|---|
-| `mouse_brain_coronal` (Visium) | 4,999 of 13,981 | 11 | 62 s | 1.4 GiB |
-| `spamosaic_human_tonsil_s1` (Visium CytAssist) | 2,561 of 17,860 | 29 | about 70 s | |
-| `spamosaic_human_lymph_node_s1` (Visium CytAssist) | 839 of 17,999 | 9 | 23 s | 1.1 GiB |
-| `greenwald2024_glioblastoma_zh916t1` (Visium) | 2,476 of 19,087 | 10 | 43 s | |
-| `greenwald2024_glioblastoma_zh1007inf` (Visium) | 1,524 of 17,995 | 10 | 28 s | 1.1 GiB |
-| `xenium_human_kidney`, `slideseqv2_mouse_olfactory_bulb`, `merfish_mouse_brain_c57bl6j_2_036` | none (not a grid) | | 12 to 20 s | 0.8 GiB |
+Run by hand with the built component on the crops of the benchmark run. Peak memory is that of
+the container.
 
-TESTRUN_NOTES
+| Dataset | Genes decontaminated | EM iterations | Time | Peak memory | Counts changed |
+|---|---|---|---|---|---|
+| `mouse_brain_coronal` (Visium) | 4,999 of 13,981 | 12 | 53 to 64 s | 1.3 GiB | 21% |
+| `mouse_brain_coronal_spillover20` | 4,999 of 13,981 | 11 | 65 s | | 21% |
+| `spamosaic_human_tonsil_s1` (Visium CytAssist) | 2,561 of 17,860 | 30 | 63 s | 1.2 GiB | 17% |
+| `spamosaic_human_lymph_node_s1` (Visium CytAssist) | 839 of 17,999 | 12 | 25 s | | 6% |
+| `greenwald2024_glioblastoma_zh916t1` (Visium) | 2,476 of 19,087 | 13 | 36 to 46 s | 1.2 GiB | 16% |
+| `greenwald2024_glioblastoma_zh1007inf` (Visium) | 1,524 of 17,995 | 12 | 30 s | | 16% |
+| `xenium_human_kidney`, `slideseqv2_mouse_olfactory_bulb`, `merfish_mouse_brain_c57bl6j_2_036` | none (not a grid) | | 14 to 20 s | 0.8 GiB | 0% |
+
+"Counts changed" is the sum of absolute changes over the total count. In every case the output
+has the same spots and genes as the input, no negative values, and the same total count; spot
+totals change by a factor of about 0.5 to 1.2 (median 0.93 to 0.99), as molecules are moved back
+to the spots they came from.
 
 ## Caveats
 
