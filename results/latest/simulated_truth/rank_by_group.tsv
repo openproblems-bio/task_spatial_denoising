@@ -1,0 +1,33 @@
+board	group	n_datasets	spearman_vs_simulations_heldout	spearman_vs_truth_all_simulations	spearman_vs_main_boards_real_data	n_methods	top3_truth
+reconstruction	assay: CosMx	12	0.954	0.962	0.876	26	bipca, sanity, magic_approx
+reconstruction	assay: MERFISH	6	0.98	0.906	0.825	26	saver, magic, magic_approx
+reconstruction	assay: Slide-seqV2	2	0.763	0.91	0.776	26	sparc, bipca, magic_approx
+reconstruction	assay: Stereo-seq	2	0.448	0.902	0.676	26	sparc, bipca, resolvi
+reconstruction	assay: Visium	4	0.132	0.398	0.429	26	spatial_knn_smoothing_k15, spatial_knn_smoothing_k10, spatial_knn_smoothing_k5
+reconstruction	assay: Visium HD	2	0.836	0.873	0.723	26	bipca, sparc, resolvi
+reconstruction	assay: Xenium	18	0.925	0.992	0.814	26	bipca, magic, magic_approx
+reconstruction	simulator and assay: STpuppeteer, CosMx	12	0.954	0.962	0.876	26	bipca, sanity, magic_approx
+reconstruction	simulator and assay: STpuppeteer, MERFISH	6	0.98	0.906	0.825	26	saver, magic, magic_approx
+reconstruction	simulator and assay: STpuppeteer, Xenium	18	0.925	0.992	0.814	26	bipca, magic, magic_approx
+reconstruction	simulator and assay: scDesign3, Slide-seqV2	2	0.763	0.91	0.776	26	sparc, bipca, magic_approx
+reconstruction	simulator and assay: scDesign3, Stereo-seq	2	0.448	0.902	0.676	26	sparc, bipca, resolvi
+reconstruction	simulator and assay: scDesign3, Visium	4	0.132	0.398	0.429	26	spatial_knn_smoothing_k15, spatial_knn_smoothing_k10, spatial_knn_smoothing_k5
+reconstruction	simulator and assay: scDesign3, Visium HD	2	0.836	0.873	0.723	26	bipca, sparc, resolvi
+reconstruction	simulator: STpuppeteer	36	0.968	0.988	0.858	26	bipca, magic_approx, magic
+reconstruction	simulator: scDesign3	10	0.601	0.833	0.723	26	bipca, sparc, magic_approx
+spillover	assay: CosMx	12	0.949	0.954	0.882	26	saver, sanity, magic_approx
+spillover	assay: MERFISH	6	0.967	0.936	0.855	26	saver, magic, magic_approx
+spillover	assay: Slide-seqV2	2	0.819	0.901	0.758	26	bipca, magic_approx, magic
+spillover	assay: Stereo-seq	2	0.639	0.902	0.747	26	bipca, sparc, resolvi
+spillover	assay: Visium	4	0.276	0.49	0.532	26	spatial_knn_smoothing_k15, spatial_knn_smoothing_k10, magic_approx
+spillover	assay: Visium HD	2	0.879	0.854	0.752	26	bipca, sparc, resolvi
+spillover	assay: Xenium	18	0.935	0.986	0.849	26	bipca, magic, magic_approx
+spillover	simulator and assay: STpuppeteer, CosMx	12	0.949	0.954	0.882	26	saver, sanity, magic_approx
+spillover	simulator and assay: STpuppeteer, MERFISH	6	0.967	0.936	0.855	26	saver, magic, magic_approx
+spillover	simulator and assay: STpuppeteer, Xenium	18	0.935	0.986	0.849	26	bipca, magic, magic_approx
+spillover	simulator and assay: scDesign3, Slide-seqV2	2	0.819	0.901	0.758	26	bipca, magic_approx, magic
+spillover	simulator and assay: scDesign3, Stereo-seq	2	0.639	0.902	0.747	26	bipca, sparc, resolvi
+spillover	simulator and assay: scDesign3, Visium	4	0.276	0.49	0.532	26	spatial_knn_smoothing_k15, spatial_knn_smoothing_k10, magic_approx
+spillover	simulator and assay: scDesign3, Visium HD	2	0.879	0.854	0.752	26	bipca, sparc, resolvi
+spillover	simulator: STpuppeteer	36	0.958	0.982	0.868	26	magic, magic_approx, bipca
+spillover	simulator: scDesign3	10	0.72	0.877	0.78	26	bipca, magic_approx, sparc
