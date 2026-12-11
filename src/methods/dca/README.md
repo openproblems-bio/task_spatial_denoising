@@ -40,7 +40,7 @@ expression. It does not use the spatial coordinates.
 ## Caveats
 
 - Not spatial. Each observation is denoised from the expression of all observations.
-- Runs on the CPU only (`tensorflow-cpu` 2.4), with as many threads as the job has cores. It takes
+- Runs on the CPU only (TensorFlow 2.4; the image installs only `tensorflow`, because `dca` depends on it and a second `tensorflow-cpu` install overwrites its files and breaks the import), with as many threads as the job has cores. It takes
   about one to four minutes on crops of 1,500 cells.
 - DCA needs TensorFlow 2.4, which runs on Python 3.8 only. The image therefore pins old versions
   of DCA's dependencies (`dca==0.3.4`, `scanpy==1.7.2`, `anndata==0.7.8` and others) in an

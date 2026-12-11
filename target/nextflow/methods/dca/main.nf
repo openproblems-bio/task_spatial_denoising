@@ -3357,7 +3357,7 @@ meta = [
         {
           "type" : "docker",
           "run" : [
-            "uv venv --python 3.8 /opt/dca && uv pip install --python /opt/dca/bin/python \\"dca==0.3.4\\" \\"tensorflow-cpu==2.4.4\\" \\"keras==2.4.3\\" \\"numpy==1.19.5\\" \\"h5py==2.10.0\\" \\"protobuf==3.20.3\\" \\"scanpy==1.7.2\\" \\"anndata==0.7.8\\" \\"pandas==1.2.5\\" \\"scipy==1.6.3\\" \\"numba==0.53.1\\" \\"llvmlite==0.36.0\\" \\"matplotlib==3.3.4\\" \\"six==1.15.0\\" \\"typing-extensions==3.7.4.3\\" \\"pyyaml==5.4.1\\""
+            "uv venv --python 3.8 /opt/dca && uv pip install --python /opt/dca/bin/python \\"dca==0.3.4\\" \\"tensorflow==2.4.4\\" \\"keras==2.4.3\\" \\"numpy==1.19.5\\" \\"h5py==2.10.0\\" \\"protobuf==3.20.3\\" \\"scanpy==1.7.2\\" \\"anndata==0.7.8\\" \\"pandas==1.2.5\\" \\"scipy==1.6.3\\" \\"numba==0.53.1\\" \\"llvmlite==0.36.0\\" \\"matplotlib==3.3.4\\" \\"six==1.15.0\\" \\"typing-extensions==3.7.4.3\\" \\"pyyaml==5.4.1\\""
           ]
         },
         {
@@ -3379,7 +3379,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/dca",
     "viash_version" : "0.9.7",
-    "git_commit" : "def2f6a9a312082108a43a2ee21a24ef1aa97a85",
+    "git_commit" : "7fc6866602413304c566c5b344669f4393445b5e",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

@@ -456,9 +456,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods sanity"
-LABEL org.opencontainers.image.created="2026-12-11T22:04:28Z"
+LABEL org.opencontainers.image.created="2026-12-11T22:19:40Z"
 LABEL org.opencontainers.image.source="https://github.com/jmbreda/Sanity"
-LABEL org.opencontainers.image.revision="def2f6a9a312082108a43a2ee21a24ef1aa97a85"
+LABEL org.opencontainers.image.revision="7fc6866602413304c566c5b344669f4393445b5e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

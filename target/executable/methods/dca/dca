@@ -448,16 +448,16 @@ ENTRYPOINT []
 RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "uv"
 
-RUN uv venv --python 3.8 /opt/dca && uv pip install --python /opt/dca/bin/python "dca==0.3.4" "tensorflow-cpu==2.4.4" "keras==2.4.3" "numpy==1.19.5" "h5py==2.10.0" "protobuf==3.20.3" "scanpy==1.7.2" "anndata==0.7.8" "pandas==1.2.5" "scipy==1.6.3" "numba==0.53.1" "llvmlite==0.36.0" "matplotlib==3.3.4" "six==1.15.0" "typing-extensions==3.7.4.3" "pyyaml==5.4.1"
+RUN uv venv --python 3.8 /opt/dca && uv pip install --python /opt/dca/bin/python "dca==0.3.4" "tensorflow==2.4.4" "keras==2.4.3" "numpy==1.19.5" "h5py==2.10.0" "protobuf==3.20.3" "scanpy==1.7.2" "anndata==0.7.8" "pandas==1.2.5" "scipy==1.6.3" "numba==0.53.1" "llvmlite==0.36.0" "matplotlib==3.3.4" "six==1.15.0" "typing-extensions==3.7.4.3" "pyyaml==5.4.1"
 ENV ANNDATA_AUTO_SHARD_ZARR_V3=1
 ENV OMP_NUM_THREADS=4
 ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods dca"
-LABEL org.opencontainers.image.created="2026-12-11T22:04:29Z"
+LABEL org.opencontainers.image.created="2026-12-11T22:19:40Z"
 LABEL org.opencontainers.image.source="https://github.com/theislab/dca"
-LABEL org.opencontainers.image.revision="def2f6a9a312082108a43a2ee21a24ef1aa97a85"
+LABEL org.opencontainers.image.revision="7fc6866602413304c566c5b344669f4393445b5e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
