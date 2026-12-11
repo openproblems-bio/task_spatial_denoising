@@ -1,5 +1,6 @@
 #!/bin/bash
 # Upload the datasets of the MIST and DenoIST papers made by scripts/create_resources/tenx_visium_mist.py
+# and st_mouse_alzheimer.py
 # (and the other converters named in docs/dataset_provenance.md) to LaminDB, under
 # hackathon/spatial_denoising/, with scripts/upload_dataset.py (checks, then stores). Needs write
 # access to openproblems-bio/openproblems-staging (`lamin login`). Inputs are in $OUT
@@ -21,3 +22,4 @@ up visium_human_breast_idc_cd3 "10X Visium - Human Invasive Ductal Carcinoma, CD
 up visium_human_ovarian_cancer "10X Visium - Human Ovarian Cancer, whole transcriptome (3,493 spots); $T" anndata.zarr
 up visium_human_glioblastoma "10X Visium - Human Glioblastoma, whole transcriptome (3,468 spots); $T" anndata.zarr
 up visium_human_colorectal_cancer_wta "10X Visium - Human Colorectal Cancer, whole transcriptome (3,138 spots); $T" anndata.zarr
+up st_mouse_brain_alzheimer "Spatial Transcriptomics - Mouse Brain, wild type B06_E1 and App NL-G-F N06_D2 at 12 months (1,916 spots, section_id); Chen et al. 2020, GEO GSE152506; used by MIST (Wang et al. 2022)" anndata.zarr

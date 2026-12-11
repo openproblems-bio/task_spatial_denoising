@@ -138,3 +138,9 @@ datasets:
   - id: xenium_mouse_brain_rep1
     uid: 8GgB2WDltDsOEvJ90000  # spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr
     assay: Xenium
+  # Spatial Transcriptomics (ST) mouse brain sections used by MIST: Chen et al. 2020, GEO GSE152506;
+  # scripts/create_resources/st_mouse_alzheimer.py
+  - id: st_mouse_brain_alzheimer
+    uid: GztNAnCEoiAi9ga80000  # sections B06_E1 (wild type) and N06_D2 (App NL-G-F), 12 months
+    assay: Spatial Transcriptomics
+    section_column: section_id

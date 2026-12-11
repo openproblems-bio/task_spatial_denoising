@@ -116,6 +116,21 @@ full-resolution image pixels. `cell_type` is the Space Ranger graph-based cluste
 | `visium_human_colorectal_cancer_wta` | Visium v1, fresh frozen | [Colorectal Cancer: Whole Transcriptome Analysis](https://www.10xgenomics.com/datasets/human-colorectal-cancer-whole-transcriptome-analysis-1-standard-1-2-0) (`1.2.0/Parent_Visium_Human_ColorectalCancer`) | MIST (HCC) | CC BY 4.0 | `eULALB1U8tVXYt9M0000` | 3,138 x 23,233 |
 | `visium_human_breast_dcis_ffpe` | Visium for FFPE (probes) | [Breast Cancer: Ductal Carcinoma In Situ, Invasive Carcinoma (FFPE)](https://www.10xgenomics.com/datasets/human-breast-cancer-ductal-carcinoma-in-situ-invasive-carcinoma-ffpe-1-standard-1-3-0) | MIST (HBCDC) | CC BY 4.0 | `BoLj50EyZ7nTpmz30000` (`spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_visium.py`; spots with < 200 genes, genes in < 50 spots and mitochondrial genes removed) | at most 2,518 spots x 13,311 genes; no labels |
 | `xenium_mouse_brain_rep1` | Xenium (248-gene mouse brain panel), with molecule positions | [Fresh Frozen Mouse Brain Replicate 1](https://www.10xgenomics.com/datasets/fresh-frozen-mouse-brain-replicates-1-standard) | DenoIST (Table 1) | CC BY 4.0 | `8GgB2WDltDsOEvJ90000` (`spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr`, openproblems-bio/datasets `tenx_xenium.py`; whole section, `points/transcripts` in µm with a scale of 4.7059 to the table's pixel coordinates) | 162,033 cells x 248 genes; no labels. The hosted test dataset `mouse_brain_xenium` is a smaller crop of the same section |
+| `st_mouse_brain_alzheimer` (2: `B06_E1`, `N06_D2`) | Spatial Transcriptomics (ST, 100 µm spots) | Chen et al. 2020, *Cell*, [10.1016/j.cell.2020.06.038](https://doi.org/10.1016/j.cell.2020.06.038); GEO [GSE152506](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE152506), `GSE152506_raw_counts.txt.gz`; converted with [`st_mouse_alzheimer.py`](../scripts/create_resources/st_mouse_alzheimer.py): empty values set to 0, coordinates are the array positions times 200 µm | MIST (MouseWT = B06_E1, C57Bl/6J; MouseAD = N06_D2, App NL-G-F; both 12 months) | not stated (GEO) | `GztNAnCEoiAi9ga80000` | 958 + 958 spots x 41,128 genes; no labels |
+
+Not added:
+
+- MIST's melanoma (Thrane et al. 2018) and prostate (Berglund et al. 2018) ST datasets: the paper
+  downloaded them from spatialtranscriptomicsresearch.org, which is offline (the Wayback Machine
+  has only a parked page), and no licence is stated.
+- MIST's DLPFC (spatialLIBD): added separately as `visium_human_dlpfc`.
+- DenoIST's Xenium human breast cancer (Janesick et al. 2023) and MERSCOPE mouse brain: covered by
+  the molecule datasets of resolVI and Proseg. The Xenium human lung fibrosis data (Vannan et al.
+  2025) is the hosted test dataset `vannan2025_lung_xenium`.
+- DenoIST's CosMx mouse brain (Bruker/NanoString FFPE hemisphere): the download is behind a
+  registration form and the page states no licence.
+- The DenoIST reproducibility record (Zenodo 10.5281/zenodo.17595028, CC BY 4.0) holds container
+  images and DenoIST outputs of the lung data, no new input data.
 
 ## 3. How the crops are made
 
