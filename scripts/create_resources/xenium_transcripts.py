@@ -2,37 +2,40 @@
 # requires-python = ">=3.10"
 # dependencies = ["anndata", "h5py", "pandas", "pyarrow", "numpy", "scipy", "openpyxl"]
 # ///
-"""The 10x Xenium human breast cancer section (Janesick et al. 2023), with molecule positions.
+"""10x Xenium sections with molecule positions, as SpatialData stores for the crops.
 
-Source: 10x Genomics, "FFPE Human Breast using the Entire Sample Area" (Xenium preview data,
-Xenium_FFPE_Human_Breast_Cancer_Rep1, CC BY 4.0), the data of Janesick et al., Nat Commun 14,
-8353 (2023), doi:10.1038/s41467-023-43458-x. Files used, from
-https://cf.10xgenomics.com/samples/xenium/1.0.1/Xenium_FFPE_Human_Breast_Cancer_Rep1/:
-
-  Xenium_FFPE_Human_Breast_Cancer_Rep1_cell_feature_matrix.h5  (counts, 313 genes + controls)
-  Xenium_FFPE_Human_Breast_Cancer_Rep1_cells.parquet           (cell centres, µm)
-  Xenium_FFPE_Human_Breast_Cancer_Rep1_transcripts.parquet     (molecules, µm, with their cell)
-
-and the paper's cell types, sheet "Xenium R1 Fig1-5 (supervised)" of
+`--dataset breast`: the human breast cancer section of Janesick et al., Nat Commun 14, 8353 (2023),
+doi:10.1038/s41467-023-43458-x; 10x Genomics preview data "FFPE Human Breast using the Entire
+Sample Area", replicate 1, CC BY 4.0. Files (prefix
+https://cf.10xgenomics.com/samples/xenium/1.0.1/Xenium_FFPE_Human_Breast_Cancer_Rep1/Xenium_FFPE_Human_Breast_Cancer_Rep1),
+saved as `rep1<suffix>`: `_cell_feature_matrix.h5`, `_cells.parquet`, `_transcripts.parquet`; and
+the paper's cell types, sheet "Xenium R1 Fig1-5 (supervised)" of
 https://cdn.10xgenomics.com/raw/upload/v1695234604/Xenium%20Preview%20Data/Cell_Barcode_Type_Matrices.xlsx.
 
+`--dataset lung`: the 10x Genomics preview data "FFPE Human Lung Cancer with Xenium Multimodal Cell
+Segmentation" (Xenium Onboard Analysis 2.0, CC BY 4.0), used in the Proseg paper. Files (prefix
+https://cf.10xgenomics.com/samples/xenium/2.0.0/Xenium_V1_humanLung_Cancer_FFPE/Xenium_V1_humanLung_Cancer_FFPE),
+saved as `lung<suffix>`: `_cell_feature_matrix.h5`, `_cells.parquet`, `_transcripts.parquet`,
+`_analysis.tar.gz` (the 10x graph-based clusters, kept as `obs['cluster_10x']`; no cell types).
+
 Processing:
-* Only the 313 genes ("Gene Expression"); negative control probes, negative control codewords and
-  blank codewords are dropped from the table and from the molecules (their numbers are recorded in
-  the store's attributes, `molecule_stats`).
+* Only the genes ("Gene Expression"); negative control probes, negative control, blank, unassigned
+  and deprecated codewords are dropped from the table and from the molecules (their numbers are
+  recorded in the store's attributes, `molecule_stats`).
 * A square region around the centre of the section with about `--n_cells` cells (default 50,000)
   is kept, to keep the upload small; the benchmark takes a crop of a few thousand cells anyway.
 * Molecules: those with a quality value of at least 20 (as in Xenium's counts), of the kept cells,
   and those in no cell inside the region. Positions are in µm, like the cell centres.
 * The counts recomputed from the molecules are compared with the table (`molecule_stats`).
 
-    uv run scripts/create_resources/xenium_breast_transcripts.py --raw <download dir> --out <out dir>
+    uv run scripts/create_resources/xenium_transcripts.py --dataset breast --raw <download dir> --out <out dir>
 Then upload with scripts/upload_dataset.py (--max_obs 60000).
 """
 
 import argparse
 import json
 import shutil
+import tarfile
 from pathlib import Path
 
 import anndata as ad
@@ -42,18 +45,19 @@ import pandas as pd
 import scipy.sparse as sp
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--raw", required=True, help="directory with rep1_cell_feature_matrix.h5, rep1_cells.parquet, "
-                    "rep1_transcripts.parquet and Cell_Barcode_Type_Matrices.xlsx")
+parser.add_argument("--dataset", required=True, choices=["breast", "lung"])
+parser.add_argument("--raw", required=True, help="directory with the downloaded files (see above)")
 parser.add_argument("--out", required=True)
 parser.add_argument("--n_cells", type=int, default=50_000)
 args = parser.parse_args()
 raw, out = Path(args.raw), Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
-DATASET_ID = "xenium_human_breast_cancer"
+prefix = {"breast": "rep1", "lung": "lung"}[args.dataset]
+DATASET_ID = {"breast": "xenium_human_breast_cancer", "lung": "xenium_human_lung_cancer"}[args.dataset]
 stats = {}
 
 # the table
-with h5py.File(raw / "rep1_cell_feature_matrix.h5", "r") as f:
+with h5py.File(raw / f"{prefix}_cell_feature_matrix.h5", "r") as f:
   m = f["matrix"]
   X = sp.csc_matrix((m["data"][:], m["indices"][:], m["indptr"][:]), shape=tuple(m["shape"][:])).T.tocsr()
   barcodes = m["barcodes"][:].astype(str)
@@ -64,18 +68,26 @@ is_gene = ftype == "Gene Expression"
 for t in np.unique(ftype[~is_gene]):
   stats[f"table_{t.lower().replace(' ', '_')}_counts"] = int(X[:, ftype == t].sum())
 X = X[:, is_gene]
-print(f">> {X.shape[0]} cells x {X.shape[1]} genes, {int(X.sum())} counts", flush=True)
+n_genes = X.shape[1]
+print(f">> {X.shape[0]} cells x {n_genes} genes, {int(X.sum())} counts", flush=True)
 
-cells = pd.read_parquet(raw / "rep1_cells.parquet")
+cells = pd.read_parquet(raw / f"{prefix}_cells.parquet")
 cells["cell_id"] = cells["cell_id"].astype(str)
 cells = cells.set_index("cell_id").reindex(barcodes)
 assert cells["x_centroid"].notna().all()
 xy = cells[["x_centroid", "y_centroid"]].to_numpy(float)
 
-labels = pd.read_excel(raw / "Cell_Barcode_Type_Matrices.xlsx", sheet_name="Xenium R1 Fig1-5 (supervised)")
-labels = labels.astype({"Barcode": str}).set_index("Barcode")["Cluster"].astype(str)
-cell_type = labels.reindex(barcodes)
-print(f">> {cell_type.notna().sum()} of {len(barcodes)} cells with a cell type from the paper", flush=True)
+if args.dataset == "breast":
+  labels = pd.read_excel(raw / "Cell_Barcode_Type_Matrices.xlsx", sheet_name="Xenium R1 Fig1-5 (supervised)")
+  labels = labels.astype({"Barcode": str}).set_index("Barcode")["Cluster"].astype(str)
+  obs = {"cell_type": labels.reindex(barcodes).fillna("Unlabeled").to_numpy()}
+  print(f">> {labels.reindex(barcodes).notna().sum()} of {len(barcodes)} cells with a cell type from the paper", flush=True)
+else:
+  with tarfile.open(raw / f"{prefix}_analysis.tar.gz") as tf:
+    member = next(m for m in tf.getmembers() if m.name.endswith("gene_expression_graphclust/clusters.csv"))
+    clusters = pd.read_csv(tf.extractfile(member)).astype(str).set_index("Barcode")["Cluster"]
+  obs = {"cluster_10x": clusters.reindex(barcodes).fillna("none").to_numpy()}
+  print(f">> {clusters.reindex(barcodes).notna().sum()} of {len(barcodes)} cells with a 10x cluster", flush=True)
 
 # a square region around the centre with about n_cells cells
 centre = np.median(xy, axis=0)
@@ -88,41 +100,52 @@ print(f">> region x {box[0][0]:.0f}-{box[1][0]:.0f}, y {box[0][1]:.0f}-{box[1][1
 
 adata = ad.AnnData(
   X=None, layers={"counts": X[keep].astype(np.int32)},
-  obs=pd.DataFrame({"cell_id": barcodes[keep], "cell_type": cell_type[keep].fillna("Unlabeled").to_numpy()},
+  obs=pd.DataFrame({"cell_id": barcodes[keep], **{k: v[keep] for k, v in obs.items()}},
                    index=[f"cell_{b}" for b in barcodes[keep]]),
   var=pd.DataFrame({"feature_id": fid[is_gene], "feature_name": fname[is_gene]}, index=fname[is_gene]),
   obsm={"spatial": xy[keep]},
 )
-adata.uns.update({
-  "dataset_id": DATASET_ID,
-  "dataset_name": "Xenium human breast cancer",
-  "dataset_url": "https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast",
-  "dataset_reference": "10.1038/s41467-023-43458-x",
-  "dataset_summary": "Xenium (313 genes) FFPE human breast cancer section, with molecule positions (Janesick et al. 2023).",
-  "dataset_description": (
-    "10x Genomics Xenium preview data, FFPE human breast cancer, replicate 1 of block 1 (Janesick et al. 2023, "
-    "Nat Commun; CC BY 4.0). Counts of the 313 genes from the cell_feature_matrix (controls dropped), cell centres "
-    f"in µm, the paper's supervised cell types (Fig. 1-5). A square region of {keep.sum()} cells around the "
-    "centre of the section. points/transcripts holds the molecules (quality value >= 20) of these cells and the "
-    "unassigned molecules in the region, in µm."),
-  "dataset_organism": "homo_sapiens",
-})
+common = (f"points/transcripts holds the molecules (quality value >= 20) of these cells and the unassigned "
+          f"molecules in the region, in µm. A square region of {keep.sum()} cells around the centre of the section.")
+if args.dataset == "breast":
+  adata.uns.update({
+    "dataset_name": "Xenium human breast cancer",
+    "dataset_url": "https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast",
+    "dataset_reference": "10.1038/s41467-023-43458-x",
+    "dataset_summary": f"Xenium ({n_genes} genes) FFPE human breast cancer section, with molecule positions (Janesick et al. 2023).",
+    "dataset_description": (
+      "10x Genomics Xenium preview data, FFPE human breast cancer, replicate 1 of block 1 (Janesick et al. 2023, "
+      f"Nat Commun; CC BY 4.0). Counts of the {n_genes} genes from the cell_feature_matrix (controls dropped), cell "
+      "centres in µm, the paper's supervised cell types (Fig. 1-5). " + common),
+  })
+else:
+  adata.uns.update({
+    "dataset_name": "Xenium human lung cancer",
+    "dataset_url": "https://www.10xgenomics.com/datasets/preview-data-ffpe-human-lung-cancer-with-xenium-multimodal-cell-segmentation-1-standard",
+    "dataset_reference": "10.1038/s41592-025-02697-0",
+    "dataset_summary": f"Xenium ({n_genes} genes) FFPE human lung cancer section with multimodal cell segmentation, with molecule positions.",
+    "dataset_description": (
+      "10x Genomics Xenium preview data, FFPE human lung cancer, Xenium Onboard Analysis 2.0 with the multimodal "
+      "cell segmentation (CC BY 4.0), as used in the Proseg paper (Jones et al. 2025, Nat Methods; the reference). "
+      f"Counts of the {n_genes} genes from the cell_feature_matrix (controls dropped), cell centres in µm, the 10x "
+      "graph-based clusters in obs['cluster_10x'] (no cell types). " + common),
+  })
+adata.uns.update({"dataset_id": DATASET_ID, "dataset_organism": "homo_sapiens"})
 
 # the molecules
-tx = pd.read_parquet(raw / "rep1_transcripts.parquet", columns=["cell_id", "feature_name", "x_location", "y_location", "qv"])
+tx = pd.read_parquet(raw / f"{prefix}_transcripts.parquet", columns=["cell_id", "feature_name", "x_location", "y_location", "qv"])
 tx["feature_name"] = tx["feature_name"].map(lambda b: b.decode() if isinstance(b, bytes) else b).astype("category")
 stats["molecules"] = int(len(tx))
 genes = set(adata.var["feature_name"])
 is_tx_gene = tx["feature_name"].isin(genes).to_numpy()
-fn = tx["feature_name"].astype(str)
-for prefix in ["NegControlProbe", "NegControlCodeword", "BLANK"]:
-  stats[f"molecules_{prefix}"] = int(fn.str.startswith(prefix).sum())
-stats["molecules_other"] = int((~is_tx_gene).sum()) - sum(stats[f"molecules_{p}"] for p in ["NegControlProbe", "NegControlCodeword", "BLANK"])
+# the dropped features, by kind (the part of the name before "_", e.g. NegControlProbe, BLANK, antisense)
+dropped = tx.loc[~is_tx_gene, "feature_name"].astype(str).str.split("_").str[0].value_counts()
+stats["molecules_dropped_features"] = {k: int(v) for k, v in dropped.items()}
 good = tx["qv"].to_numpy() >= 20
 stats["molecules_of_genes_qv_below_20"] = int((is_tx_gene & ~good).sum())
 tx = tx[is_tx_gene & good]
 tx["cell_id"] = tx["cell_id"].astype(str)
-tx.loc[tx["cell_id"] == "-1", "cell_id"] = ""
+tx.loc[tx["cell_id"].isin(["-1", "UNASSIGNED"]), "cell_id"] = ""
 print(f">> {stats['molecules']} molecules, {len(tx)} of the genes with qv >= 20", flush=True)
 
 # match with the table (all cells of the section)
