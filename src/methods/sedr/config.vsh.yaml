@@ -1,0 +1,65 @@
+__merge__: ../../api/comp_method.yaml
+name: sedr
+label: SEDR
+summary: "Masked graph autoencoder over the spatial neighbour graph (SEDR's imputation mode); the decoder's reconstruction is the denoised expression."
+description: |
+  SEDR (spatially embedded deep representation) learns a latent representation of each observation
+  by combining a masked autoencoder of its expression with a variational graph autoencoder over the
+  spatial neighbour graph, refined with a deep embedded clustering loss. In its imputation mode
+  (`mode="imputation"`), the decoder reconstructs every input gene from the combined embedding, and
+  this reconstruction is the denoised value: brought back from SEDR's scaled CP1M input to counts,
+  with each observation keeping its training library size. SEDR's imputation tutorial uses the
+  2,000 most variable genes; here it uses all genes by default, so that every gene is denoised.
+references:
+  doi: 10.1186/s13073-024-01283-x
+links:
+  documentation: https://sedr.readthedocs.io
+  repository: https://github.com/JinmiaoChenLab/SEDR
+info:
+  preferred_normalization: counts
+  # the component tests run without a GPU
+  test_arguments:
+    n_epochs: 20
+    use_dec: false
+arguments:
+  - name: "--k_neighbors"
+    type: integer
+    default: 12
+    description: Number of nearest spatial neighbours in the graph (SEDR's imputation tutorial uses 12).
+  - name: "--n_top_genes"
+    type: integer
+    description: |
+      Only train on the most highly variable genes, as in SEDR's imputation tutorial (2,000); the
+      other genes keep their observed counts. By default, all genes are used.
+  - name: "--use_dec"
+    type: boolean
+    default: true
+    description: |
+      Train with the deep embedded clustering loss after the first stage (`train_with_dec`), as in
+      SEDR's tutorials. If false, only the first stage (`train_without_dec`) is run.
+  - name: "--n_epochs"
+    type: integer
+    default: 200
+    description: |
+      Number of training epochs of the last stage (SEDR's default, 200). With `use_dec`, the first
+      stage always runs SEDR's default of 200 epochs.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_pytorch_nvidia:1
+    setup:
+      - type: python
+        pypi: [scanpy, scikit-learn, tqdm]
+      # SEDR is not on PyPI; its setup.py lists no dependencies (rpy2 is only needed for mclust
+      # clustering, which is not used)
+      - type: docker
+        run:
+          - curl -fsSL https://codeload.github.com/JinmiaoChenLab/SEDR/tar.gz/ef4836059a4ea49be3bf7c67008a44ffc16a2a0e | tar xz -C /opt &&
+            pip install --no-deps /opt/SEDR-ef4836059a4ea49be3bf7c67008a44ffc16a2a0e
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, midmem, lowcpu, gpu]

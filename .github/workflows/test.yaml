@@ -17,3 +17,13 @@ concurrency:
 jobs:
   test:
     uses: edaro/viash-actions/.github/workflows/test.yaml@v7
+
+  # full_paramsets.yaml must list every variant of every method (full runs replace the variants of
+  # the methods it lists) and only arguments the methods have
+  paramsets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Check the parameter sets
+        run: uv run scripts/run_benchmark/check_paramsets.py

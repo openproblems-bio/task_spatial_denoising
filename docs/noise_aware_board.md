@@ -79,7 +79,17 @@ technical. Nothing in the replicates tells the two apart, so f has to come from 
   - Even with as few as 10 control features, the background per gene is under 0.5% of the mean
     count. It is Poisson-like additive noise, already covered by the Poisson term, and it says
     nothing about multiplicative (capture-efficiency) over-dispersion.
-  - So it cannot set f. The CosMx negative probes were not analysed.
+  - CosMx is different. On slide 1 of the colorectal atlas (whole transcriptome, 432,221 cells,
+    `targets.hdf5`), the 50 negative probes give 1.08 counts per cell: 0.022 per probe and cell.
+    For comparison:
+    - the mean count of a gene is 0.042 per cell (median gene 0.031);
+    - the mean of the 2,000 most-detected genes, the benchmark's selection, is 0.145.
+  - So background is about 15% of a typical benchmark gene's count, and 24% of all genes have a
+    mean below one probe's background. It is technical, but it is an additive bias with
+    Poisson-like variance. It is part of every held-out count, so a method that removes it is
+    penalised by the held-out truth. It is not over-dispersion and still cannot set f.
+  - For CosMx, the measured floor could instead be used to report how much of a method's removal
+    is background. That is not done here.
 
 ## Validation
 
