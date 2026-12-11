@@ -30,6 +30,14 @@ LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored wi
 - An experimental board against a known true expression (STpuppeteer simulations, not part of
   these boards) is in [simulated_truth/](simulated_truth/README.md).
 
+**Licence unclear.** Some datasets on these boards have no stated open licence at the source, or
+only on a re-hosted copy: Visium HD (SPAC-seq), Stereo-seq olfactory bulb, Spatial Transcriptomics
+mouse brain, STARmap, Slide-seqV2 hippocampus, and from before 11 December the Vannan lung and
+SpatialSimBench test datasets, the Stereo-seq mouse embryo, and the Zenodo 12785822 datasets under
+Single Cell Portal terms or with no stated licence. The full table is in
+[docs/dataset_provenance.md](../../docs/dataset_provenance.md#licence-unclear); whether they stay is
+for the user to decide.
+
 **Reduced settings, so that the run fits in one evening on one machine.** These make the
 benchmark weaker than one at full size; rankings may change at full size.
 - Every dataset is cut to 500 neighbouring cells (`N_OBS_LIMIT=500`; the crops in LaminDB are

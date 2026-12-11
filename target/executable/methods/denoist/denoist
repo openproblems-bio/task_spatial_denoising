@@ -463,9 +463,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods denoist"
-LABEL org.opencontainers.image.created="2026-12-11T11:25:28Z"
+LABEL org.opencontainers.image.created="2026-12-11T11:27:56Z"
 LABEL org.opencontainers.image.source="https://github.com/aaronkwc/DenoIST"
-LABEL org.opencontainers.image.revision="7c051b930bfcef4c38d052b05e611502a0083bfd"
+LABEL org.opencontainers.image.revision="5db77dad5efa83d058dabd29072a714419832594"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
