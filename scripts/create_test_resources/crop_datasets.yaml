@@ -142,6 +142,15 @@ datasets:
   - id: xenium_mouse_brain_rep1
     uid: 8GgB2WDltDsOEvJ90000  # spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr
     assay: Xenium
+  # replicates 2 and 3 of the same 10x example dataset (CC BY 4.0), as loaded by openproblems-bio/datasets;
+  # with rep1 and xenium_mouse_brain_coronal (same 248-gene panel) they form the replicate group
+  # xenium_mouse_brain
+  - id: xenium_mouse_brain_rep2
+    uid: QpmnOKmJhMKKrAoT0000  # spatial/tenx_xenium/xenium/mouse_brain_rep2/dataset.spatialdata.zarr
+    assay: Xenium
+  - id: xenium_mouse_brain_rep3
+    uid: Tep8GBCt3VloV3u70000  # spatial/tenx_xenium/xenium/mouse_brain_rep3/dataset.spatialdata.zarr
+    assay: Xenium
   # Spatial Transcriptomics (ST) mouse brain sections used by MIST: Chen et al. 2020, GEO GSE152506;
   # scripts/create_resources/st_mouse_alzheimer.py
   - id: st_mouse_brain_alzheimer
@@ -173,6 +182,22 @@ datasets:
     uid: 8HPjGWS0pxD8Y9JS0000
     assay: Xenium
     label_column: cluster_10x
+  - id: xenium_human_lung_fibrosis
+    # hackathon/spatial_denoising/xenium_human_lung_fibrosis.spatialdata.zarr: 4 samples of Vannan et al.
+    # 2025 (GEO GSE250346; VUHD069, VUHD095 unaffected, VUILD91MA, VUILD102MA IPF), up to 14,000 cells each,
+    # with molecule positions (scripts/create_resources/xenium_sections.py --dataset lung_fibrosis)
+    uid: G6qDYtNjhQmBn4M40000
+    assay: Xenium
+    section_column: section_id
+    label_column: cluster_10x
+  - id: xenium_human_renal_cancer
+    # hackathon/spatial_denoising/xenium_human_renal_cancer.spatialdata.zarr: the clear-cell renal cell
+    # carcinoma Xenium data of the Proseg paper (figshare 10.6084/m9.figshare.29886158), one region of each
+    # of 4 patients, 14,000 cells each, with molecule positions and the original Xenium segmentation
+    # (scripts/create_resources/xenium_sections.py --dataset renal_cancer)
+    uid: EqiyBBIPi2B1pMyd0000
+    assay: Xenium
+    section_column: section_id
   # STpuppeteer simulations on the Xenium kidney crop, with known leakage (0 to 40% of each cell's
   # molecules counted in a neighbour) and the true expression in layers['true_mu'], kept in the crop
   # for scripts/run_benchmark/score_simulated_truth.py (scripts/create_resources/stpuppeteer_leakage_truth.py)
@@ -194,6 +219,47 @@ datasets:
     extra_layers: [true_mu]
   - id: stpuppeteer_kidney_leak40_seed1
     uid: Olcacdbun2px0sTj0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  # seeds 2 and 3 of the same simulations (replicates of seed 1, for the noise-aware board)
+  - id: stpuppeteer_kidney_leak00_seed2
+    uid: ZuSf1oOAMB1nCRSu0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak05_seed2
+    uid: adYmr2vbq8unM89x0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak10_seed2
+    uid: yTWIgbwH3jxnqbf00000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak20_seed2
+    uid: 4jKUsr3haU5I4qdZ0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak40_seed2
+    uid: G26OqraJV15GMqBk0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak00_seed3
+    uid: 7Gy9DhZy5wV4Hp010000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak05_seed3
+    uid: TIY5QPINlqyX2p870000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak10_seed3
+    uid: siSDYKbMnGABfvym0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak20_seed3
+    uid: f2KqckC0Su5Omwaw0000
+    assay: STpuppeteer simulation
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak40_seed3
+    uid: HKBonjK63f9yhUP90000
     assay: STpuppeteer simulation
     extra_layers: [true_mu]
   # Visium HD (SPAC-seq mouse lung metastasis CRISPR screen, 3 mice; segmented cells, 2,000 genes),

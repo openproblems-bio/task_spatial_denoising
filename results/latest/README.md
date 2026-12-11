@@ -30,13 +30,14 @@ LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored wi
 - An experimental board against a known true expression (STpuppeteer simulations, not part of
   these boards) is in [simulated_truth/](simulated_truth/README.md).
 
-**Licence unclear.** Some datasets on these boards have no stated open licence at the source, or
-only on a re-hosted copy: Visium HD (SPAC-seq), Stereo-seq olfactory bulb, Spatial Transcriptomics
-mouse brain, STARmap, Slide-seqV2 hippocampus, and from before 11 December the Vannan lung and
+**Datasets without a stated open licence.** Publicly available datasets are included even when
+their source states no licence: they can be downloaded without a login, registration or
+click-through terms, and [docs/dataset_provenance.md](../../docs/dataset_provenance.md) records each
+one's download location and processing script. These are Visium HD (SPAC-seq), Stereo-seq olfactory
+bulb, Spatial Transcriptomics mouse brain, STARmap, Slide-seqV2 hippocampus, the Vannan lung and
 SpatialSimBench test datasets, the Stereo-seq mouse embryo, and the Zenodo 12785822 datasets under
-Single Cell Portal terms or with no stated licence. The full table is in
-[docs/dataset_provenance.md](../../docs/dataset_provenance.md#licence-unclear); whether they stay is
-for the user to decide.
+Single Cell Portal terms or with no stated licence. Their licence status is listed in
+[the table](../../docs/dataset_provenance.md#datasets-without-a-stated-open-licence).
 
 **Reduced settings, so that the run fits in one evening on one machine.** These make the
 benchmark weaker than one at full size; rankings may change at full size.
@@ -80,6 +81,33 @@ Before the methods saw them, 20% of each cell's training molecules were moved to
 were split off before that, so they are free of the simulated spillover.
 
 ![Spillover leaderboard](leaderboard_spillover.png)
+
+## Boards on subsets of the datasets
+
+The same scores, averaged over a subset of the datasets (scaling is per dataset, so a dataset's
+scores do not change). Each subset has both boards and both scalings, e.g.
+`leaderboard_reconstruction_imaging.png` and `leaderboard_spillover_imaging_from_baseline.png`.
+
+| Subset | Datasets | Board files |
+|---|---|---|
+| Imaging-based assays (Xenium, Xenium Prime 5K, CosMx, MERFISH, seqFISH, STARmap) | 21 (42 with spillover) | `leaderboard_*_imaging*` |
+| Sequencing-based assays (Visium, Visium CytAssist, Visium HD, Slide-seqV2, Slide-tags, Stereo-seq, DBiT-seq, Spatial Transcriptomics) | 58 (116) | `leaderboard_*_sequencing*` |
+| Imaging datasets with molecule positions, the input of DenoIST and Proseg (7 Xenium, 5 CosMx) | 12 (24) | `leaderboard_*_molecules*` |
+
+The Stereo-seq olfactory bulb also has molecule positions but is sequencing-based, so it is in the
+sequencing subset only. Overall scores (reconstruction):
+
+| Subset | Top methods | No denoising | DenoIST (molecules / centroids) | Proseg |
+|---|---|---|---|---|
+| Imaging | SAVER 0.59, scVI 0.57, truncated SVD 0.55, MAGIC 0.55 | 0.51 | 0.39 / 0.48 | 0.49 |
+| Sequencing | SAVER 0.61, MAGIC 0.55, biPCA 0.55, ALRA without rescaling 0.54 | 0.54 | 0.54 / 0.54 | 0.54 |
+| With molecule positions | SAVER 0.58, scVI 0.57, MAGIC 0.54, biPCA 0.54 | 0.51 | 0.32 / 0.48 | 0.47 |
+
+On the datasets with molecule positions, where DenoIST and Proseg use them, both score below no
+denoising: DenoIST removes 13-38% of the counts, which costs it on MCV, and neither gains on the
+marker metrics against the held-out counts (which contain the same real segmentation spillover).
+
+![Reconstruction, imaging datasets with molecule positions](leaderboard_reconstruction_molecules.png)
 
 ## How to read them
 
@@ -129,6 +157,7 @@ comparison. A darker box is faster or smaller.
 | `leaderboard_*_from_baseline.png`, `.svg` | the same with marks starting at no denoising |
 | `leaderboard_*.tsv` | the scaled scores, runtime (s) and peak memory (GB) in the figures |
 | `runtime_memory.tsv` | runtime and peak memory per board and method: mean and maximum over datasets |
+| `*_imaging*`, `*_sequencing*`, `*_molecules*` | the boards, tables and `runtime_memory_<subset>.tsv` on the subsets |
 | `scaled_scores.tsv` | every scaled score (dataset, board, method, metric) |
 | `raw_scores.tsv` | every raw distance before scaling |
 
@@ -140,7 +169,9 @@ the predictions in Nextflow's `work/` directory):
 `run_test_local.sh` writes the trace to `<publish dir>/trace.txt`. Without `--trace`, the script
 uses `<repository>/trace.txt` and `<repository>/temp/results/*/trace.txt` if they exist, and leaves
 out the resource columns if there is none. `--plot-only` redraws the figures from an existing
-`scaled_scores.tsv` in the output directory, without scoring again.
+`scaled_scores.tsv` in the output directory, without scoring again; with `--subset imaging`,
+`sequencing` or `molecules` it draws the boards on that subset (molecule positions are looked up in
+the run directories' `temp/test_benchmark/<dataset>/train.anndata.zarr`).
 
 The previous leaderboard, on 43 datasets with the earlier scoring, is in
 [`results/2026-12-09_43_datasets`](../2026-12-09_43_datasets/README.md). The boards of the big run alone
