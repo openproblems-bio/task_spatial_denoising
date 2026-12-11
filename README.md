@@ -51,6 +51,7 @@ Every method, metric and control has a README next to its `config.vsh.yaml`.
 | [STAGATE](src/methods/stagate/README.md) | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
 | [spARC](src/methods/sparc/README.md) | MAGIC-style diffusion over a spatial graph (spatial neighbours that are also expression neighbours) and then over an expression graph |
 | [SEDR](src/methods/sedr/README.md) | masked autoencoder combined with a variational graph autoencoder over the spatial neighbour graph (SEDR's imputation mode); its reconstruction is the denoised expression |
+| [SpotClean](src/methods/spotclean/README.md) | removes spot swapping (molecules that bleed between Visium spots) by EM under SpotClean's Poisson model. Only on Visium spot grids, which it recovers from the coordinates; on other data it returns the training counts. The crops have no tissue-free spots, so its contamination parameters are fixed to SpotClean's estimates on its example slide instead of estimated |
 | [Spatial kNN smoothing](src/methods/spatial_knn_smoothing/README.md) | baseline: averages each cell with its k nearest spatial neighbours |
 | [Cell-type-aware spatial smoothing](src/methods/celltype_spatial_smoothing/README.md) | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
 | [Expression kNN smoothing](src/methods/expression_knn_smoothing/README.md) | baseline: averages each cell with its k nearest neighbours in expression space |

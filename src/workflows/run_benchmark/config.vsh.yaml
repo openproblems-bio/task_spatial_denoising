@@ -160,6 +160,7 @@ dependencies:
   - name: methods/sparc
   - name: methods/decontx
   - name: methods/sedr
+  - name: methods/spotclean
   - name: metrics/mcv
   - name: metrics/mcv_spatial_knn
   - name: metrics/spatial_contrast

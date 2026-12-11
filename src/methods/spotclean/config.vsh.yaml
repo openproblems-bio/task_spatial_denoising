@@ -37,8 +37,9 @@ arguments:
     type: double
     default: 5
     description: |
-      Radius, in spot spacings, within which 95% of the kernel bleeding falls (Gaussian kernel with
-      a standard deviation of half the radius). Default: SpotClean's estimate on its example slide.
+      Radius within which 95% of the kernel bleeding falls, in Visium array columns (half a spot
+      spacing), as SpotClean computes it: the Gaussian kernel has a standard deviation of half the
+      radius. Default: SpotClean's estimate on its example slide.
   - name: "--maxit"
     type: integer
     default: 30
