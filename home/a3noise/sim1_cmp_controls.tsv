@@ -1,0 +1,281 @@
+f	dataset	board	metric	order_ok	heldout_r	nodenoise_r
+0	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_poisson	True		
+0	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_knn15	True		
+0	stpuppeteer_kidney_leak00_seed1	reconstruction	spatial_contrast	True	4.0720424396820265	0.4656786865203614
+0	stpuppeteer_kidney_leak00_seed1	reconstruction	within_type_contrast	True	5.059267858187402	0.42279326427924924
+0	stpuppeteer_kidney_leak00_seed1	reconstruction	marker_leakage	True		
+0	stpuppeteer_kidney_leak00_seed1	reconstruction	own_marker_retention	True		
+0	stpuppeteer_kidney_leak00_seed1	reconstruction	cell_geometry	True	2.6349518475975473	0.7526637738169619
+0	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_poisson	True		
+0	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_knn15	True		
+0	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	spatial_contrast	True	2.982040795897332	0.4387460998653459
+0	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	within_type_contrast	True	3.649744808411673	0.41028153050226496
+0	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	marker_leakage	True		
+0	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	own_marker_retention	True		
+0	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	cell_geometry	True	1.6089108587684897	0.6186112167935806
+0	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_poisson	True		
+0	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_knn15	True		
+0	stpuppeteer_kidney_leak05_seed1	reconstruction	spatial_contrast	True	3.932366342034238	0.4972803448273156
+0	stpuppeteer_kidney_leak05_seed1	reconstruction	within_type_contrast	True	4.591071892796537	0.4752638890367381
+0	stpuppeteer_kidney_leak05_seed1	reconstruction	marker_leakage	True		
+0	stpuppeteer_kidney_leak05_seed1	reconstruction	own_marker_retention	True		
+0	stpuppeteer_kidney_leak05_seed1	reconstruction	cell_geometry	True	2.9405874313783005	0.8755976191371394
+0	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_poisson	True		
+0	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_knn15	True		
+0	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	spatial_contrast	True	2.8587002548899023	0.4813742328340142
+0	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	within_type_contrast	True	3.326254951513398	0.48765036175227044
+0	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	marker_leakage	True		
+0	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	own_marker_retention	True		
+0	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	cell_geometry	True	1.6784167450796814	0.6833478136500322
+0	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_poisson	True		
+0	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_knn15	True		
+0	stpuppeteer_kidney_leak10_seed1	reconstruction	spatial_contrast	True	3.8821717958019213	0.425673769563142
+0	stpuppeteer_kidney_leak10_seed1	reconstruction	within_type_contrast	True	4.655237171158199	0.38725930326102115
+0	stpuppeteer_kidney_leak10_seed1	reconstruction	marker_leakage	True		
+0	stpuppeteer_kidney_leak10_seed1	reconstruction	own_marker_retention	True		
+0	stpuppeteer_kidney_leak10_seed1	reconstruction	cell_geometry	True	3.0711748836602464	0.77737078342896
+0	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_poisson	True		
+0	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_knn15	True		
+0	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	spatial_contrast	True	3.034058099108332	0.43621114317175186
+0	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	within_type_contrast	True	3.7769782776988743	0.4499370338810857
+0	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	marker_leakage	True		
+0	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	own_marker_retention	True		
+0	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	cell_geometry	True	1.6814555141803553	0.6148931537826323
+0	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_poisson	True		
+0	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_knn15	True		
+0	stpuppeteer_kidney_leak20_seed1	reconstruction	spatial_contrast	True	5.109547806265828	0.5324389079507432
+0	stpuppeteer_kidney_leak20_seed1	reconstruction	within_type_contrast	True	6.7927109712167955	0.520292371660651
+0	stpuppeteer_kidney_leak20_seed1	reconstruction	marker_leakage	True		
+0	stpuppeteer_kidney_leak20_seed1	reconstruction	own_marker_retention	True		
+0	stpuppeteer_kidney_leak20_seed1	reconstruction	cell_geometry	True	2.9325271024045705	0.7982763582887957
+0	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_poisson	True		
+0	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_knn15	True		
+0	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	spatial_contrast	True	3.826647307765396	0.5082999376786036
+0	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	within_type_contrast	True	5.043515854083505	0.5439657991660373
+0	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	marker_leakage	True		
+0	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	own_marker_retention	True		
+0	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	cell_geometry	True	1.6840939543701545	0.6461200691572896
+0	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_poisson	True		
+0	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_knn15	True		
+0	stpuppeteer_kidney_leak40_seed1	reconstruction	spatial_contrast	True	4.52304876996389	0.4368435877284426
+0	stpuppeteer_kidney_leak40_seed1	reconstruction	within_type_contrast	True	4.868730283472548	0.39328091716364816
+0	stpuppeteer_kidney_leak40_seed1	reconstruction	marker_leakage	True		
+0	stpuppeteer_kidney_leak40_seed1	reconstruction	own_marker_retention	True		
+0	stpuppeteer_kidney_leak40_seed1	reconstruction	cell_geometry	True	3.2272492594970004	0.8533761876661309
+0	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_poisson	True		
+0	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_knn15	True		
+0	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	spatial_contrast	True	3.3214530193880663	0.42739329300789897
+0	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	within_type_contrast	True	3.611439235065483	0.40420310405541277
+0	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	marker_leakage	True		
+0	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	own_marker_retention	True		
+0	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	cell_geometry	True	1.761096788733558	0.6432386499240873
+0.25	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak00_seed1	reconstruction	spatial_contrast	True	5.369471797415129	0.6140526801885821
+0.25	stpuppeteer_kidney_leak00_seed1	reconstruction	within_type_contrast	True	8.68017657608957	0.7253856273267212
+0.25	stpuppeteer_kidney_leak00_seed1	reconstruction	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak00_seed1	reconstruction	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak00_seed1	reconstruction	cell_geometry	True	2.696405501169728	0.7702177715701468
+0.25	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	spatial_contrast	True	3.773304458758111	0.5551643080008482
+0.25	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	within_type_contrast	True	5.7092628175390905	0.6417996900553163
+0.25	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	cell_geometry	True	1.6339832239433105	0.6282513073207592
+0.25	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak05_seed1	reconstruction	spatial_contrast	True	5.377398168617079	0.6800166065352804
+0.25	stpuppeteer_kidney_leak05_seed1	reconstruction	within_type_contrast	True	8.401850694834595	0.8697524956205411
+0.25	stpuppeteer_kidney_leak05_seed1	reconstruction	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak05_seed1	reconstruction	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak05_seed1	reconstruction	cell_geometry	True	3.0185336734035775	0.8988071123185851
+0.25	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	spatial_contrast	True	3.6403250070258983	0.6129913951370386
+0.25	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	within_type_contrast	True	4.904440975333185	0.7190225796509431
+0.25	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	cell_geometry	True	1.7105576286105384	0.6964335997362219
+0.25	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak10_seed1	reconstruction	spatial_contrast	True	5.671965553748515	0.6219217193601017
+0.25	stpuppeteer_kidney_leak10_seed1	reconstruction	within_type_contrast	True	9.311733927598691	0.7746233887492167
+0.25	stpuppeteer_kidney_leak10_seed1	reconstruction	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak10_seed1	reconstruction	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak10_seed1	reconstruction	cell_geometry	True	3.128051638038868	0.7917673348417245
+0.25	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	spatial_contrast	True	4.217226516609688	0.6063170643848812
+0.25	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	within_type_contrast	True	7.1129892120084275	0.8473433080025752
+0.25	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	cell_geometry	True	1.7063034248530047	0.6239798111634327
+0.25	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak20_seed1	reconstruction	spatial_contrast	True	9.55774957496967	0.9959624489515492
+0.25	stpuppeteer_kidney_leak20_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+0.25	stpuppeteer_kidney_leak20_seed1	reconstruction	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak20_seed1	reconstruction	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak20_seed1	reconstruction	cell_geometry	True	2.9681982359577206	0.8079865575791939
+0.25	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	spatial_contrast	True	5.530558532173808	0.7346333045972377
+0.25	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	within_type_contrast	True	17.256176972429046	1.861156060361721
+0.25	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	cell_geometry	True	1.7022440967568395	0.653083559064529
+0.25	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak40_seed1	reconstruction	spatial_contrast	True	7.701070014685051	0.7437821756208491
+0.25	stpuppeteer_kidney_leak40_seed1	reconstruction	within_type_contrast	True	10.021572828060759	0.8095115407442457
+0.25	stpuppeteer_kidney_leak40_seed1	reconstruction	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak40_seed1	reconstruction	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak40_seed1	reconstruction	cell_geometry	True	3.3533407984341954	0.8867183649022177
+0.25	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_poisson	True		
+0.25	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_knn15	True		
+0.25	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	spatial_contrast	True	4.570795035024196	0.5881543801101415
+0.25	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	within_type_contrast	True	5.529205301251352	0.6188452304625073
+0.25	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	marker_leakage	True		
+0.25	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	own_marker_retention	True		
+0.25	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	cell_geometry	True	1.7899053796975517	0.6537609558396074
+0.5	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak00_seed1	reconstruction	spatial_contrast	True	10.505290463398927	1.2013847932519337
+0.5	stpuppeteer_kidney_leak00_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak00_seed1	reconstruction	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak00_seed1	reconstruction	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak00_seed1	reconstruction	cell_geometry	True	2.7454003283304775	0.7842129538889213
+0.5	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	spatial_contrast	True	5.974285533892216	0.8789935003851669
+0.5	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	cell_geometry	True	1.6550219874942909	0.6363405156502165
+0.5	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak05_seed1	reconstruction	spatial_contrast	True	14.91294549571629	1.8858656680151675
+0.5	stpuppeteer_kidney_leak05_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak05_seed1	reconstruction	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak05_seed1	reconstruction	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak05_seed1	reconstruction	cell_geometry	True	3.081686550758885	0.9176116914526423
+0.5	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	spatial_contrast	True	5.917839529777154	0.996500230763436
+0.5	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	cell_geometry	True	1.737127127488548	0.7072510615026694
+0.5	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak10_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak10_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak10_seed1	reconstruction	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak10_seed1	reconstruction	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak10_seed1	reconstruction	cell_geometry	True	3.1708384395728646	0.802597460343813
+0.5	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	spatial_contrast	True	16.171769700519114	2.3250399029098707
+0.5	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	cell_geometry	True	1.7261499386621042	0.6312375027079018
+0.5	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak20_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak20_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak20_seed1	reconstruction	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak20_seed1	reconstruction	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak20_seed1	reconstruction	cell_geometry	True	2.995970559648669	0.8155465864017916
+0.5	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	spatial_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	cell_geometry	True	1.717544071141955	0.6589535525302517
+0.5	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak40_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak40_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak40_seed1	reconstruction	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak40_seed1	reconstruction	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak40_seed1	reconstruction	cell_geometry	True	3.4415026807694478	0.9100308657334841
+0.5	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_poisson	True		
+0.5	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_knn15	True		
+0.5	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	spatial_contrast	True	14.023888705835382	1.8045463656347391
+0.5	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+0.5	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	marker_leakage	True		
+0.5	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	own_marker_retention	True		
+0.5	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	cell_geometry	True	1.811025749181676	0.6614751473819335
+1	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_poisson	True		
+1	stpuppeteer_kidney_leak00_seed1	reconstruction	mcv_knn15	True		
+1	stpuppeteer_kidney_leak00_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak00_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak00_seed1	reconstruction	marker_leakage	True		
+1	stpuppeteer_kidney_leak00_seed1	reconstruction	own_marker_retention	True		
+1	stpuppeteer_kidney_leak00_seed1	reconstruction	cell_geometry	True	2.7970591588952187	0.7989690984459008
+1	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_poisson	True		
+1	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	mcv_knn15	True		
+1	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	marker_leakage	True		
+1	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	own_marker_retention	True		
+1	stpuppeteer_kidney_leak00_seed1_spillover20	spillover	cell_geometry	True	1.6829509964108398	0.6470789590484601
+1	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_poisson	True		
+1	stpuppeteer_kidney_leak05_seed1	reconstruction	mcv_knn15	True		
+1	stpuppeteer_kidney_leak05_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak05_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak05_seed1	reconstruction	marker_leakage	True		
+1	stpuppeteer_kidney_leak05_seed1	reconstruction	own_marker_retention	True		
+1	stpuppeteer_kidney_leak05_seed1	reconstruction	cell_geometry	True	3.1508868580188714	0.938216970395837
+1	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_poisson	True		
+1	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	mcv_knn15	True		
+1	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	marker_leakage	True		
+1	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	own_marker_retention	True		
+1	stpuppeteer_kidney_leak05_seed1_spillover20	spillover	cell_geometry	True	1.7700960705405118	0.7206739823707774
+1	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_poisson	True		
+1	stpuppeteer_kidney_leak10_seed1	reconstruction	mcv_knn15	True		
+1	stpuppeteer_kidney_leak10_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak10_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak10_seed1	reconstruction	marker_leakage	True		
+1	stpuppeteer_kidney_leak10_seed1	reconstruction	own_marker_retention	True		
+1	stpuppeteer_kidney_leak10_seed1	reconstruction	cell_geometry	True	3.207098527088114	0.8117755546258741
+1	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_poisson	True		
+1	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	mcv_knn15	True		
+1	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	marker_leakage	True		
+1	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	own_marker_retention	True		
+1	stpuppeteer_kidney_leak10_seed1_spillover20	spillover	cell_geometry	True	1.7486589185657346	0.6394688341494119
+1	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_poisson	True		
+1	stpuppeteer_kidney_leak20_seed1	reconstruction	mcv_knn15	True		
+1	stpuppeteer_kidney_leak20_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak20_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak20_seed1	reconstruction	marker_leakage	True		
+1	stpuppeteer_kidney_leak20_seed1	reconstruction	own_marker_retention	True		
+1	stpuppeteer_kidney_leak20_seed1	reconstruction	cell_geometry	True	3.0251464206190413	0.8234886784036941
+1	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_poisson	True		
+1	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	mcv_knn15	True		
+1	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	marker_leakage	True		
+1	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	own_marker_retention	True		
+1	stpuppeteer_kidney_leak20_seed1_spillover20	spillover	cell_geometry	True	1.7386207964152673	0.6670398562402456
+1	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_poisson	True		
+1	stpuppeteer_kidney_leak40_seed1	reconstruction	mcv_knn15	True		
+1	stpuppeteer_kidney_leak40_seed1	reconstruction	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak40_seed1	reconstruction	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak40_seed1	reconstruction	marker_leakage	True		
+1	stpuppeteer_kidney_leak40_seed1	reconstruction	own_marker_retention	True		
+1	stpuppeteer_kidney_leak40_seed1	reconstruction	cell_geometry	True	3.466950169886028	0.9167599032207738
+1	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_poisson	True		
+1	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	mcv_knn15	True		
+1	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	spatial_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	within_type_contrast	False	0.0	0.0
+1	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	marker_leakage	True		
+1	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	own_marker_retention	True		
+1	stpuppeteer_kidney_leak40_seed1_spillover20	spillover	cell_geometry	True	1.8269824731723607	0.667303323131638

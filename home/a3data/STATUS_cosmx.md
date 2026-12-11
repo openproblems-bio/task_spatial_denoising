@@ -1,0 +1,15 @@
+# STATUS a3_cosmx (agent: CosMx/MERSCOPE/public-download recheck)
+- 2026-12-11T15:50:27Z started; clone ~/work/a3_cosmx
+- 2026-12-11T15:56:11Z decisions so far:
+  - CosMx NSCLC: SKIP (registration form). Product page lists the files, but each resource page (e.g. https://brukerspatialbiology.com/resources/smi-ffpe-dataset-lung6-data/) hides the S3 link until a Marketo form is completed ("Please complete this form to access the requested resource").
+  - CosMx human liver: ADD. https://brukerspatialbiology.com/products/cosmx-spatial-molecular-imager/ffpe-dataset/human-liver-rna-ffpe-dataset/ has an ungated "All Data Files" button opening https://smi-public.objects.liquidweb.services/NormalLiverFiles.zip (375 GB) and LiverCancerFiles.zip (502 GB); plain curl works, range requests supported, so only the per-FOV molecule tables are read. (The per-file resource pages, Seurat/TileDB, are form-gated: not used.)
+  - Vizgen MERSCOPE FFPE showcase (gs://vz-ffpe-showcase) and mouse brain receptor map (gs://public-datasets-vizgen-merfish): SKIP (login). Anonymous list and get return 401/403 ("Anonymous caller does not have storage.objects.get"); the Vizgen pages link only to console.cloud.google.com (Google sign-in).
+  - DenoIST CosMx mouse brain: SKIP (registration form). All files on https://brukerspatialbiology.com/products/cosmx-spatial-molecular-imager/ffpe-dataset/cosmx-smi-mouse-brain-ffpe-dataset/ go through form-gated resource pages.
+  - MIST ST melanoma (Thrane 2018): ADD from Zenodo 10.5281/zenodo.8215682 (CC BY 4.0, plain download).
+  - MIST ST prostate (Berglund 2018): SKIP (offline, no mirror found on Zenodo/GitHub/figshare searches).
+  - resolVI MERFISH colitis (Dryad 10.5061/dryad.z08kprrqd): SKIP (login). API file download returns 401 "must have current bearer token"; web file_stream returns 403.
+- 2026-12-11T16:03:36Z st_human_melanoma uploaded uid KVEiVTKb4npBCrj90000 (8 sections, 2,345 spots x 20,648 genes, no molecules); PR #84 opened
+- 2026-12-11T16:16:39Z cosmx_human_liver uploaded uid Gud5JKM4CwlKLabA0000 (normal 50,235 + cancer 50,753 cells x 1,000 genes, molecules yes, 88.0M gene molecules)
+- 2026-12-11T16:22:33Z PR #84 merged (st_human_melanoma, uid KVEiVTKb4npBCrj90000, 8 sections, no molecules)
+- 2026-12-11T16:24:09Z PR #86 merged (cosmx_human_liver, uid Gud5JKM4CwlKLabA0000, sections normal+cancer, 100,988 cells x 1,000 genes, molecules yes)
+- 2026-12-11T16:24:16Z raw downloads deleted after verified read-back (crop from LaminDB). Done. Not added: NSCLC (form), CosMx mouse brain (form), Vizgen buckets (Google sign-in), ST prostate (offline, no mirror), resolVI colitis Dryad (login/401).
