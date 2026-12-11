@@ -96,14 +96,16 @@ imaging data (resolVI). Each is a SpatialData store with `tables/table` (raw cou
 Uploaded through `scripts/upload_dataset.py` (transform `Q143wsJoS4eS0000`). The match rate is the
 share of table counts that the molecules assigned to the same cell and gene reproduce.
 
-Datasets used by the papers (checked in the full texts): resolVI (Ergen and Yosef 2026,
-[10.1038/s41592-026-03212-9](https://doi.org/10.1038/s41592-026-03212-9)) used the 10x Xenium mouse
+Datasets used by the papers: resolVI (Ergen and Yosef 2026,
+[10.1038/s41592-026-03212-9](https://doi.org/10.1038/s41592-026-03212-9)) used (data availability statement of the published paper) the 10x Xenium mouse
 brain demo, the Vizgen MERSCOPE FFPE liver cancer showcase, the NanoString CosMx human liver dataset
 and a MERFISH mouse colitis time course (Dryad 10.5061/dryad.rjdfn2zh3). The Proseg preprint
 (Jones et al., bioRxiv 2024; *Nat Methods* 2025, [10.1038/s41592-025-02697-0](https://doi.org/10.1038/s41592-025-02697-0))
 used the Vizgen MERSCOPE FFPE immuno-oncology lung cancer release, the NanoString CosMx NSCLC
 dataset (He et al. 2022), the 10x Xenium FFPE human lung cancer preview and the authors' Xenium
-clear cell renal carcinoma data (figshare 10.6084/m9.figshare.25685961).
+clear cell renal carcinoma data (figshare 10.6084/m9.figshare.25685961); the published version
+could not be read here. The Xenium breast cancer section is in neither list; it is added as a
+widely used public Xenium dataset with cell types.
 
 | Id | Assay | Source (paper, data, licence) | LaminDB uid and key | Processing |
 |---|---|---|---|---|
