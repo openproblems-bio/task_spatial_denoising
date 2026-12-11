@@ -177,6 +177,14 @@ datasets:
     uid: 8HPjGWS0pxD8Y9JS0000
     assay: Xenium
     label_column: cluster_10x
+  - id: xenium_human_lung_fibrosis
+    # hackathon/spatial_denoising/xenium_human_lung_fibrosis.spatialdata.zarr: 4 samples of Vannan et al.
+    # 2025 (GEO GSE250346; VUHD069, VUHD095 unaffected, VUILD91MA, VUILD102MA IPF), up to 14,000 cells each,
+    # with molecule positions (scripts/create_resources/xenium_sections.py --dataset lung_fibrosis)
+    uid: G6qDYtNjhQmBn4M40000
+    assay: Xenium
+    section_column: section_id
+    label_column: cluster_10x
   # STpuppeteer simulations on the Xenium kidney crop, with known leakage (0 to 40% of each cell's
   # molecules counted in a neighbour) and the true expression in layers['true_mu'], kept in the crop
   # for scripts/run_benchmark/score_simulated_truth.py (scripts/create_resources/stpuppeteer_leakage_truth.py)

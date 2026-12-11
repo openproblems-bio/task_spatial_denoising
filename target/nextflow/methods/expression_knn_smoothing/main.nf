@@ -3353,7 +3353,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/expression_knn_smoothing",
     "viash_version" : "0.9.7",
-    "git_commit" : "c8239db20f09f6f237d43813ec57806b2d0f8263",
+    "git_commit" : "1b1369ce03a2e371d214a80b437ceb0c9335fa2c",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
