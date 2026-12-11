@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods celltype_spatial_smoothing"
-LABEL org.opencontainers.image.created="2026-12-11T19:09:12Z"
+LABEL org.opencontainers.image.created="2026-12-11T19:14:06Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_spatial_denoising"
-LABEL org.opencontainers.image.revision="5aa3d90926a0dbb98f7ce8abf2eebfa06d6b2be3"
+LABEL org.opencontainers.image.revision="2013a33eb5e2b5b72e0a9791d04e295ea54d5493"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

@@ -1,9 +1,9 @@
 # Latest benchmark results
 
 
-**Run:** all methods on all 89 test datasets across 14 assays, each also with 20% simulated
-spillover (178 datasets), on the team's cloud machine, 10 to 11 December 2026, settings in
-`scripts/run_benchmark/ci_paramsets.yaml`: the six test datasets hosted by OpenProblems and 83 crops of
+**Run:** all methods on all 99 test datasets across 14 assays, each also with 20% simulated
+spillover (198 datasets), on the team's cloud machine, 10 to 11 December 2026, settings in
+`scripts/run_benchmark/ci_paramsets.yaml`: the six test datasets hosted by OpenProblems and 93 crops of
 LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored with
 `scripts/run_benchmark/score_boards.py`.
 - The first 43 datasets (86 with spillover) are the big run of 10 December (`main` at 5a4abd4).
@@ -23,10 +23,16 @@ LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored wi
   cell carcinoma data, all with molecule positions) were run as one batch from `main` at 92582f8, at
   the same settings, and added the same way. DenoIST's fit failed for no cell on them; with molecule
   positions it removes 28-41% of the counts, at centroids 0-5%, with radius 1 4-17%.
+- The 10 datasets of #84 and #86 (the Spatial Transcriptomics melanoma of Thrane et al. 2018, 4
+  patients x 2 replicates, and CosMx human liver, normal and carcinoma, with molecule positions) were
+  run as one batch from `main` at 92582f8, at the same settings, and added the same way. DenoIST's
+  fit failed for no cell; on the liver it removes 33-40% with molecule positions and 0-1% at
+  centroids; on the melanoma spot grid 0% (its default radius, as on the other spot data), 0-13%
+  with radius 1.
 - Molecule positions: all Xenium datasets, five of the six CosMx sections (all but 120) and the
   Stereo-seq olfactory bulb.
 - Not scored on every dataset: biPCA did not converge on three of the four Spatial Transcriptomics
-  datasets (155 of 158). Batches 2 and 3 ran at the same time on the machine, so the runtimes of their
+  datasets (195 of 198). Batches 2 and 3 ran at the same time on the machine, so the runtimes of their
   datasets are longer than they would be alone; the runtime column mixes both.
 - DenoIST on the new datasets: on no dataset did the fit fail for most cells (at most 54 of 500, on
   a Spatial Transcriptomics section). With molecule positions or at centroids it removes 0% on the
@@ -59,9 +65,9 @@ benchmark weaker than one at full size; rankings may change at full size.
   on a dataset only loses that dataset (the leaderboard shows the mean over the datasets it has).
 
 **Summary.**
-- Reconstruction: SAVER 0.69, biPCA 0.67, MAGIC (approximate) 0.67, MAGIC 0.67, expression kNN
-  smoothing 0.62, DCA 0.62; no denoising 0.53. Spillover removal: SAVER 0.68, MAGIC (approximate)
-  0.66, MAGIC 0.66, biPCA 0.65, Sanity 0.64; no denoising 0.52.
+- Reconstruction: SAVER 0.69, MAGIC (approximate) 0.67, biPCA 0.67, MAGIC 0.67, expression kNN
+  smoothing 0.62, Sanity 0.62; no denoising 0.53. Spillover removal: SAVER 0.68, MAGIC (approximate)
+  0.66, MAGIC 0.66, biPCA 0.65, Sanity 0.64; no denoising 0.51.
 - The contrast metrics are the calibration slope since 11 December
   ([docs/contrast_metrics.md](../../docs/contrast_metrics.md)): whether a method shrinks the noisy
   observed contrast to its true size. Most denoisers do so well (SAVER 0.96, MAGIC and biPCA about
@@ -73,10 +79,10 @@ benchmark weaker than one at full size; rankings may change at full size.
   in reconstruction, and expression kNN smoothing rose from 11th to 5th.
 - DenoIST at cell centroids and Proseg change little on datasets without molecule positions
   (Proseg returns the training counts there), so they sit near no denoising. With positions,
-  DenoIST removes 13-38% of the counts on the five CosMx sections with positions and 26-41% on
-  the Xenium datasets; Proseg removes net 21-42% on CosMx.
-- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 1,205 of
-  1,214 cases (ties counted as holding). The exceptions: own-marker retention on one glioblastoma
+  DenoIST removes 13-40% of the counts on the seven CosMx sections with positions and 26-41% on
+  the Xenium datasets; Proseg removes net 21-42% on the colorectal CosMx sections.
+- Controls: per dataset and metric, shuffled < no denoising < held-out counts holds in 1,345 of
+  1,354 cases (ties counted as holding). The exceptions: own-marker retention on one glioblastoma
   crop and two DLPFC sections (both boards); cell-cell geometry on one Spatial Transcriptomics
   section with spillover; and the two contrast slopes on that section and the spatial slope on the
   MERFISH whole-brain section with spillover. On these low-depth sections the held-out counts,
@@ -105,17 +111,17 @@ scores do not change). Each subset has both boards and both scalings, e.g.
 
 | Subset | Datasets | Board files |
 |---|---|---|
-| Imaging-based assays (Xenium, Xenium Prime 5K, CosMx, MERFISH, seqFISH, STARmap) | 31 (62 with spillover) | `leaderboard_*_imaging*` |
-| Sequencing-based assays (Visium, Visium CytAssist, Visium HD, Slide-seqV2, Slide-tags, Stereo-seq, DBiT-seq, Spatial Transcriptomics) | 58 (116) | `leaderboard_*_sequencing*` |
-| Imaging datasets with molecule positions, the input of DenoIST and Proseg (17 Xenium, 5 CosMx) | 22 (44) | `leaderboard_*_molecules*` |
+| Imaging-based assays (Xenium, Xenium Prime 5K, CosMx, MERFISH, seqFISH, STARmap) | 33 (66 with spillover) | `leaderboard_*_imaging*` |
+| Sequencing-based assays (Visium, Visium CytAssist, Visium HD, Slide-seqV2, Slide-tags, Stereo-seq, DBiT-seq, Spatial Transcriptomics) | 66 (132) | `leaderboard_*_sequencing*` |
+| Imaging datasets with molecule positions, the input of DenoIST and Proseg (17 Xenium, 7 CosMx) | 24 (48) | `leaderboard_*_molecules*` |
 
 The Stereo-seq olfactory bulb also has molecule positions but is sequencing-based, so it is in the
 sequencing subset only. Overall scores (reconstruction):
 
 | Subset | Top methods | No denoising | DenoIST (molecules / centroids) | Proseg |
 |---|---|---|---|---|
-| Imaging | biPCA 0.69, SAVER 0.68, scVI 0.67, MAGIC (approximate) 0.66 | 0.51 | 0.35 / 0.48 | 0.50 |
-| Sequencing | SAVER 0.70, MAGIC (approximate) 0.68, MAGIC 0.68, biPCA 0.66 | 0.54 | 0.54 / 0.54 | 0.54 |
+| Imaging | biPCA 0.69, SAVER 0.67, scVI 0.67, MAGIC (approximate) 0.66 | 0.51 | 0.35 / 0.48 | 0.50 |
+| Sequencing | SAVER 0.69, MAGIC (approximate) 0.68, MAGIC 0.68, biPCA 0.66 | 0.54 | 0.54 / 0.54 | 0.54 |
 | With molecule positions | biPCA 0.69, SAVER 0.68, scVI 0.67, MAGIC (approximate) 0.66 | 0.51 | 0.30 / 0.48 | 0.49 |
 
 On the datasets with molecule positions, where DenoIST and Proseg use them, both score below no
@@ -126,11 +132,12 @@ marker metrics against the held-out counts (which contain the same real segmenta
 
 ## Background-aware MCV on datasets with negative controls
 
-A separate pair of boards on the 13 imaging datasets that count negative controls per cell:
+A separate pair of boards on the 15 imaging datasets that count negative controls per cell:
 
 - Xenium mouse brain replicates 1-3 and the hosted `mouse_brain_xenium`.
 - Xenium lung fibrosis (4 sections) and the hosted `vannan2025_lung_xenium`.
 - Xenium renal cancer (4 patients).
+- CosMx liver (normal and carcinoma).
 
 Files `leaderboard_*_negcontrol*`. The two MCV columns are replaced by `mcv_background` and `mcv_background_knn15`:
 
@@ -140,18 +147,20 @@ Files `leaderboard_*_negcontrol*`. The two MCV columns are replaced by `mcv_back
 
 The other five metrics are unchanged. A method that keeps the background predicts it twice. Removing exactly the background is ideal. Equation and data: [docs/background_mcv.md](../../docs/background_mcv.md).
 
-| Check (13 datasets, both boards) | Result |
+| Check (15 datasets, both boards) | Result |
 |---|---|
-| Controls: held-out < no denoising < shuffled (distance to the ideal) | holds on 26 of 26 for both metrics |
-| Rank agreement with the ordinary MCV, method means (MCV / 15 neighbours) | Spearman 1.000 / 0.985 (reconstruction), 0.999 / 0.985 (spillover) |
-| Overall board rank, all seven metrics | Spearman 0.999 (reconstruction), 0.999 (spillover). 2 of 22 methods move on each board, each by one place |
+| Controls: held-out < no denoising < shuffled (distance to the ideal) | holds on 30 of 30 for both metrics |
+| Rank agreement with the ordinary MCV, method means (MCV / 15 neighbours) | Spearman 0.997 / 0.955 (reconstruction), 0.998 / 0.963 (spillover) |
+| Overall board rank, all seven metrics | Spearman 1.000 (reconstruction, no method moves), 0.994 (spillover, 4 of 22 methods move) |
 
-Rankings hardly change on these Xenium datasets, because their background is small: 0.0004 to 0.011 false molecules per gene and cell, against 0.5 to 1.3 molecules per gene and cell.
+Rankings hardly change, because the background is small next to the counts: on Xenium 0.0004 to
+0.011 false molecules per gene and cell, against 0.5 to 1.3 molecules per gene and cell; on the
+CosMx liver 0.04-0.07, larger, but still a small share of the counts of the 1,000-gene panel.
 
 - **Main effect:** every score moves towards no denoising. All methods carry the same background, so the distance to the ideal grows by a similar amount for all of them. The 15-neighbour version moves more, by about 0.05: pooling removes noise, so the bias counts for more.
-- **DenoIST:** gains, because it removes counts. The 15-neighbour score rises by +0.06 (molecules) and +0.04 (radius 1nn). It stays last.
-- **Proseg:** drops by 0.004 per cell and 0.013 over 15 neighbours. Per cell its rank is unchanged (17th). Over 15 neighbours it moves from 18th to 17th, as the methods around it drop more.
-- **Low-rank methods (15-neighbour version, reconstruction):** truncated SVD drops by 0.06 and moves from 13th to 15th of 22. ALRA drops by 0.02-0.03 and rises by one place. biPCA drops by 0.06 and moves from 3rd to 4th.
+- **DenoIST:** gains, because it removes counts. The 15-neighbour score rises by +0.07 (molecules) and +0.04 (radius 1nn). It stays at the bottom (21st-22nd).
+- **Proseg:** drops by 0.007 per cell and 0.017 over 15 neighbours. Per cell its rank is unchanged (17th). Over 15 neighbours it moves from 19th to 17th (reconstruction), as the methods around it drop more.
+- **Low-rank methods (15-neighbour version, reconstruction):** truncated SVD drops by 0.07 and moves from 12th to 15th of 22. ALRA drops by 0.03 and rises by one place. biPCA drops by 0.08 and moves from 3rd to 4th.
 
 A side effect: the background is a floor under predictions of exactly zero. The Poisson loss of a zero prediction for a held-out molecule is large ($\log 10^{-6}$), and a floor of $s f_i$ lowers it. This helps the training counts and methods that output zeros (DenoIST, Proseg, ALRA), even where $f_i$ is tiny.
 
@@ -159,7 +168,6 @@ Per-method details are in `background_mcv_ranks.tsv` (each MCV metric) and `back
 
 Not included:
 
-- **CosMx liver:** it has negative controls (background 0.04-0.07 per gene and cell, larger than Xenium), but its methods were still running when these boards were made.
 - **CosMx colorectal:** its per-cell counts were not kept.
 
 ![Reconstruction, datasets with negative controls, background-aware MCV](leaderboard_reconstruction_negcontrol.png)
