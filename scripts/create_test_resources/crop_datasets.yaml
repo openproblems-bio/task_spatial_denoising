@@ -174,3 +174,6 @@ datasets:
   - id: visium_mouse_brain_sagittal_posterior
     uid: iGW8pQfnTMq2pAdG0000  # hackathon/spatial_denoising/visium_mouse_brain_sagittal_posterior.anndata.zarr, 10x V1_Mouse_Brain_Sagittal_Posterior
     assay: Visium
+  - id: starmap_mouse_visual_cortex
+    uid: GPsP6FMhe1wJcaAI0000  # hackathon/spatial_denoising/starmap_mouse_visual_cortex.anndata.zarr, 1,207 cells, kept whole
+    assay: STARmap
