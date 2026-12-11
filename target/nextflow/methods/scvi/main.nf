@@ -3400,7 +3400,7 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scvi",
     "viash_version" : "0.9.7",
-    "git_commit" : "802f1d622067d0439ba209b17723c94f74bcf8d0",
+    "git_commit" : "9871c54d172f0e4116ad76296182d101e32bccfc",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {

@@ -32,7 +32,7 @@ LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored wi
   a Spatial Transcriptomics section). With molecule positions or at centroids it removes 0% on the
   10x Visium and ST spot grids (its default radius; as on the Visium datasets of the big run), and
   the radius-1 variant removes 2-16% there.
-- Experimental boards against a known true expression (STpuppeteer simulations, 3 seeds, not part
+- Boards against a known true expression (STpuppeteer simulations, 3 seeds, not part
   of these boards; the same figure and metrics as here, leakage levels as columns) are in
   [simulated_truth/](simulated_truth/README.md).
 
