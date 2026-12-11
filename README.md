@@ -50,6 +50,7 @@ Every method, metric and control has a README next to its `config.vsh.yaml`.
 | [Sanity](src/methods/sanity/README.md) | Bayesian inference of each gene's expression in each cell, filtering out Poisson sampling noise |
 | [STAGATE](src/methods/stagate/README.md) | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
 | [spARC](src/methods/sparc/README.md) | MAGIC-style diffusion over a spatial graph (spatial neighbours that are also expression neighbours) and then over an expression graph |
+| [SEDR](src/methods/sedr/README.md) | masked autoencoder combined with a variational graph autoencoder over the spatial neighbour graph (SEDR's imputation mode); its reconstruction is the denoised expression |
 | [Spatial kNN smoothing](src/methods/spatial_knn_smoothing/README.md) | baseline: averages each cell with its k nearest spatial neighbours |
 | [Cell-type-aware spatial smoothing](src/methods/celltype_spatial_smoothing/README.md) | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
 | [Expression kNN smoothing](src/methods/expression_knn_smoothing/README.md) | baseline: averages each cell with its k nearest neighbours in expression space |
@@ -304,7 +305,7 @@ that every method and metric runs. It is not the benchmark result:
 | Datasets | the six hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | every common spatial dataset of OpenProblems, processed by `scripts/create_resources/resources.sh`, cropped only above 30,000 observations |
 | Spillover | `SPILLOVER_FRACS=0.2` | each dataset also as `<id>_spillover20` |
 | Parameters | `ci_paramsets.yaml`: fast settings and gene caps for the slow methods | `full_paramsets.yaml`: the methods' own defaults and variants |
-| Resources | 2 CPUs and 5 GB per process (`labels_ci.config`); on the cloud machine, one H100 | the labels of each method (`labels_tw.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE) run on the GPU queue |
+| Resources | 2 CPUs and 5 GB per process (`labels_ci.config`); on the cloud machine, one H100 | the labels of each method (`labels_tw.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE, SEDR) run on the GPU queue |
 
 Scores from the quick check can differ from those of a full run: the crops are small, so learned
 models see few cells, and the slow methods see fewer genes, epochs, experts or initialisations.
