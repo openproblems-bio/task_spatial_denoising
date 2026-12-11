@@ -172,7 +172,7 @@ hippocampus, Stereo-seq olfactory bulb, Visium mouse brain, STARmap), MIST (10x 
 mouse brain), DenoIST (Xenium mouse brain) and resolVI and Proseg (Xenium with molecule positions).
 Molecule positions: all Xenium datasets, five of the six CosMx sections and the Stereo-seq olfactory
 bulb. Five STpuppeteer simulations on the Xenium kidney crop, with known leakage and true
-expression, are run separately for an experimental board (`results/latest/simulated_truth/`).
+expression, are run separately for the boards against the true expression (`results/latest/simulated_truth/`).
 
 
 The Zenodo datasets (Slide-tags, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH
@@ -203,6 +203,22 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
+**Against a known truth: simulations.** STpuppeteer simulations (uploaded to LaminDB by
+the hackathon's multimodal niche detection team) keep the cell positions and types of the Xenium
+kidney crop and simulate its RNA counts, with Gamma-Poisson noise and a known share of each cell's
+molecules leaking into its neighbours (0 to 40%). The true expression per cell and gene is rebuilt
+exactly from the simulation's parameters. The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md)
+are the main boards' figure and seven metrics with that true expression as the truth, with the
+leakage levels as columns (3 seeds each). On the same simulations, the held-out metrics rank the
+methods much as the truth does (Spearman 0.83 reconstruction, 0.78 spillover; per metric 0.27 for
+within-type contrast to 0.98 for MCV Poisson).
+
+[![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
+
+The spillover version is in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
+
+**On the real data**, where the truth is each cell's held-out molecules:
+
 Two leaderboards, from all methods on all 89 test datasets across 14 assays, each also with 20%
 simulated spillover (the six hosted test datasets, and 73 crops of LaminDB datasets: MERFISH,
 Xenium, Visium, Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium
@@ -230,18 +246,6 @@ the methods saw them; the held-out molecules were not.
 **Boards on subsets of the datasets:** imaging-based assays (21 datasets), sequencing-based assays
 (58), and imaging datasets with molecule positions (12, where DenoIST and Proseg use them), in
 [results/latest](results/latest/README.md#boards-on-subsets-of-the-datasets).
-
-**Experimental: scores against a known truth.** STpuppeteer simulations (uploaded to LaminDB by
-the hackathon's multimodal niche detection team) keep the cell positions and types of the Xenium
-kidney crop and simulate its RNA counts, with Gamma-Poisson noise and a known share of each cell's
-molecules leaking into its neighbours (0 to 40%). The true expression per cell and gene is rebuilt
-exactly from the simulation's parameters. The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md)
-are the main boards' figure and seven metrics with that true expression as the truth, with the
-leakage levels as columns (3 seeds each). On the same simulations, the held-out metrics rank the
-methods much as the truth does (Spearman 0.83 reconstruction, 0.78 spillover; per metric 0.27 for
-within-type contrast to 0.98 for MCV Poisson).
-
-[![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/README.md)
 
 ## Running the benchmark
 
