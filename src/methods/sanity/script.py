@@ -42,16 +42,17 @@ with tempfile.TemporaryDirectory() as tmp:
     check=True,
   )
   ltq = np.load(f"{tmp}/out/ltqs_posterior.npy").astype(np.float64)  # genes x cells
-  err = np.load(f"{tmp}/out/ltqs_posterior_error_bars.npy").astype(np.float64)
   # rows and columns in the order of the input
   gene_order = np.loadtxt(f"{tmp}/out/geneID.txt", dtype=int, ndmin=1)
   cell_order = np.loadtxt(f"{tmp}/out/cellID.txt", dtype=int, ndmin=1)
   assert len(gene_order) == mat.shape[0] and len(cell_order) == mat.shape[1], "Sanity left out genes or cells"
   ltq[gene_order[:, None], cell_order[None, :]] = ltq.copy()
-  err[gene_order[:, None], cell_order[None, :]] = err.copy()
 
-# posterior mean of the expression share (log-normal), times the observation's library size
-share = np.exp(ltq + err ** 2 / 2).T
+# share exp(LTQ) (the log-normal's median, not its mean: exp(err^2/2) inflates uncertain genes, up to
+# shares summing to ~30 per cell on sparse whole-transcriptome data), renormalised to sum to 1 per
+# observation, times the observation's library size
+share = np.exp(ltq).T
+share /= share.sum(axis=1, keepdims=True)
 denoised = np.zeros(counts.shape, dtype=np.float64)
 denoised[np.ix_(keep_obs, keep_var)] = share * lib[keep_obs, None]
 

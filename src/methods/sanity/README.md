@@ -19,10 +19,10 @@ Poisson sampling noise. It does not use the spatial coordinates.
    small $v_g$, and their values are pulled towards the gene mean.
 4. For every gene in every observation, Sanity returns the posterior mean $m_{gi}$ and standard
    deviation $s_{gi}$ of $x_{gi}$, which is close to normal.
-5. Back to counts. The denoised value is the posterior mean of the share itself (the mean of a
-   log-normal), times the observation's training library size:
+5. Back to counts. The denoised value is the share $\exp(m_{gi})$, renormalised so that each
+   observation's shares sum to 1, times the observation's training library size $L_i$:
 
-   $$\hat c_{gi} = L_i \exp\left(m_{gi} + \frac{s_{gi}^2}{2}\right).$$
+   $$\hat c_{gi} = L_i \frac{\exp(m_{gi})}{\sum_{g'} \exp(m_{g'i})}.$$
 
 ## Parameters in this benchmark
 
@@ -42,8 +42,12 @@ Poisson sampling noise. It does not use the spatial coordinates.
 
 - Not spatial. Each gene is denoised from its own counts across all observations; other genes and
   neighbours are not used.
-- The output is the posterior mean of the share, not the posterior mean of the LTQ. Using
-  $\exp(m_{gi})$ would give lower values for genes with uncertain estimates.
+- The share is $\exp(m_{gi})$, the median of the log-normal posterior, not its mean
+  $\exp(m_{gi} + s_{gi}^2/2)$. Until 12 December the wrapper used the mean. The factor
+  $\exp(s_{gi}^2/2)$ inflates genes with uncertain estimates, and those are most genes on sparse
+  whole-transcriptome data: on the Atera WTA crop (about 1,200 counts per cell over 16,828 genes)
+  each cell's shares summed to about 34, rarely detected genes got larger shares than common ones,
+  and Sanity scored 0.13. The renormalisation keeps each observation's total at its library size.
 - The wrapper checks that Sanity returns every gene and observation it was given, and fails
   otherwise.
 - Run time is about two minutes on a typical crop of 1,500 cells and about ten minutes on the

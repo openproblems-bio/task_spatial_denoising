@@ -32,12 +32,17 @@ LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored wi
 - The Atera WTA cervical cancer crop (#54, 10x's whole-transcriptome imaging preview, 16,828 genes
   after the split, molecule positions) was run on 12 December on a second machine (sonnyrolans,
   RTX 5070 Ti) from `main` at 14c4d8f, at the same settings, and added the same way. It took 6
-  minutes for all methods. SAVER leads there (0.67), then MAGIC (0.63) and scVI (0.62). Sanity scores
-  0.13: its posterior mean expression, `exp(ltq + err^2/2)`, is inflated by the large error bars of
-  the many rarely detected genes at about 1,200 counts per cell, so each cell's predicted shares sum
-  to about 34 instead of 1 (its gene ordering is right; log gene means correlate at 0.91 with the
-  training counts). This is the wrapper's choice of summary, not a failed run; renormalising each
-  cell's shares or using `exp(ltq)` would avoid it, and would need Sanity rerun on every dataset.
+  minutes for all methods. SAVER leads there (0.67), then MAGIC and Sanity (0.63) and scVI (0.62).
+- Sanity's wrapper changed on 12 December (#113) and Sanity was rerun on every dataset, real and
+  simulated, on sonnyrolans; its scores replace the old ones on every board, and no other method's
+  scores change. The old wrapper returned the log-normal posterior mean `exp(ltq + err^2/2)`, which
+  inflates genes with uncertain estimates. On the Atera crop (about 1,200 counts per cell over 16,828
+  genes) each cell's shares summed to about 34 instead of 1 and Sanity scored 0.13. The new wrapper
+  returns `exp(ltq)` renormalised per cell. Sanity rose on every board: reconstruction 0.61 to 0.69
+  (now first, just ahead of SAVER), spillover 0.64 to 0.68, against the simulated truth 0.69 to
+  0.74, Atera 0.13 to 0.63. The change was made after seeing the Atera result; it follows from the
+  model (Sanity's shares are fractions of the cell's mRNA), not from tuning on the scores. Sanity's
+  runtime column is from the original runs (the change only affects the last step).
 - Molecule positions: all Xenium datasets, the Atera crop, five of the six CosMx sections (all but
   120) and the Stereo-seq olfactory bulb.
 - Not scored on every dataset: biPCA did not converge on three of the four Spatial Transcriptomics
@@ -74,9 +79,9 @@ benchmark weaker than one at full size; rankings may change at full size.
   on a dataset only loses that dataset (the leaderboard shows the mean over the datasets it has).
 
 **Summary.**
-- Reconstruction: SAVER 0.69, MAGIC (approximate) 0.67, biPCA 0.67, MAGIC 0.67, expression kNN
-  smoothing 0.62, DCA 0.61, spARC 0.61, Sanity 0.61; no denoising 0.53. Spillover removal: SAVER
-  0.68, MAGIC (approximate) 0.66, MAGIC 0.66, biPCA 0.65, Sanity 0.64; no denoising 0.51.
+- Reconstruction: Sanity 0.69, SAVER 0.69, MAGIC (approximate) 0.67, biPCA 0.67, MAGIC 0.67,
+  expression kNN smoothing 0.62, DCA 0.61, spARC 0.61; no denoising 0.53. Spillover removal: Sanity
+  0.68, SAVER 0.68, MAGIC (approximate) 0.66, MAGIC 0.66, biPCA 0.65; no denoising 0.51.
 - Four methods added on 11 December (#94, #95, #97, #103), run on all datasets at the same settings
   and scored with the same split (predictions restored from the LaminDB backup and scored with
   `score_boards.py --raw-only` / `--from-raw` after the cloud machine went down): **spARC** 0.61 in
@@ -132,7 +137,7 @@ simulated-truth boards on the same subsets are in [simulated_truth](simulated_tr
 ### Imaging-based assays
 
 34 datasets (68 with spillover): Xenium, Xenium Prime 5K, Atera WTA, CosMx, MERFISH, seqFISH, STARmap.
-Reconstruction: biPCA 0.68, SAVER 0.67, scVI 0.67, MAGIC 0.66; no denoising 0.51.
+Reconstruction: biPCA 0.68, SAVER 0.67, Sanity 0.67, scVI 0.67, MAGIC 0.66; no denoising 0.51.
 
 [![Reconstruction, imaging-based assays](leaderboard_reconstruction_imaging.png)](leaderboard_reconstruction_imaging.svg)
 
@@ -141,7 +146,7 @@ Reconstruction: biPCA 0.68, SAVER 0.67, scVI 0.67, MAGIC 0.66; no denoising 0.51
 ### Sequencing-based assays
 
 66 datasets (132 with spillover): Visium, Visium CytAssist, Visium HD, Slide-seqV2, Slide-tags,
-Stereo-seq, DBiT-seq, Spatial Transcriptomics. Reconstruction: SAVER 0.69, MAGIC 0.68, biPCA 0.66;
+Stereo-seq, DBiT-seq, Spatial Transcriptomics. Reconstruction: Sanity 0.70, SAVER 0.69, MAGIC 0.68, biPCA 0.66;
 no denoising 0.54.
 
 [![Reconstruction, sequencing-based assays](leaderboard_reconstruction_sequencing.png)](leaderboard_reconstruction_sequencing.svg)
