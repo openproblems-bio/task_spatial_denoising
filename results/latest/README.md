@@ -199,7 +199,7 @@ an independent sample of the same cell, as molecular cross-validation does:
 | Cell-cell geometry | which cells are alike: the inner products between all pairs of cells' normalised profiles (correlation, noise-corrected) |
 
 **The scale.** Per dataset and metric, shuffled profiles score 0, no denoising (the training
-counts as they are) 0.5 (the red line on each bar) and the held-out counts 1. The held-out counts'
+counts as they are) 0.5 and the held-out counts 1. The held-out counts'
 score is a ceiling no method can reach, as they also match their own sampling noise; what matters
 is how far a method gets above no denoising. The overall score is the mean of the seven metrics; an
 assay's the same over its datasets. For the two contrast metrics, the ideal is the true size of the contrast
