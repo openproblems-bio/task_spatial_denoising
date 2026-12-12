@@ -241,10 +241,10 @@ boards' figure and seven metrics with the true expression as the truth, with col
 and base dataset. Against the truth, biPCA (0.82), MAGIC (0.78), DCA and scVI (0.75) lead, and no
 denoising scores 0.52.
 
-On the simulations, the held-out metrics rank the methods much as the truth does: Spearman 0.94
-(reconstruction, 26 methods), and 0.92-0.98 on the imaging simulations. The real-data boards'
+On the simulations, the held-out metrics rank the methods much as the truth does: Spearman 0.96
+(reconstruction, 26 methods), and 0.94-0.98 on the imaging simulations. The real-data boards'
 ranking agrees with the truth at 0.86. The exception is scDesign3 on Visium, whose fitted truth is
-spatially smooth on 55 µm spots and so favours spatial smoothing (agreement 0.13).
+spatially smooth on 55 µm spots and so favours spatial smoothing (agreement 0.14).
 
 [![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
 
