@@ -253,9 +253,9 @@ The spillover version and the boards on imaging-based and sequencing-based base 
 
 **On the real data**, where the truth is each cell's held-out molecules:
 
-Two leaderboards, from all methods on all 99 test datasets across 14 assays, each also with 20%
-simulated spillover (the six hosted test datasets, and 73 crops of LaminDB datasets: MERFISH,
-Xenium, Visium, Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium
+Two leaderboards, from all methods on all 100 test datasets across 15 assays, each also with 20%
+simulated spillover (the six hosted test datasets, and 94 crops of LaminDB datasets: MERFISH,
+Xenium, Atera WTA, Visium, Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium
 Prime 5K, seqFISH, STARmap, Visium HD, Spatial Transcriptomics), scored with `scripts/run_benchmark/score_boards.py`. The run used reduced
 settings so that it fits in one evening on one machine: every dataset cut to 500 cells, DenoIST
 with one initialisation, and gene caps for DenoIST, MIST and SAVER (see
@@ -277,8 +277,8 @@ the methods saw them; the held-out molecules were not.
 
 [![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
 
-**Boards on subsets of the datasets:** imaging-based assays (33 datasets), sequencing-based assays
-(66), and imaging datasets with molecule positions (24, where DenoIST and Proseg use them), in
+**Boards on subsets of the datasets:** imaging-based assays (34 datasets), sequencing-based assays
+(66), and imaging datasets with molecule positions (25, where DenoIST and Proseg use them), in
 [results/latest](results/latest/README.md#boards-on-subsets-of-the-datasets).
 
 **Background-aware MCV:** the 15 imaging datasets that count negative controls per cell (13 Xenium, CosMx liver) also have
