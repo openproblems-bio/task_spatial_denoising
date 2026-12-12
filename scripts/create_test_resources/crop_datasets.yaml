@@ -117,6 +117,12 @@ datasets:
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
     label_column: cluster_10x_rna
+  # 10x Atera WTA preview (18,028 genes), a crop of 3,000 cells with the molecule positions, made by
+  # atera_cervical_cancer.py from the 10x bundle (registered as XWleDFR0pEufJMPy0000)
+  - id: atera_human_cervical_cancer
+    uid: gAt4s58zvNBy2tpU0000
+    assay: Atera WTA
+    label_column: cluster_10x
   # 10x Genomics Visium datasets used by MIST (Wang et al. 2022, Supplementary Table 1), CC BY 4.0;
   # scripts/create_resources/tenx_visium_mist.py. Labels are the Space Ranger graph-based clusters.
   - id: visium_human_breast_cancer_block_a

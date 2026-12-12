@@ -672,7 +672,7 @@ else:
   scaled.to_csv(out_dir / f"scaled_scores{SCORES}.tsv", sep="\t", index=False)
 
 # --- subsets of the datasets ----------------------------------------------------------------------
-IMAGING = {"Xenium", "Xenium Prime 5K", "CosMx", "MERFISH", "seqFISH", "STARmap"}
+IMAGING = {"Xenium", "Xenium Prime 5K", "Atera WTA", "CosMx", "MERFISH", "seqFISH", "STARmap"}
 SUBSET_TITLE = {"imaging": "imaging-based assays", "sequencing": "sequencing-based assays",
                 "molecules": "imaging datasets with molecule positions",
                 "negcontrol": "imaging datasets with negative controls"}

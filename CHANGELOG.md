@@ -2,6 +2,13 @@
 
 ## NEW FUNCTIONALITY
 
+* Test dataset 44: a crop of 3,000 cells of the 10x Atera WTA preview of human cervical cancer
+  (18,028 genes), with molecule positions, the first whole-transcriptome dataset that has them.
+  `atera_cervical_cancer.py` reads it from the 89 GB 10x bundle with range requests and assigns
+  molecules to cells with 10x's cell mask; uploaded as `gAt4s58zvNBy2tpU0000`.
+  `upload_dataset.py --source <url>` records the file a dataset was made from as its input,
+  registered by URL without copying it.
+
 * Leaderboards: the spatial and within-type contrast columns are now the calibration slope
   `beta = sum(P T) / sum(P^2)` of the predicted against the held-out contrast (distance
   `|log beta|`), instead of the noise-corrected correlation. Training and held-out noise are
