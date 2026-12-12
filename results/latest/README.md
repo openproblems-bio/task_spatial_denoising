@@ -116,58 +116,41 @@ were split off before that, so they are free of the simulated spillover.
 
 ## Boards on subsets of the datasets
 
-The same scores, averaged over a subset of the datasets (scaling is per dataset, so a dataset's
-scores do not change). Each subset has both boards and both scalings, e.g.
-`leaderboard_reconstruction_imaging.png` and `leaderboard_spillover_imaging_from_baseline.png`.
+The same scores, averaged over a subset of the datasets. Scaling is per dataset, so no dataset's
+scores change. Each board also has a version drawn from no denoising (`*_from_baseline.png`). The
+simulated-truth boards on the same subsets are in [simulated_truth](simulated_truth/README.md#boards-on-subsets).
 
-| Subset | Datasets | Board files |
-|---|---|---|
-| Imaging-based assays (Xenium, Xenium Prime 5K, CosMx, MERFISH, seqFISH, STARmap) | 33 (66 with spillover) | `leaderboard_*_imaging*` |
-| Sequencing-based assays (Visium, Visium CytAssist, Visium HD, Slide-seqV2, Slide-tags, Stereo-seq, DBiT-seq, Spatial Transcriptomics) | 66 (132) | `leaderboard_*_sequencing*` |
-| Imaging datasets with molecule positions, the input of DenoIST and Proseg (17 Xenium, 7 CosMx) | 24 (48) | `leaderboard_*_molecules*` |
+### Imaging-based assays
 
-The Stereo-seq olfactory bulb also has molecule positions but is sequencing-based, so it is in the
-sequencing subset only. Overall scores (reconstruction):
-
-| Subset | Top methods | No denoising | DenoIST (molecules / centroids) | Proseg |
-|---|---|---|---|---|
-| Imaging | biPCA 0.69, SAVER 0.67, scVI 0.67, MAGIC (approximate) 0.66 | 0.51 | 0.35 / 0.48 | 0.50 |
-| Sequencing | SAVER 0.69, MAGIC (approximate) 0.68, MAGIC 0.68, biPCA 0.66 | 0.54 | 0.54 / 0.54 | 0.54 |
-| With molecule positions | biPCA 0.69, SAVER 0.68, scVI 0.67, MAGIC (approximate) 0.66 | 0.51 | 0.30 / 0.48 | 0.49 |
-
-On the datasets with molecule positions, where DenoIST and Proseg use them, both score below no
-denoising: DenoIST removes 13-41% of the counts, which costs it on MCV, and neither gains on the
-marker metrics against the held-out counts (which contain the same real segmentation spillover).
-
-All six boards (click to expand; each also has a `_from_baseline` version). The simulated-truth
-boards on the same subsets are in [simulated_truth](simulated_truth/README.md#boards-on-subsets).
-
-<details>
-<summary><b>Imaging-based assays</b>: reconstruction and spillover removal</summary>
+33 datasets (66 with spillover): Xenium, Xenium Prime 5K, CosMx, MERFISH, seqFISH, STARmap.
+Reconstruction: biPCA 0.69, SAVER 0.67, scVI 0.67, MAGIC 0.66; no denoising 0.51.
 
 [![Reconstruction, imaging-based assays](leaderboard_reconstruction_imaging.png)](leaderboard_reconstruction_imaging.svg)
 
 [![Spillover removal, imaging-based assays](leaderboard_spillover_imaging.png)](leaderboard_spillover_imaging.svg)
 
-</details>
+### Sequencing-based assays
 
-<details>
-<summary><b>Sequencing-based assays</b>: reconstruction and spillover removal</summary>
+66 datasets (132 with spillover): Visium, Visium CytAssist, Visium HD, Slide-seqV2, Slide-tags,
+Stereo-seq, DBiT-seq, Spatial Transcriptomics. Reconstruction: SAVER 0.69, MAGIC 0.68, biPCA 0.66;
+no denoising 0.54.
 
 [![Reconstruction, sequencing-based assays](leaderboard_reconstruction_sequencing.png)](leaderboard_reconstruction_sequencing.svg)
 
 [![Spillover removal, sequencing-based assays](leaderboard_spillover_sequencing.png)](leaderboard_spillover_sequencing.svg)
 
-</details>
+### Imaging datasets with molecule positions
 
-<details open>
-<summary><b>Imaging datasets with molecule positions</b>: reconstruction and spillover removal</summary>
+24 datasets (48 with spillover): 17 Xenium and 7 CosMx, whose molecule positions are the input of
+DenoIST and Proseg. The Stereo-seq olfactory bulb also has them but is in the sequencing subset.
+Reconstruction: biPCA 0.69, SAVER 0.68, scVI 0.67; no denoising 0.51, Proseg 0.49, DenoIST 0.30 with
+molecules and 0.48 with centroids. Both score below no denoising here: DenoIST removes 13-41% of the
+counts, which costs it on MCV, and neither gains on the marker metrics against the held-out counts,
+which contain the same real segmentation spillover.
 
 [![Reconstruction, imaging datasets with molecule positions](leaderboard_reconstruction_molecules.png)](leaderboard_reconstruction_molecules.svg)
 
 [![Spillover removal, imaging datasets with molecule positions](leaderboard_spillover_molecules.png)](leaderboard_spillover_molecules.svg)
-
-</details>
 
 ## Background-aware MCV on datasets with negative controls
 
