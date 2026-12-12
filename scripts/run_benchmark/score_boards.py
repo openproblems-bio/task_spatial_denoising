@@ -686,8 +686,13 @@ def has_molecules(dataset):
 
 SUFFIX = "" if args.subset == "all" else f"_{args.subset}"
 if args.subset != "all":
-  scaled = scaled[~scaled["dataset"].str.match(r"(stpuppeteer|scdesign3)_")]
-  imaging = scaled["assay"].isin(IMAGING)
+  if TRUE_MU:  # simulations: the assay of the base dataset (e.g. "Xenium kidney" -> Xenium)
+    if args.subset not in ("imaging", "sequencing"):
+      sys.exit("with --truth true_mu, --subset is imaging or sequencing (every imaging simulation has molecule positions)")
+    imaging = scaled["dataset"].map(lambda d: SIM_BASES.get(sim_parts(d)[1], "").split(" ")[0] in IMAGING)
+  else:
+    scaled = scaled[~scaled["dataset"].str.match(r"(stpuppeteer|scdesign3)_")]
+    imaging = scaled["assay"].isin(IMAGING)
   if args.subset == "imaging":
     scaled = scaled[imaging]
   elif args.subset == "sequencing":
@@ -1003,7 +1008,7 @@ if TRUE_MU:
           f"base datasets, {n_seeds} seeds and the leakage levels averaged. "
           "The held-out counts are a 10% sample of the cell, not the ideal.")
   TRUTH = ("the simulation's true expression, true_mu, at the held-out depth", "true expression")
-  ON = " (simulated truth)"
+  ON = " (simulated truth" + (f", {SUBSET_TITLE[args.subset]})" if args.subset != "all" else ")")
   n_rec = f"{n_rec} simulated"
   n_sp = f"{n_sp} simulated"
 board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it" + ON,
