@@ -913,11 +913,8 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
     ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w * max(size(val), 0), 0.6, color="#9a9a9a" if is_c else "#4a4a4a",
                                lw=0, zorder=2))
     ax.text(bar_x + bar_w + 0.06, y, f"{val:.2f}", va="center", ha="left", fontsize=7.5, color="#333333")
-    if from_baseline:
-      if val < 0.5:
-        cross(ax, bar_x + 0.06, y, "#777777")
-    else:
-      ax.plot([bar_x + bar_w * 0.5] * 2, [y - 0.38, y + 0.38], color="#c0392b", lw=1, zorder=3)
+    if from_baseline and val < 0.5:
+      cross(ax, bar_x + 0.06, y, "#777777")
     for j, col in enumerate(cols):
       val = table.loc[meth, col]
       if pd.isna(val):
@@ -953,7 +950,7 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
     ax.text(x - 0.05, hy, lab, rotation=45, fontsize=8, ha="left", va="bottom", rotation_mode="anchor")
   ax.text(name_x, -top + 0.2, title, fontsize=12, fontweight="bold", va="center")
   if from_baseline:
-    subtitle = subtitle.replace(" (red line)", "") + " Marks start at no denoising; × is below it."
+    subtitle = subtitle + " Marks start at no denoising; × is below it."
   ax.text(name_x, -top + 0.9, subtitle,
           fontsize=8, color="#555555", va="center")
   ly = n_rows + 0.2
@@ -1011,7 +1008,7 @@ if TRUE_MU:
   n_sp = f"{n_sp} simulated"
 board_figure("reconstruction", "Reconstruction: recover the data from a subsample of it" + ON,
              f"{n_rec} datasets. Truth: {TRUTH[0]}, for all {n_metrics} metrics. "
-             f"Scaled per dataset: shuffled 0, no denoising 0.5 (red line), {TRUTH[1]} 1." + NOTE)
+             f"Scaled per dataset: shuffled 0, no denoising 0.5, {TRUTH[1]} 1." + NOTE)
 board_figure("spillover", "Spillover removal: denoise counts with 20% of molecules moved to neighbours" + ON,
              f"{n_sp} datasets with simulated spillover in the training counts. Truth: {TRUTH[0]} "
              f"(never spilled). Scaled: shuffled 0, no denoising 0.5, {TRUTH[1]} 1." + NOTE)

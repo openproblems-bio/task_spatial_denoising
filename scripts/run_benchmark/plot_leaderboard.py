@@ -10,7 +10,7 @@
 Scores are scaled per dataset and metric (metrics that are minimised are flipped first), piecewise
 between three controls: shuffled profiles at 0, no denoising at `--anchor` (default 0.5) and the
 held-out counts (perfect denoising) at 1, linear in between and clipped to [0, 1]. A method below
-the anchor is worse than no denoising; a line on each bar marks it. Shuffled profiles are far worse than any method, so scaling
+the anchor is worse than no denoising on that metric. Shuffled profiles are far worse than any method, so scaling
 between the worst and best control (as on the OpenProblems website, `--anchor 0`) squeezes the
 methods together. When the held-out counts are not clearly better than no denoising (less than 5%
 of the distance from no denoising to shuffled; for marker leakage and own-marker retention on data
@@ -219,8 +219,6 @@ for i, method in enumerate(rows):
   ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w, 0.6, color="#e4e4e4", lw=0, zorder=1))
   ax.add_patch(plt.Rectangle((bar_x, y - 0.3), bar_w * value, 0.6, color="#9a9a9a" if is_control else "#4a4a4a", lw=0, zorder=2))
   ax.text(bar_x + bar_w + 0.06, y, f"{value:.2f}", va="center", ha="left", fontsize=7.5, color="#333333")
-  if args.anchor > 0:  # no denoising
-    ax.plot([bar_x + bar_w * args.anchor] * 2, [y - 0.38, y + 0.38], color="#c0392b", lw=1, zorder=3)
   for j, column in enumerate(value_cols):
     value = table.loc[method, column]
     if pd.isna(value):
@@ -250,7 +248,7 @@ ax.text(name_x, -top + 0.2, args.title, fontsize=12, fontweight="bold", va="cent
 where = (f"{n_datasets} datasets, marker metrics on {n_spill} with 20% simulated spillover" if spill_metrics
          else f"{n_datasets} datasets")
 ax.text(name_x, -top + 0.85, f"{where}, {len(methods)} methods. " + (
-        f"Scores are scaled per dataset and metric: shuffled profiles 0, no denoising {args.anchor:g} (red line), "
+        f"Scores are scaled per dataset and metric: shuffled profiles 0, no denoising {args.anchor:g}, "
         "held-out counts 1;\nthe overall score is the mean of the ranked metrics. n/a: the held-out counts are no "
         "positive control for marker metrics without spillover (real spillover is in both halves)." if args.anchor > 0 else
         "Scores are scaled per dataset and metric between the controls (0 to 1) and averaged."),

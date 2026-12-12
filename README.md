@@ -251,7 +251,7 @@ settings so that it fits in one evening on one machine: every dataset cut to 500
 with one initialisation, and gene caps for DenoIST, MIST and SAVER (see
 [results/latest](results/latest/README.md)); rankings may differ at full size. On both, every
 metric compares each cell with its own held-out molecules, as molecular cross-validation does, and
-scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 (red line) and the
+scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 and the
 held-out counts at 1. Marks are OpenProblems-style rounded squares that grow with the score;
 the last columns are each method's mean runtime and peak memory per dataset, measured on crops on
 one machine with an H100 GPU. Each board also comes in a version whose smallest mark is no
