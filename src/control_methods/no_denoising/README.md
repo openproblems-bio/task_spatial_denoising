@@ -25,5 +25,5 @@ do. Every method is judged against this control.
 
   clipped to $[0, 1]$, with $d_\text{nd}$ and $d_\text{sh}$ the distances of no denoising and of
   shuffled profiles. If no denoising is closer to the ideal than 5% of $d_\text{sh}$, that 5% is
-  used as $d_\text{nd}$. The red line on the leaderboard marks 0.5.
+  used as $d_\text{nd}$.
 - A method that scores below 0.5 does worse than leaving the data alone.

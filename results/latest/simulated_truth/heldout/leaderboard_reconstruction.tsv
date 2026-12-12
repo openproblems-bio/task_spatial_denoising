@@ -1,4 +1,4 @@
-method	overall	mcv_poisson	mcv_knn15	spatial_contrast	within_type_contrast	marker_leakage	own_marker_retention	cell_geometry	assay: STpuppeteer simulation	mean_realtime_s	mean_peak_rss_gb
+method	overall	mcv_poisson	mcv_knn15	spatial_contrast	within_type_contrast	marker_leakage	own_marker_retention	cell_geometry	assay: Xenium	mean_realtime_s	mean_peak_rss_gb
 bipca	0.7143	0.7141	0.6359	0.9752	0.8983	0.5046	0.5043	0.7675	0.7143	39.7933	0.7768
 dca	0.6763	0.7126	0.6297	0.9159	0.7861	0.506	0.4706	0.7134	0.6763	20.6867	0.6954
 magic	0.6712	0.7141	0.6308	0.9296	0.9526	0.4731	0.4386	0.5593	0.6712	8.1733	0.3994
