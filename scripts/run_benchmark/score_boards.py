@@ -985,7 +985,8 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
              "(over-smoothed), orange larger (noise kept)." if args.contrast != "correlation" or args.spectrum else ""), fontsize=7.5, color="#555555", va="center")
   if has_res:
     ax.text(name_x, legy + 1.5, "Resources: mean per dataset of each method's task (wall time and peak memory "
-            "from Nextflow's trace; CPU memory only), on crops on one machine with an H100 GPU. Darker is less.",
+            "from Nextflow's trace; CPU memory only), on crops " + ("(the Xenium kidney simulations on a machine with an "
+            "H100 GPU, the others on one with an RTX 5070 Ti)" if TRUE_MU else "on one machine with an H100 GPU") + ". Darker is less.",
             fontsize=7.5, color="#555555", va="center")
   name = f"leaderboard_{board}{SUFFIX}" + ("_from_baseline" if from_baseline else "")
   # tight: long notes are not cut off at the right edge
@@ -1005,7 +1006,7 @@ if TRUE_MU:
   n_seeds = scaled["dataset"].str.extract(r"_seed(\d+)", expand=False).nunique()
   n_base = scaled["dataset"].map(lambda d: sim_parts(d)[:2]).nunique()
   NOTE = (f"\nSimulations ({', '.join(sorted(set(scaled['dataset'].map(simulator_of)), key=column_order))}) on {n_base} "
-          f"base datasets, {n_seeds} seeds and the leakage levels averaged. "
+          f"base datasets, {n_seeds} seeds" + (" and the leakage levels" if scaled["dataset"].str.contains("_leak").any() else "") + " averaged. "
           "The held-out counts are a 10% sample of the cell, not the ideal.")
   TRUTH = ("the simulation's true expression, true_mu, at the held-out depth", "true expression")
   ON = " (simulated truth" + (f", {SUBSET_TITLE[args.subset]})" if args.subset != "all" else ")")
