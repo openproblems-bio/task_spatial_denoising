@@ -18,6 +18,24 @@ argument_groups:
         __merge__: /src/api/file_solution.yaml
         required: true
         direction: output
+  - name: Processing
+    description: |
+      Passed on to `data_processors/process_dataset`. A full run processes every dataset twice,
+      once as it is and once with `--spillover_frac 0.2`, for the two boards of the task.
+    arguments:
+      - name: "--spillover_frac"
+        type: double
+        default: 0
+        description: |
+          Fraction of the training molecules moved to spatial neighbours (simulated spillover).
+          With a value above 0, the `auto` entry adds the suffix `_spillover<percent>` to the id
+          of every dataset, as `process_dataset` does to its `dataset_id`, so that the clean and
+          the spillover version of a dataset can be published side by side.
+      - name: "--n_obs_limit"
+        type: integer
+        description: |
+          Maximum number of observations; larger datasets are cropped to a spatially contiguous
+          patch. By default, the default of `process_dataset` (30,000).
 
 resources:
   - type: nextflow_script

@@ -1,0 +1,71 @@
+board	metric	spearman_vs_simulations_heldout	n_methods_simulations_heldout	spearman_vs_main_boards_real_data	n_methods_main_boards_real_data
+reconstruction	overall	0.94	26	0.858	26
+reconstruction	mcv_poisson	0.979	26	0.912	26
+reconstruction	mcv_knn15	0.976	26	0.895	26
+reconstruction	spatial_contrast	0.91	26	0.863	26
+reconstruction	within_type_contrast	0.911	26	0.865	26
+reconstruction	marker_leakage	0.699	26	0.398	26
+reconstruction	own_marker_retention	0.601	26	0.343	26
+reconstruction	cell_geometry	0.912	26	0.576	26
+reconstruction	level: STpuppeteer leakage 0%		0		0
+reconstruction	level: STpuppeteer leakage 10%		0		0
+reconstruction	level: STpuppeteer leakage 20%		0		0
+reconstruction	level: scDesign3 no leakage		0		0
+reconstruction	detail: STpuppeteer: CosMx colorectal, leakage 0%		0		0
+reconstruction	detail: STpuppeteer: CosMx colorectal, leakage 10%		0		0
+reconstruction	detail: STpuppeteer: CosMx colorectal, leakage 20%		0		0
+reconstruction	detail: STpuppeteer: CosMx liver, leakage 0%		0		0
+reconstruction	detail: STpuppeteer: CosMx liver, leakage 10%		0		0
+reconstruction	detail: STpuppeteer: CosMx liver, leakage 20%		0		0
+reconstruction	detail: STpuppeteer: MERFISH human cortex, leakage 0%		0		0
+reconstruction	detail: STpuppeteer: MERFISH human cortex, leakage 10%		0		0
+reconstruction	detail: STpuppeteer: MERFISH human cortex, leakage 20%		0		0
+reconstruction	detail: STpuppeteer: Xenium breast cancer, leakage 0%		0		0
+reconstruction	detail: STpuppeteer: Xenium breast cancer, leakage 10%		0		0
+reconstruction	detail: STpuppeteer: Xenium breast cancer, leakage 20%		0		0
+reconstruction	detail: STpuppeteer: Xenium lung fibrosis, leakage 0%		0		0
+reconstruction	detail: STpuppeteer: Xenium lung fibrosis, leakage 10%		0		0
+reconstruction	detail: STpuppeteer: Xenium lung fibrosis, leakage 20%		0		0
+reconstruction	detail: STpuppeteer: Xenium mouse brain, leakage 0%		0		0
+reconstruction	detail: STpuppeteer: Xenium mouse brain, leakage 10%		0		0
+reconstruction	detail: STpuppeteer: Xenium mouse brain, leakage 20%		0		0
+reconstruction	detail: scDesign3: Slide-seqV2 hippocampus, no leakage		0		0
+reconstruction	detail: scDesign3: Stereo-seq olfactory bulb, no leakage		0		0
+reconstruction	detail: scDesign3: Visium DLPFC, no leakage		0		0
+reconstruction	detail: scDesign3: Visium HD lung metastasis, no leakage		0		0
+reconstruction	detail: scDesign3: Visium colorectal cancer, no leakage		0		0
+spillover	overall	0.938	26	0.872	26
+spillover	mcv_poisson	0.986	26	0.928	26
+spillover	mcv_knn15	0.964	26	0.906	26
+spillover	spatial_contrast	0.926	26	0.868	26
+spillover	within_type_contrast	0.919	26	0.836	26
+spillover	marker_leakage	0.682	26	0.534	26
+spillover	own_marker_retention	0.606	26	0.269	26
+spillover	cell_geometry	0.971	26	0.6	26
+spillover	level: STpuppeteer leakage 0%		0		0
+spillover	level: STpuppeteer leakage 10%		0		0
+spillover	level: STpuppeteer leakage 20%		0		0
+spillover	level: scDesign3 no leakage		0		0
+spillover	detail: STpuppeteer: CosMx colorectal, leakage 0%		0		0
+spillover	detail: STpuppeteer: CosMx colorectal, leakage 10%		0		0
+spillover	detail: STpuppeteer: CosMx colorectal, leakage 20%		0		0
+spillover	detail: STpuppeteer: CosMx liver, leakage 0%		0		0
+spillover	detail: STpuppeteer: CosMx liver, leakage 10%		0		0
+spillover	detail: STpuppeteer: CosMx liver, leakage 20%		0		0
+spillover	detail: STpuppeteer: MERFISH human cortex, leakage 0%		0		0
+spillover	detail: STpuppeteer: MERFISH human cortex, leakage 10%		0		0
+spillover	detail: STpuppeteer: MERFISH human cortex, leakage 20%		0		0
+spillover	detail: STpuppeteer: Xenium breast cancer, leakage 0%		0		0
+spillover	detail: STpuppeteer: Xenium breast cancer, leakage 10%		0		0
+spillover	detail: STpuppeteer: Xenium breast cancer, leakage 20%		0		0
+spillover	detail: STpuppeteer: Xenium lung fibrosis, leakage 0%		0		0
+spillover	detail: STpuppeteer: Xenium lung fibrosis, leakage 10%		0		0
+spillover	detail: STpuppeteer: Xenium lung fibrosis, leakage 20%		0		0
+spillover	detail: STpuppeteer: Xenium mouse brain, leakage 0%		0		0
+spillover	detail: STpuppeteer: Xenium mouse brain, leakage 10%		0		0
+spillover	detail: STpuppeteer: Xenium mouse brain, leakage 20%		0		0
+spillover	detail: scDesign3: Slide-seqV2 hippocampus, no leakage		0		0
+spillover	detail: scDesign3: Stereo-seq olfactory bulb, no leakage		0		0
+spillover	detail: scDesign3: Visium DLPFC, no leakage		0		0
+spillover	detail: scDesign3: Visium HD lung metastasis, no leakage		0		0
+spillover	detail: scDesign3: Visium colorectal cancer, no leakage		0		0

@@ -30,58 +30,73 @@ A method that removes noise predicts the held-out molecules better than the raw 
 | `src/workflows` | Nextflow pipelines that process datasets and run the full benchmark |
 | `src/api` | the file formats and interfaces every component has to follow |
 
-The metric descriptions in each `config.vsh.yaml` explain how they are computed.
+Every method, metric and control has a README next to its `config.vsh.yaml`.
 
 ## Methods
 
 | Method | What it does |
 |---|---|
-| MAGIC | diffuses expression over a cell-cell affinity graph in expression space (`magic`, exact; `magic_approx`, on PCA) |
-| ALRA | low-rank approximation that keeps likely biological zeros at zero (`alra`, as published; `alra_no_rescale`, without its final rescaling step) |
-| SAVER | empirical Bayes recovery of expression, using other genes as predictors |
-| scVI | posterior mean expression from a variational autoencoder |
-| resolVI | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
-| DenoIST | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium, Atera); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
-| biPCA | rescales counts so the noise is homoscedastic, then shrinks the singular values |
-| MIST | region-specific low-rank imputation of zeros |
-| Truncated SVD | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
-| DCA | deep count autoencoder: the mean of a negative binomial fitted to the counts by an autoencoder |
-| Sanity | Bayesian inference of each gene's expression in each cell, filtering out Poisson sampling noise |
-| STAGATE | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
-| Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
-| Cell-type-aware spatial smoothing | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
-| Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |
+| [MAGIC](src/methods/magic/README.md) | diffuses expression over a cell-cell affinity graph in expression space (`magic`, exact; `magic_approx`, on PCA) |
+| [ALRA](src/methods/alra/README.md) | low-rank approximation that keeps likely biological zeros at zero (`alra`, as published; `alra_no_rescale`, without its final rescaling step) |
+| [SAVER](src/methods/saver/README.md) | empirical Bayes recovery of expression, using other genes as predictors |
+| [scVI](src/methods/scvi/README.md) | posterior mean expression from a variational autoencoder |
+| [resolVI](src/methods/resolvi/README.md) | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
+| [DenoIST](src/methods/denoist/README.md) | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium, CosMx, Atera); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
+| [Proseg](src/methods/proseg/README.md) | probabilistic cell segmentation from molecule positions, started from the dataset's cells; its expected counts per cell are the denoised counts. Only on datasets with molecule positions (Xenium kidney, CosMx); on the others it returns the training counts. |
+| [biPCA](src/methods/bipca/README.md) | rescales counts so the noise is homoscedastic, then shrinks the singular values |
+| [MIST](src/methods/mist/README.md) | region-specific low-rank imputation of zeros |
+| [Truncated SVD](src/methods/truncated_svd/README.md) | baseline: a rank-k approximation of the normalised counts. It uses ALRA's functions (`choose_k` and the unthresholded matrix of `alra`), so it is ALRA without its thresholding and rescaling |
+| [DCA](src/methods/dca/README.md) | deep count autoencoder: the mean of a negative binomial fitted to the counts by an autoencoder |
+| [Sanity](src/methods/sanity/README.md) | Bayesian inference of each gene's expression in each cell, filtering out Poisson sampling noise |
+| [STAGATE](src/methods/stagate/README.md) | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
+| [spARC](src/methods/sparc/README.md) | MAGIC-style diffusion over a spatial graph (spatial neighbours that are also expression neighbours) and then over an expression graph |
+| [SEDR](src/methods/sedr/README.md) | masked autoencoder combined with a variational graph autoencoder over the spatial neighbour graph (SEDR's imputation mode); its reconstruction is the denoised expression |
+| [SpotClean](src/methods/spotclean/README.md) | removes spot swapping (molecules that bleed between Visium spots) by EM under SpotClean's Poisson model. Only on Visium spot grids, which it recovers from the coordinates; on other data it returns the training counts. The crops have no tissue-free spots, so its contamination parameters are fixed to SpotClean's estimates on its example slide (bleeding rate 0.403, distal rate 0.359, radius 10) instead of estimated |
+| [Spatial kNN smoothing](src/methods/spatial_knn_smoothing/README.md) | baseline: averages each cell with its k nearest spatial neighbours |
+| [Cell-type-aware spatial smoothing](src/methods/celltype_spatial_smoothing/README.md) | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
+| [Expression kNN smoothing](src/methods/expression_knn_smoothing/README.md) | baseline: averages each cell with its k nearest neighbours in expression space |
+| [DecontX](src/methods/decontx/README.md) | Bayesian removal of contamination: each cell's counts are a mixture of its own cluster's expression and a contamination profile from the other clusters; returns the decontaminated counts |
 
-Controls: `no_denoising` (the training counts), `perfect_denoising` (the held-out counts),
-`observed_counts` (all counts) and `shuffled_denoising` (profiles assigned to the wrong cells).
+Each method's README (linked above) explains how it works, its equations, its reference, the
+parameters used here and its caveats.
+
+Controls: [`no_denoising`](src/control_methods/no_denoising/README.md) (the training counts),
+[`perfect_denoising`](src/control_methods/perfect_denoising/README.md) (the held-out counts),
+[`observed_counts`](src/control_methods/observed_counts/README.md) (all counts) and
+[`shuffled_denoising`](src/control_methods/shuffled_denoising/README.md) (profiles assigned to the
+wrong cells).
 
 ## Metrics
 
 All metrics compare a method's output with the held-out molecules. Those ending in `_rel` are
 relative to no denoising: 0 is no better than leaving the training counts alone, higher is better.
 `mcv_poisson` and `mcv_sqrt_mse` are losses (lower is better), and the `_pearson` metrics are
-correlations (higher is better). The leaderboards use the six metrics marked ✓, scored by
+correlations (higher is better). The leaderboards use the seven metrics marked ✓, scored by
 `scripts/run_benchmark/score_boards.py` cell by cell against the held-out molecules: MCV per cell
 and pooled over 15 neighbours, spatial and within-type contrast on profiles normalised to the same
-depth per cell (so differences in depth between neighbours don't count), and the marker metrics as
+depth per cell (so differences in depth between neighbours don't count) as the calibration slope of
+the predicted against the held-out contrast, which needs no noise correction
+([docs/contrast_metrics.md](docs/contrast_metrics.md)), and the marker metrics as
 each boundary cell's share of other types' markers and amount of its own, compared with its
 held-out counts. Molecular cross-validation counts twice, so that its variants don't outweigh the
 other questions.
 
 | Metric | What it measures | Ranked |
 |---|---|---|
-| `mcv_poisson` | how well each cell's denoised profile predicts its held-out molecules (Poisson loss), the standard molecular cross-validation | ✓ |
-| `mcv_sqrt_mse` | the same as squared error on the sqrt scale | |
-| `mcv_knn15_poisson_rel` | the same after pooling each cell with its 15 nearest spatial neighbours, relative to no denoising | ✓ |
-| `mcv_knn5_poisson_rel`, `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` | the same at 5 and 50 neighbours, and on the sqrt scale | |
-| `spatial_contrast_pearson` | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
-| `spatial_contrast_mse_rel` | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
-| `within_type_contrast_pearson` | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
-| `marker_leakage_rel` | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
-| `own_marker_retention_rel` | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
+| `mcv_poisson` ([mcv](src/metrics/mcv/README.md)) | how well each cell's denoised profile predicts its held-out molecules (Poisson loss), the standard molecular cross-validation | ✓ |
+| `mcv_sqrt_mse` ([mcv](src/metrics/mcv/README.md)) | the same as squared error on the sqrt scale | |
+| `mcv_knn15_poisson_rel` ([mcv_spatial_knn](src/metrics/mcv_spatial_knn/README.md)) | the same after pooling each cell with its 15 nearest spatial neighbours, relative to no denoising | ✓ |
+| `mcv_knn5_poisson_rel`, `mcv_knn50_poisson_rel`, `mcv_knn*_sqrt_mse_rel` ([mcv_spatial_knn](src/metrics/mcv_spatial_knn/README.md)) | the same at 5 and 50 neighbours, and on the sqrt scale | |
+| `spatial_contrast_pearson` ([spatial_contrast](src/metrics/spatial_contrast/README.md)) | whether a method keeps the real differences between a cell and its neighbours, rather than smoothing them away (correlation with the held-out differences, corrected for their noise) | ✓ |
+| `spatial_contrast_mse_rel` ([spatial_contrast](src/metrics/spatial_contrast/README.md)) | the squared error between a method's cell-minus-neighbours differences and the true ones, relative to no denoising; unlike the correlation, it also penalises differences that keep their pattern but are shrunk or exaggerated | |
+| `within_type_contrast_pearson` ([spatial_contrast_within_type](src/metrics/spatial_contrast_within_type/README.md)) | the same, comparing each cell only with nearby cells of the same type, so that it measures variation within a cell type | ✓ |
+| `marker_leakage_rel` ([marker_leakage](src/metrics/marker_leakage/README.md)) | how much of other cell types' marker expression a method removes from cells at a boundary with another type (spillover), relative to no denoising | ✓ |
+| `own_marker_retention_rel` ([marker_leakage](src/metrics/marker_leakage/README.md)) | how much of those cells' own marker expression a method keeps, relative to no denoising. A method that removed all expression would also score well on `marker_leakage_rel`, so the two are read together | ✓ |
+| `cell_geometry_pearson` | whether a method keeps which cells are similar to which: the correlation between the inner products of all pairs of cells' normalised profiles and those of the held-out counts, corrected for their noise. Smoothing that makes cells alike, or kept noise, lowers it ([details](src/metrics/cell_geometry/README.md)) | ✓ |
 
 Cell types come from the dataset's labels, or from clusters of the counts if it has none. The
-`config.vsh.yaml` of each metric describes the computation in full.
+README of each metric component (linked in the table) gives its equations, parameters and caveats,
+and how the leaderboard computes it.
 
 ## Getting started
 
@@ -134,28 +149,58 @@ runs it on all six, so a component that breaks on one assay fails in GitHub Acti
 | Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
 
 **The benchmark** uses those six plus crops of larger OpenProblems datasets in LaminDB: one crop
-of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 44 datasets in
+of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 100 datasets in
 all. The datasets to crop are listed in `scripts/create_test_resources/crop_datasets.yaml`;
 `crop_datasets.py` reads AnnData artifacts lazily (only the cells it keeps) and downloads only the
 table of SpatialData artifacts.
 
 | Assay | Dataset | Crops |
 |---|---|---|
-| CosMx | human colorectal cancer (5 patients) | 6 sections |
+| CosMx | human colorectal cancer (5 patients); human liver (normal and hepatocellular carcinoma) | 6 + 2 sections |
 | MERFISH | mouse brain; human cortex (MTG) | 3 + 1 |
-| Xenium | human ovarian cancer (Prime 5K); human kidney | 1 + 1 |
+| Xenium | human ovarian cancer (Prime 5K); human kidney; human breast cancer; human lung cancer; mouse brain (4 sections); human lung fibrosis (Vannan et al. 2025, 4 samples); human renal cell carcinoma (Proseg paper, 4 patients) | 1 + 1 + 1 + 1 + 4 + 4 + 4 |
 | Slide-tags | human tonsil, human melanoma, mouse embryo | 3 |
-| Slide-seqV2 | mouse olfactory bulb | 1 |
-| Stereo-seq | mouse embryo, E9.5 to E16.5; Drosophila embryo | 8 + 1 |
+| Slide-seqV2 | mouse olfactory bulb; mouse hippocampus | 1 + 1 |
+| Stereo-seq | mouse embryo, E9.5 to E16.5; Drosophila embryo; mouse olfactory bulb | 8 + 1 + 1 |
 | DBiT-seq | mouse embryo E10 | 1 |
 | seqFISH | mouse organogenesis | 1 |
+| STARmap | mouse visual cortex | 1 |
 | Visium CytAssist | human tonsil and lymph node (SpaMosaic) | 6 sections |
-| Visium | human glioblastoma (Greenwald et al. 2024) | 4 sections |
-| Atera WTA | human cervical cancer (10x preview, 18,028 genes) | 1 |
+| Visium | human glioblastoma (Greenwald et al. 2024) | 5 sections |
+| Atera WTA | human cervical cancer (10x preview, 18,028 genes, with molecule positions) | 1 |
+| Visium | human dorsolateral prefrontal cortex (DLPFC, spatialLIBD) | 12 sections |
+| Visium | 10x tumour datasets (breast, prostate, ovarian, glioblastoma, colorectal); mouse brain | 9 + 2 |
+| Visium HD | mouse lung metastasis (SPAC-seq, segmented cells) | 3 sections |
+| Spatial Transcriptomics | mouse brain (wild type and Alzheimer's model); human melanoma (Thrane et al. 2018, 4 patients x 2 replicates) | 2 + 8 sections |
+
+The datasets added on 11 December come from the LaminDB uploads of other hackathon teams (glioblastoma
+ZH881T1, Visium HD) and from the papers of the benchmarked methods: STAGATE (DLPFC, Slide-seqV2
+hippocampus, Stereo-seq olfactory bulb, Visium mouse brain, STARmap), MIST (10x Visium tumours, ST
+mouse brain), DenoIST (Xenium mouse brain) and resolVI and Proseg (Xenium with molecule positions).
+Molecule positions: all Xenium datasets, five of the six CosMx sections, the Atera WTA crop (the
+only whole-transcriptome one) and the Stereo-seq olfactory bulb. Fifteen STpuppeteer simulations on the Xenium kidney crop (five leakage levels, three seeds),
+with known leakage and true expression, are run separately for the boards against the true expression
+(`results/latest/simulated_truth/`).
+
+Added on 11 December afternoon, after the user's decision to include publicly downloadable datasets
+whose source states no licence: Xenium mouse brain replicates 2 and 3 (10x), four lung fibrosis
+samples of Vannan et al. 2025 (GEO), four patients of the Proseg renal cell carcinoma data
+(figshare), CosMx human liver (Bruker's ungated download), and the Spatial Transcriptomics melanoma
+of Thrane et al. 2018 (a CC BY 4.0 Zenodo copy). Data behind a login or registration form were not
+added (CosMx NSCLC and mouse brain, Vizgen MERSCOPE showcases, the resolVI colitis data on Dryad);
+see `docs/dataset_provenance.md`.
+
 
 The Zenodo datasets (Slide-tags, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH
 human cortex) are the sources of the `zenodo` loaders in openproblems-bio/datasets
-(10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/`.
+(10.5281/zenodo.12785822, CC BY 4.0), uploaded as full sections to `hackathon/spatial_denoising/` with
+`scripts/create_resources/convert_zenodo.py`. The record's licence is not that of every original
+dataset. [docs/dataset_provenance.md](docs/dataset_provenance.md) records the source, licence,
+LaminDB uid and processing code of every dataset, and how its crop is made. Publicly available
+datasets are included even when their source states no licence, since anyone can download them
+without a login or accepting terms and the download location and processing script are recorded;
+their licence status is listed in
+[that table](docs/dataset_provenance.md#datasets-without-a-stated-open-licence).
 
 The Atera crop is 3,000 cells of 10x's preview of its whole-transcriptome imaging assay (CC BY 4.0),
 with their molecules. `scripts/create_test_resources/atera_cervical_cancer.py` reads them from the
@@ -182,11 +227,46 @@ uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
 
 ## Latest results
 
-Two leaderboards, from all methods on the six hosted test datasets (Xenium 2, Visium 2,
-Slide-tags 1, MERFISH 1), scored with `scripts/run_benchmark/score_boards.py`. On both, every
+**Against a known truth: simulations.** 61 simulations with a known true expression per cell and
+gene, on 12 real base datasets across tissues and technologies, each clean and with spillover:
+- **STpuppeteer** on 7 imaging datasets (Xenium kidney, mouse brain, lung fibrosis, breast cancer;
+  CosMx liver and colorectal; MERFISH cortex). It keeps the real cell positions and types, simulates
+  the RNA with Gamma-Poisson noise, and leaks a known share of each cell's molecules into its
+  neighbours (0 to 40%).
+- **scDesign3** on 5 spot and sequencing datasets (Visium DLPFC and colorectal cancer, Visium HD,
+  Slide-seqV2, Stereo-seq), fitted to the real data with cell type and spatial terms.
+
+The boards in [results/latest/simulated_truth](results/latest/simulated_truth/README.md) are the main
+boards' figure and seven metrics with the true expression as the truth, with columns per simulator
+and base dataset. Against the truth, biPCA (0.82), MAGIC (0.78), DCA and scVI (0.75) lead, and no
+denoising scores 0.52.
+
+On the simulations, the held-out metrics rank the methods much as the truth does: Spearman 0.94
+(reconstruction, 26 methods), and 0.92-0.98 on the imaging simulations. The real-data boards'
+ranking agrees with the truth at 0.86. The exception is scDesign3 on Visium, whose fitted truth is
+spatially smooth on 55 µm spots and so favours spatial smoothing (agreement 0.13).
+
+[![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
+
+The spillover version and the boards on imaging-based and sequencing-based base datasets are in
+[results/latest/simulated_truth](results/latest/simulated_truth/README.md#boards-on-subsets).
+
+**On the real data**, where the truth is each cell's held-out molecules:
+
+Two leaderboards, from all methods on all 99 test datasets across 14 assays, each also with 20%
+simulated spillover (the six hosted test datasets, and 73 crops of LaminDB datasets: MERFISH,
+Xenium, Visium, Stereo-seq, CosMx, Slide-tags, DBiT-seq, Slide-seqV2, Visium CytAssist, Xenium
+Prime 5K, seqFISH, STARmap, Visium HD, Spatial Transcriptomics), scored with `scripts/run_benchmark/score_boards.py`. The run used reduced
+settings so that it fits in one evening on one machine: every dataset cut to 500 cells, DenoIST
+with one initialisation, and gene caps for DenoIST, MIST and SAVER (see
+[results/latest](results/latest/README.md)); rankings may differ at full size. On both, every
 metric compares each cell with its own held-out molecules, as molecular cross-validation does, and
-scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 (red line) and the
-held-out counts at 1. See [results/latest](results/latest/README.md) for how to read them.
+scores are scaled per dataset with shuffled profiles at 0, no denoising at 0.5 and the
+held-out counts at 1. Marks are OpenProblems-style rounded squares that grow with the score;
+the last columns are each method's mean runtime and peak memory per dataset, measured on crops on
+one machine with an H100 GPU. Each board also comes in a version whose smallest mark is no
+denoising (`leaderboard_*_from_baseline.png`). See [results/latest](results/latest/README.md) for
+how to read them.
 
 **Reconstruction:** methods denoise the training counts as they are.
 
@@ -197,10 +277,20 @@ the methods saw them; the held-out molecules were not.
 
 [![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
 
+**Boards on subsets of the datasets:** imaging-based assays (33 datasets), sequencing-based assays
+(66), and imaging datasets with molecule positions (24, where DenoIST and Proseg use them), in
+[results/latest](results/latest/README.md#boards-on-subsets-of-the-datasets).
+
+**Background-aware MCV:** the 15 imaging datasets that count negative controls per cell (13 Xenium, CosMx liver) also have
+their own boards. There, MCV adds each cell's expected background, from its negative-control probe and
+unused-code counts, to every prediction, so a method that keeps the background predicts it twice
+([docs/background_mcv.md](docs/background_mcv.md)). Rankings barely change (Spearman 0.997-0.999
+overall): [results/latest](results/latest/README.md#background-aware-mcv-on-datasets-with-negative-controls).
+
 ## Running the benchmark
 
-**Full runs** (all 44 test datasets, each also with simulated spillover) run on the team's cloud
-machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
+**Runs on all test datasets** (100 crops and hosted datasets, each also with simulated spillover)
+run on the team's cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
 more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
 method on all datasets.
 
@@ -213,7 +303,9 @@ On the cloud machine and in GitHub Actions, DenoIST and MIST run on the genes wi
 counts, to keep their run time down; the other genes keep their training counts
 (`scripts/run_benchmark/ci_paramsets.yaml`). MIST uses 2,000 genes: every gene of most imaging
 panels and 54 to 90% of the counts of the other datasets. DenoIST, built for imaging panels, uses
-2,000 genes on them and 500 on whole-transcriptome data. All other methods use all genes.
+2,000 genes on them and 500 on whole-transcriptome data. SAVER denoises all genes, but with its own
+speed-up (`pred.genes`) only the 2,000 genes with the most counts are predicted from other genes; the
+rest are shrunk towards their mean. All other methods use all genes.
 
 Every dataset is also run with **simulated spillover**: 20% of each cell's training molecules
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
@@ -229,6 +321,38 @@ leakage metric shows it more clearly.
 To run the same thing locally, run `uv run scripts/create_test_resources/crop_datasets.py`, then
 `scripts/run_benchmark/run_test_local.sh`.
 
+### Quick check and full runs
+
+The quick check (GitHub Actions, and `run_test_local.sh` on the cloud machine) is there to show
+that every method and metric runs. It is not the benchmark result:
+
+| | Quick check | Full run |
+|---|---|---|
+| Script | `run_test_local.sh` | `run_full_seqeracloud.sh` (Seqera Cloud, AWS) or `run_full_local.sh` |
+| Datasets | the six hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | the same LaminDB datasets (`crop_datasets.yaml`) at full size, whole sections with their molecule positions, exported by `scripts/create_resources/full_datasets.sh` and processed by `resources.sh`, cropped only above 30,000 observations |
+| Spillover | `SPILLOVER_FRACS=0.2` | each dataset also as `<id>_spillover20` |
+| Parameters | `ci_paramsets.yaml`: fast settings and gene caps for the slow methods | `full_paramsets.yaml`: the methods' own defaults and variants, with 2,000-gene caps for SAVER's prediction and DenoIST |
+| Resources | 2 CPUs and 5 GB per process (`labels_ci.config`); on the cloud machine, one H100 | the labels of each method (`labels_tw.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE, SEDR) run on the GPU queue |
+
+Scores from the quick check can differ from those of a full run: the crops are small, so learned
+models see few cells, and the slow methods see fewer genes, epochs, experts or initialisations.
+
+**Launching a full run** needs the Seqera Platform CLI (`tw`) and access to the OpenProblems
+workspace, and the AWS CLI. **[docs/running_full_benchmark.md](docs/running_full_benchmark.md)**
+is the guide for OpenProblems maintainers: prerequisites, expected runtime and memory per method
+(estimated, not yet measured at full size), scoring a full run, and adding datasets and methods.
+
+```bash
+scripts/create_resources/full_datasets.sh         # once per dataset version: export from LaminDB, upload to S3
+scripts/create_resources/resources.sh             # train and held-out data, clean and with spillover
+scripts/run_benchmark/run_full_seqeracloud.sh     # the benchmark; REVISION=<branch or tag>, default build/main
+scripts/run_benchmark/fetch_full_run.sh <run id>  # then score_boards.py on it for the leaderboards
+```
+
+Results go to `s3://openproblems-data/resources/task_spatial_denoising/results/run_<date>/`.
+DCA uses TensorFlow 2.4 for CPU (the only version it supports), so it runs on CPU nodes; biPCA,
+SAVER, DenoIST and the other methods do not use a GPU either.
+
 ## Open questions
 
 - **Spillover.** Molecules from the wrong cell are in both halves of the split, so molecular
@@ -241,17 +365,20 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
   rankings (rank correlation 0.99) but reorders spatial contrast (0.73): with the standard split, a
   cell's own overdispersion lands in both halves and favours methods that keep it. Should it be the
   default? A negative binomial loss ranks like the Poisson loss (0.99); a 50/50 split is untested.
-- **Datasets.** 44 test datasets across 12 assays, cropped to 2,500 cells per section so a run
+- **Datasets.** 100 test datasets across 15 assays, cropped to 2,500 cells per section so a run
   takes hours and can be iterated on. Methods rank differently on imaging and on spot- or
   bin-based assays, and the overall score weights each assay by its number of datasets (Stereo-seq
   has 9): average per assay, or rank the two kinds of data separately?
 - **Spot-based assays.** On Visium, a spot at a domain boundary really holds cells of both domains,
-  so foreign markers there are partly real. SpotClean would also need the spots outside the
-  tissue, which these datasets leave out.
-- **Molecule positions.** Only the Xenium and Atera datasets give methods molecule positions (the
-  two hosted test datasets, the kidney crop and the Atera crop, the only one of the whole
-  transcriptome), and only they get molecule-level spillover. The other crop
-  sources in LaminDB are tables without molecules (CosMx, Xenium ovarian, MERFISH) or spot-based.
+  so foreign markers there are partly real. SpotClean estimates spot swapping from the spots
+  outside the tissue, which these datasets leave out: here it runs with parameters estimated on
+  another slide (see its [README](src/methods/spotclean/README.md)).
+- **Molecule positions.** The Xenium datasets (the two hosted test datasets and the kidney crop),
+  the Atera WTA crop (whole transcriptome) and five of the six CosMx sections (all but 120, whose file on Zenodo is truncated) give methods
+  molecule positions, and only they get molecule-level spillover. The other crop sources in
+  LaminDB are tables without molecules (Xenium ovarian, MERFISH) or spot-based. On CosMx, Proseg
+  removes much more than on Xenium (net 21-42% of the counts on two sections, against +7% on the
+  kidney), likely because CosMx cells there are only 6-7 µm apart.
 - **Matched references.** scRNA-seq profiles per cell type could score spillover removal, for
   datasets with a matched reference.
 - **Component tests** use the six hosted test datasets only, not the cropped datasets that the

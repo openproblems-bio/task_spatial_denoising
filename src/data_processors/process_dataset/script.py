@@ -25,6 +25,8 @@ par = {
   "n_cell_type_clusters": 8,
   "dataset_id": None,
   "seed": 0,
+  "replicates": [],
+  "replicate_min_cells": 20,
 }
 meta = {"resources_dir": "src/utils"}
 ## VIASH END
@@ -38,6 +40,7 @@ from spatial_mcv import (
   fill_dataset_metadata,
   read_anndata,
   read_transcripts,
+  replicate_prior,
   training_transcripts,
   move_edge_molecules,
   spatial_coordinates,
@@ -137,6 +140,9 @@ meta_keys = ["dataset_name", "dataset_url", "dataset_reference", "dataset_summar
 obs_solution = adata.obs[[]].copy()
 if "assay" in adata.obs:
   obs_solution["assay"] = np.asarray(adata.obs["assay"].astype(str), dtype=object)
+# the expected false detections of one gene per cell, from negative controls (only for the metrics)
+if "negcontrol_background" in adata.obs:
+  obs_solution["negcontrol_background"] = adata.obs["negcontrol_background"].to_numpy(dtype=float)
 
 # cell types, for the metrics only: the dataset's labels, or clusters of the observed counts
 if par["obs_cell_type"] in adata.obs and adata.obs[par["obs_cell_type"]].notna().all():
@@ -148,6 +154,34 @@ else:
   cell_type_source = "clusters"
 obs_solution["cell_type"] = cell_type
 print(f">> Cell types from {cell_type_source}: {len(set(cell_type))} types", flush=True)
+
+# experimental: a prior of each cell type's expression from other sections of the same tissue, from
+# which the metrics can make a replicate-informed held-out target (the split itself is unchanged)
+replicate_uns, replicate_varm = {}, {}
+if par.get("replicates"):
+  if cell_type_source != "labels":
+    print(">> WARNING: --replicates needs cell type labels (clusters differ between sections); no replicate prior", flush=True)
+  else:
+    reps, names = [], []
+    for path in par["replicates"]:
+      rep = read_anndata(path)
+      rep.var_names_make_unique()
+      if par["obs_cell_type"] not in rep.obs:
+        print(f">> WARNING: replicate {path} has no '{par['obs_cell_type']}'; skipped", flush=True)
+        continue
+      rc = to_csr_int(rep.X if par["layer_counts"] == "X" else rep.layers[par["layer_counts"]])
+      ok = (np.asarray(rc.sum(axis=1)).ravel() >= par["min_counts_per_obs"]) & rep.obs[par["obs_cell_type"]].notna().to_numpy()
+      reps.append((rc[ok], rep.obs[par["obs_cell_type"]].astype(str).to_numpy()[ok], rep.var_names))
+      names.append(str(rep.uns.get("dataset_id", path)))
+      print(f">> Replicate {names[-1]}: {ok.sum()} cells", flush=True)
+    if reps:
+      types, m, phi = replicate_prior(reps, var.index, min_cells=par["replicate_min_cells"])
+      covered = np.isin(cell_type, types).mean()
+      print(f">> Replicate prior: {len(types)} cell types (covering {covered:.0%} of the cells), "
+            f"{int((~np.isnan(m[:, 0])).sum()) if len(types) else 0} of {len(var)} genes, "
+            f"median overdispersion {np.nanmedian(phi) if len(types) else float('nan'):.3g}", flush=True)
+      replicate_varm = {"replicate_mean": m, "replicate_overdispersion": phi}
+      replicate_uns = {"replicate_cell_types": np.asarray(types, dtype=object), "replicate_sections": np.asarray(names, dtype=object)}
 
 output_train = ad.AnnData(
   layers={"counts": X_train},
@@ -174,7 +208,9 @@ output_solution = ad.AnnData(
   obs=obs_solution,
   var=var.copy(),
   obsm={"spatial": adata.obsm["spatial"]},
+  varm=replicate_varm,
   uns={
+    **replicate_uns,
     "dataset_id": dataset_id,
     "normalization_id": "counts",
     **{k: adata.uns[k] for k in meta_keys if k in adata.uns},

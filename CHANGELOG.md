@@ -9,6 +9,45 @@
   `upload_dataset.py --source <url>` records the file a dataset was made from as its input,
   registered by URL without copying it.
 
+* Leaderboards: the spatial and within-type contrast columns are now the calibration slope
+  `beta = sum(P T) / sum(P^2)` of the predicted against the held-out contrast (distance
+  `|log beta|`), instead of the noise-corrected correlation. Training and held-out noise are
+  independent, so the slope needs no noise subtraction, and it sees whether the contrast is shrunk
+  to the true size. On the STpuppeteer simulations it ranks methods like the slope against the true
+  expression (Spearman 0.93 and 0.80, against 0.72 and 0.36 for the correlation).
+  `src/utils/contrast_metrics.py`; validation, the other candidates (cross-split direction, relative
+  error, spatial power spectrum) and why they are not used: `docs/contrast_metrics.md`.
+  `score_boards.py --contrast correlation` gives the earlier metric.
+
+* Full-size datasets from LaminDB for the full runs: `scripts/create_resources/full_datasets.sh`
+  exports every dataset of `crop_datasets.yaml` (`crop_datasets.py --full`: whole sections, with
+  their molecule positions when they have them) and uploads them with state files;
+  `resources.sh` runs `process_datasets` on them (clean and 20% spillover; the 30,000-observation
+  patch cap stays). `crop_datasets.yaml` stays the one list of the datasets; `full_only` entries
+  (the full sources of the hosted test datasets) are skipped by the quick check. `process_datasets`
+  no longer drops SpatialData and h5ad inputs: its schema check (which reads AnnData zarr only)
+  now runs on AnnData zarr inputs only. LaminDB is read anonymously.
+
+* Full runs: `full_paramsets.yaml` caps SAVER's regression prediction (`pred_genes: 2000`) and
+  DenoIST's genes (2,000, also on whole-transcriptome data), whose full-size runtimes were
+  estimated at days per dataset otherwise; it names the methods that run with their defaults
+  (incl. spARC and DecontX). `scripts/run_benchmark/check_paramsets.py` (Test workflow) keeps it in
+  step with the methods' variants and arguments. Proseg gets `highmem`, Proseg and biPCA
+  `hightime`. Estimated full-size runtime and memory: `docs/running_full_benchmark.md`.
+
+* `docs/running_full_benchmark.md`: running the whole benchmark at full size on the OpenProblems
+  cloud, for maintainers (prerequisites, commands, estimated runtime and memory per method, scoring,
+  adding datasets and methods). `run_full_seqeracloud.sh` stores the predictions
+  (`STORE_PREDICTIONS`, `--store_steps method`), and `scripts/run_benchmark/fetch_full_run.sh`
+  downloads a full run in the layout `score_boards.py` reads, so its leaderboards are made as those
+  of the test runs.
+
+* Full runs on Seqera Cloud: `run_full_seqeracloud.sh` runs the benchmark on the task's datasets
+  on S3 with `full_paramsets.yaml` (the methods' own defaults and variants, no gene caps or fast
+  settings). `resources.sh` makes each dataset twice, as it is and with 20% simulated spillover
+  (`<id>_spillover20`), with the new `--spillover_frac` and `--n_obs_limit` of `process_datasets`.
+  DenoIST and Sanity get the `hightime` label. The README explains how the quick check differs.
+
 * 21 more test datasets (43 in all): Zenodo sources of the openproblems-bio/datasets loaders
   (Slide-tags ×3, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH human cortex),
   uploaded to `hackathon/spatial_denoising/`; the Stereo-seq mouse embryo (8 time points); and the

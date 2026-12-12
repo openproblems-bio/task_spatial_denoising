@@ -21,6 +21,12 @@ info:
   test_arguments:
     max_genes: 200
 arguments:
+  - name: "--pred_genes"
+    type: integer
+    description: |
+      SAVER's own speed-up: only the genes with the most counts get the regression prediction
+      from other genes; the others get SAVER's estimate under its null model (shrunk towards the
+      gene's mean). All genes are still denoised. By default, all genes get the prediction.
   - name: "--max_genes"
     type: integer
     description: |

@@ -41,6 +41,7 @@ DATASETS="$(echo "$DATASETS" | grep -v '^$' | while read -r id input; do
   done
 done)"
 
+# N_OBS_LIMIT: optionally crop every dataset to a spatially contiguous patch of this many observations
 # ONLY_DATASETS: optionally an egrep pattern; only the datasets whose id matches are run
 if [ -n "${ONLY_DATASETS:-}" ]; then
   DATASETS="$(echo "$DATASETS" | grep -v '^$' | awk '{print $1, $0}' | grep -E "^(${ONLY_DATASETS}) " | cut -d' ' -f2-)"
@@ -56,6 +57,25 @@ DATASETS="$(echo "$DATASETS" | grep -v '^$' | awk -v i="$SHARD_INDEX" -v n="$SHA
 echo "Datasets (shard $SHARD_INDEX of $SHARD_COUNT):"
 echo "$DATASETS"
 
+# REPLICATE_PRIOR: experimental; if set (e.g. 1), the crops of a dataset with several sections of the
+# same tissue (REPLICATE_GROUPS, prefixes of the crop names) get the other sections' crops as
+# --replicates, and their solutions a replicate prior (docs/replicate_heldout_target.md). The split
+# and the default scores do not change; score_boards.py uses the prior with HELDOUT_TARGET=replicate.
+REPLICATE_GROUPS="${REPLICATE_GROUPS:-cosmx_colorectal_cancer merfish_mouse_brain greenwald2024_glioblastoma spamosaic_human_tonsil spamosaic_human_lymph_node visium_human_dlpfc visium_human_breast_cancer_block_a xenium_mouse_brain xenium_human_lung_fibrosis xenium_human_renal_cancer st_human_melanoma_mel1 st_human_melanoma_mel2 st_human_melanoma_mel3 st_human_melanoma_mel4}"
+replicates_of() {
+  local crop group others
+  crop="$(basename "$(dirname "$1")")"
+  for group in $REPLICATE_GROUPS; do
+    case "$crop" in
+      "${group}"_*)
+        others="$(ls -d resources_test/common/cropped/"${group}"_*/dataset.* 2>/dev/null | grep -v "/${crop}/" | paste -sd';' -)"
+        [ -n "$others" ] && echo "$others"
+        return
+        ;;
+    esac
+  done
+}
+
 # split every dataset into train and solution
 params="$data_dir/params.yaml"
 mkdir -p "$data_dir"
@@ -64,6 +84,8 @@ echo "$DATASETS" | while read -r id input frac; do
   [ -z "$id" ] && continue
   out="$data_dir/$id"
   rm -rf "$out" && mkdir -p "$out"
+  replicates=""
+  [ -n "${REPLICATE_PRIOR:-}" ] && replicates="$(replicates_of "$input")"
   # a dataset that fails to process is left out with a warning, so the others still run
   if ! viash run src/data_processors/process_dataset/config.vsh.yaml -- \
     --input "$input" \
@@ -71,6 +93,8 @@ echo "$DATASETS" | while read -r id input frac; do
     --output_solution "$out/solution.anndata.zarr" \
     --split_method "${SPLIT_METHOD:-poisson}" \
     --spillover_frac "$frac" \
+    ${N_OBS_LIMIT:+--n_obs_limit "$N_OBS_LIMIT"} \
+    ${replicates:+--replicates "$replicates"} \
     --seed 123; then
     echo "WARNING: process_dataset failed on $id; it is left out of the benchmark" >&2
     continue

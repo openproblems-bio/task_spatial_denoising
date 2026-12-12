@@ -6,12 +6,25 @@
 # it has several sections, a column with the section of each cell (`section_column`). `label_column`
 # (default `cell_type`) names cell type labels, kept as `obs['cell_type']`. AnnData and SpatialData
 # artifacts both work (for SpatialData, the table named `table`).
+# `negative_controls` (imaging datasets that count them per cell): the obs columns of negative-control
+# probe molecules (`probe`) and of molecules of codes no gene uses (`code`: negative-control and
+# unassigned codewords, CosMx false codes), with the numbers of such species in the panel; the crop
+# keeps obs['negcontrol_background'] = sum(probe) / probe_species + sum(code) / code_species, the
+# expected false detections of one gene per cell (docs/background_mcv.md).
+#
+# This is also the list of the LaminDB datasets of the full runs: crop_datasets.py --full
+# (scripts/create_resources/full_datasets.sh) keeps every section whole. Entries with
+# `full_only: true` are only used there: the full sources of hosted test datasets that the quick
+# check already uses as they are (run_test_local.sh).
 
 n_obs: 2500
 
 datasets:
   - id: cosmx_colorectal_cancer
-    uid: 4KawUGShluIXdEDl0000  # hackathon/spatial_perturbation/colorectal_cancer_atlas, 6 sections
+    # hackathon/spatial_denoising/cosmx_colorectal_cancer_molecules.spatialdata.zarr: the table of
+    # 4KawUGShluIXdEDl0000 (hackathon/spatial_perturbation/colorectal_cancer_atlas, 6 sections) with the
+    # molecule positions of all sections but 120 (scripts/create_resources/cosmx_colorectal_transcripts.py)
+    uid: vuDSjWB02UK0RMsX0001
     assay: CosMx
     section_column: section_id
   - id: xenium_ovarian_cancer
@@ -96,6 +109,10 @@ datasets:
     uid: T6l6N9XFcxj3qRa40002
     assay: Visium
     label_column: spatial_domain
+  - id: greenwald2024_glioblastoma_zh881t1
+    uid: 0kD8cl0ZYc4Yjiac0001
+    assay: Visium
+    label_column: spatial_domain
   - id: xenium_human_kidney
     uid: Bt2CAJ8H4ZpqR6tE0003  # the crop of 3,855 cells that has the molecule positions
     assay: Xenium
@@ -106,3 +123,399 @@ datasets:
     uid: gAt4s58zvNBy2tpU0000
     assay: Atera WTA
     label_column: cluster_10x
+  # 10x Genomics Visium datasets used by MIST (Wang et al. 2022, Supplementary Table 1), CC BY 4.0;
+  # scripts/create_resources/tenx_visium_mist.py. Labels are the Space Ranger graph-based clusters.
+  - id: visium_human_breast_cancer_block_a
+    uid: m50wJgV9a2SMcY9L0000  # 2 serial sections of one block
+    assay: Visium
+    section_column: section_id
+  - id: visium_human_prostate_acinar_carcinoma
+    uid: flRwyggpwR9qbxmF0000
+    assay: Visium
+  - id: visium_human_prostate_adenocarcinoma
+    uid: D55Ea7YP0qDKUWbp0000
+    assay: Visium
+  - id: visium_human_breast_idc_cd3
+    uid: sE3Niwv91OJyLjZa0000
+    assay: Visium
+  - id: visium_human_ovarian_cancer
+    uid: 3yh0N5vNfg5QYrkZ0000
+    assay: Visium
+  - id: visium_human_glioblastoma
+    uid: lS2zSrr4i74NpFNm0000
+    assay: Visium
+  - id: visium_human_colorectal_cancer_wta
+    uid: eULALB1U8tVXYt9M0000
+    assay: Visium
+  # the ninth MIST Visium dataset, as loaded by openproblems-bio/datasets (spots with >= 200 genes,
+  # genes in >= 50 spots, no mitochondrial genes)
+  - id: visium_human_breast_dcis_ffpe
+    uid: BoLj50EyZ7nTpmz30000  # spatial/tenx_visium/visium/human_breast_cancer_2/dataset.spatialdata.zarr
+    assay: Visium
+  # Xenium mouse brain replicate 1 used by DenoIST (Kwok et al. 2025, Table 1), as loaded by
+  # openproblems-bio/datasets (whole section, with the molecule positions); the hosted test dataset
+  # mouse_brain_xenium is a smaller crop of the same section
+  - id: xenium_mouse_brain_rep1
+    uid: 8GgB2WDltDsOEvJ90000  # spatial/tenx_xenium/xenium/mouse_brain_rep1/dataset.spatialdata.zarr
+    assay: Xenium
+    negative_controls: {probe: [control_probe_counts], probe_species: 27, code: [control_codeword_counts], code_species: 41}
+  # replicates 2 and 3 of the same 10x example dataset (CC BY 4.0), as loaded by openproblems-bio/datasets;
+  # with rep1 and xenium_mouse_brain_coronal (same 248-gene panel) they form the replicate group
+  # xenium_mouse_brain
+  - id: xenium_mouse_brain_rep2
+    uid: QpmnOKmJhMKKrAoT0000  # spatial/tenx_xenium/xenium/mouse_brain_rep2/dataset.spatialdata.zarr
+    assay: Xenium
+    negative_controls: {probe: [control_probe_counts], probe_species: 27, code: [control_codeword_counts], code_species: 41}
+  - id: xenium_mouse_brain_rep3
+    uid: Tep8GBCt3VloV3u70000  # spatial/tenx_xenium/xenium/mouse_brain_rep3/dataset.spatialdata.zarr
+    assay: Xenium
+    negative_controls: {probe: [control_probe_counts], probe_species: 27, code: [control_codeword_counts], code_species: 41}
+  # Spatial Transcriptomics (ST) mouse brain sections used by MIST: Chen et al. 2020, GEO GSE152506;
+  # scripts/create_resources/st_mouse_alzheimer.py
+  - id: st_mouse_brain_alzheimer
+    uid: GztNAnCEoiAi9ga80000  # sections B06_E1 (wild type) and N06_D2 (App NL-G-F), 12 months
+    assay: Spatial Transcriptomics
+    section_column: section_id
+  # scripts/create_resources/st_human_melanoma.py: Thrane et al. 2018, Zenodo 8215682 (CC BY 4.0)
+  - id: st_human_melanoma
+    uid: KVEiVTKb4npBCrj90000  # 4 patients x 2 replicate sections (mel<p>_rep<r>), the MIST melanoma data
+    assay: Spatial Transcriptomics
+    section_column: section_id
+  - id: cosmx_human_liver
+    # hackathon/spatial_denoising/cosmx_human_liver.spatialdata.zarr: Bruker CosMx human liver FFPE,
+    # central blocks of whole FOVs of the normal and the cancer section, with molecule positions
+    # (scripts/create_resources/cosmx_liver_transcripts.py)
+    uid: Gud5JKM4CwlKLabA0000
+    assay: CosMx
+    section_column: section_id
+    negative_controls: {probe: [n_neg_probe], probe_species: 10, code: [n_false_code], code_species: 187}
+  - id: xenium_human_breast_cancer
+    # hackathon/spatial_denoising/xenium_human_breast_cancer.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium breast cancer section (Janesick et al. 2023) with molecule positions
+    # (scripts/create_resources/xenium_transcripts.py --dataset breast)
+    uid: NVjWMDVS5tktgT4U0000
+    assay: Xenium
+  - id: xenium_human_lung_cancer
+    # hackathon/spatial_denoising/xenium_human_lung_cancer.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium lung cancer preview section (multimodal segmentation; used by Proseg) with molecule
+    # positions (scripts/create_resources/xenium_transcripts.py --dataset lung)
+    uid: rN3S4cbqWNNCBmWz0000
+    assay: Xenium
+    label_column: cluster_10x
+  - id: xenium_mouse_brain_coronal
+    # hackathon/spatial_denoising/xenium_mouse_brain_coronal.spatialdata.zarr: 50,000 cells of the 10x
+    # Xenium mouse brain coronal section (the Xenium data of the resolVI paper) with molecule
+    # positions (scripts/create_resources/xenium_transcripts.py --dataset mouse_brain)
+    uid: 8HPjGWS0pxD8Y9JS0000
+    assay: Xenium
+    label_column: cluster_10x
+  - id: xenium_human_lung_fibrosis
+    # hackathon/spatial_denoising/xenium_human_lung_fibrosis.spatialdata.zarr: 4 samples of Vannan et al.
+    # 2025 (GEO GSE250346; VUHD069, VUHD095 unaffected, VUILD91MA, VUILD102MA IPF), up to 14,000 cells each,
+    # with molecule positions (scripts/create_resources/xenium_sections.py --dataset lung_fibrosis)
+    uid: G6qDYtNjhQmBn4M40000
+    assay: Xenium
+    section_column: section_id
+    label_column: cluster_10x
+    negative_controls: {probe: [n_neg_control_probe], probe_species: 20, code: [n_neg_control_codeword, n_unassigned_codeword], code_species: 178}
+  - id: xenium_human_renal_cancer
+    # hackathon/spatial_denoising/xenium_human_renal_cancer.spatialdata.zarr: the clear-cell renal cell
+    # carcinoma Xenium data of the Proseg paper (figshare 10.6084/m9.figshare.29886158), one region of each
+    # of 4 patients, 14,000 cells each, with molecule positions and the original Xenium segmentation
+    # (scripts/create_resources/xenium_sections.py --dataset renal_cancer)
+    uid: EqiyBBIPi2B1pMyd0000
+    assay: Xenium
+    section_column: section_id
+    negative_controls: {probe: [n_neg_control_probe], probe_species: 20, code: [n_neg_control_codeword, n_unassigned_codeword], code_species: 141}
+  # STpuppeteer simulations on the Xenium kidney crop, with known leakage (0 to 40% of each cell's
+  # molecules counted in a neighbour) and the true expression in layers['true_mu'], kept in the crop
+  # for scripts/run_benchmark/score_simulated_truth.py (scripts/create_resources/stpuppeteer_leakage_truth.py)
+  - id: stpuppeteer_kidney_leak00_seed1
+    uid: Y3IGGGphryhQwMC10000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak05_seed1
+    uid: Gz0xuX5iwK4Tqe6J0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak10_seed1
+    uid: uCLNnsZZg8iPLCsX0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak20_seed1
+    uid: uh3w8UCQa8z2JIyK0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak40_seed1
+    uid: Olcacdbun2px0sTj0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  # seeds 2 and 3 of the same simulations (replicates of seed 1, for the noise-aware board)
+  - id: stpuppeteer_kidney_leak00_seed2
+    uid: ZuSf1oOAMB1nCRSu0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak05_seed2
+    uid: adYmr2vbq8unM89x0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak10_seed2
+    uid: yTWIgbwH3jxnqbf00000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak20_seed2
+    uid: 4jKUsr3haU5I4qdZ0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak40_seed2
+    uid: G26OqraJV15GMqBk0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak00_seed3
+    uid: 7Gy9DhZy5wV4Hp010000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak05_seed3
+    uid: TIY5QPINlqyX2p870000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak10_seed3
+    uid: siSDYKbMnGABfvym0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak20_seed3
+    uid: f2KqckC0Su5Omwaw0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_kidney_leak40_seed3
+    uid: HKBonjK63f9yhUP90000
+    assay: Xenium
+    extra_layers: [true_mu]
+  # Visium HD (SPAC-seq mouse lung metastasis CRISPR screen, 3 mice; segmented cells, 2,000 genes),
+  # hackathon/spatial_perturbation/spac_seq.anndata.zarr; one crop per mouse
+  - id: visiumhd_mouse_lung_metastasis
+    uid: OMolcBz70V1z2Yly0002
+    assay: Visium HD
+    section_column: section_id
+  # datasets of the STAGATE paper (docs/dataset_provenance.md section 2.3)
+  - id: visium_human_dlpfc
+    uid: ThYtD0vscGR9FMpP0001  # hackathon/spatial_denoising/visium_human_dlpfc.anndata.zarr, 12 sections, layer labels
+    assay: Visium
+    section_column: section_id
+  - id: slideseqv2_mouse_hippocampus
+    uid: dGGvJRO1URfV0EEY0000  # hackathon/spatial_denoising/slideseqv2_mouse_hippocampus.anndata.zarr, puck 200115_08
+    assay: Slide-seqV2
+  - id: stereoseq_mouse_olfactory_bulb
+    uid: Xi6jjho01HA75hRs0000  # hackathon/spatial_denoising/stereoseq_mouse_olfactory_bulb.spatialdata.zarr, cell bins, with molecules
+    assay: Stereo-seq
+  # more datasets of the STAGATE paper (docs/dataset_provenance.md section 2.3)
+  - id: visium_mouse_brain_coronal_ff
+    uid: uprlRR2ZFbvRdogV0000  # hackathon/spatial_denoising/visium_mouse_brain_coronal_ff.anndata.zarr, 10x V1_Adult_Mouse_Brain_Coronal_Section_1
+    assay: Visium
+  - id: visium_mouse_brain_sagittal_posterior
+    uid: iGW8pQfnTMq2pAdG0000  # hackathon/spatial_denoising/visium_mouse_brain_sagittal_posterior.anndata.zarr, 10x V1_Mouse_Brain_Sagittal_Posterior
+    assay: Visium
+  - id: starmap_mouse_visual_cortex
+    uid: GPsP6FMhe1wJcaAI0000  # hackathon/spatial_denoising/starmap_mouse_visual_cortex.anndata.zarr, 1,207 cells, kept whole
+    assay: STARmap
+  # full sources of the hosted test datasets (_viash.yaml), for the full runs only; the hosted
+  # mouse_brain_xenium is a crop of xenium_mouse_brain_rep1 and whole_brain_atlas_test a subset of
+  # merfish_mouse_brain, both above. vannan2025_lung_xenium (VUHD116A) and spatialsimbench_mobnew
+  # have no full version in LaminDB; xenium_human_lung_fibrosis has four other Vannan et al. samples.
+  - id: visium_mouse_brain_coronal
+    uid: ZTmZRY3InKlNWlak0000  # spatial/tenx_visium/visium/mouse_brain_coronal/dataset.spatialdata.zarr (hosted: mouse_brain_coronal)
+    assay: Visium
+    full_only: true
+  - id: slidetags_human_cortex
+    uid: R0hJ3MobvAqvmD3T0000  # spatial/zenodo_slidetags/slidetags/human_cortex/dataset.spatialdata.zarr
+    assay: Slide-tags
+    full_only: true
+  # STpuppeteer simulations (public commit d2110ff) on the real cells of six imaging crops, leakage 0, 10, 20% (molecules
+  # moved to neighbours), seeds 1-2, true expression in layers['true_mu'] (scripts/create_resources/stpuppeteer_tissues.py);
+  # assay: the base dataset's
+  - id: stpuppeteer_cosmx_colorectal_leak00_seed1
+    uid: GE8d4Fm6rAnED2430000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak00_seed2
+    uid: Ov1rnWQkIqamVDOs0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak10_seed1
+    uid: PJHANzOA2JYhiGqO0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak10_seed2
+    uid: mAvrgC7Igz33EHub0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak20_seed1
+    uid: e2J4pAmYmQRzJ9uZ0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_colorectal_leak20_seed2
+    uid: HJhPUkSOVpBKZJra0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak00_seed1
+    uid: 4WxUtZeJAswpxt1Q0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak00_seed2
+    uid: 0JnPyoWRztSLE1qS0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak10_seed1
+    uid: Rz5qpzYq8GSyQCe00000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak10_seed2
+    uid: rGFoOokjMAQ92NfN0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak20_seed1
+    uid: GwX92WfRW42pnpyg0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_cosmx_liver_leak20_seed2
+    uid: dPEC9fK4jDGa3qCX0000
+    assay: CosMx
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak00_seed1
+    uid: OPN8gr9eRTBftF4T0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak00_seed2
+    uid: Ws7Ti2leGELbnTG10000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak10_seed1
+    uid: izlkzWIYSP7jEPS40000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak10_seed2
+    uid: 5XWg2OdhwCCzhl6V0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak20_seed1
+    uid: BuKYRHMYhYKJZdwH0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_merfish_human_cortex_leak20_seed2
+    uid: 6vJxMqKKTQUvPAWS0000
+    assay: MERFISH
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak00_seed1
+    uid: 4IwqyZLGHTryd4nD0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak00_seed2
+    uid: GNP2taY0AtKZprUp0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak10_seed1
+    uid: VnZDkopP8aqtNkmb0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak10_seed2
+    uid: KX3pj5s6VbYcXNej0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak20_seed1
+    uid: s28uXsROvlYVi3oA0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_breast_cancer_leak20_seed2
+    uid: LL4JN20WZ5KPHEZU0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak00_seed1
+    uid: RPhrlhEJCi3GoKCx0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak00_seed2
+    uid: ObYXy59K2boUt52K0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak10_seed1
+    uid: 3a2KFCRW2KvOu9OC0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak10_seed2
+    uid: VOpoJ0A889NOM43r0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak20_seed1
+    uid: hutgxrTCfhkJkoeb0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_lung_fibrosis_leak20_seed2
+    uid: ItvB7i5DvyjpPoaD0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak00_seed1
+    uid: zlyrORwnbB6yf6Ph0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak00_seed2
+    uid: oQevYCGPGcNKlvzy0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak10_seed1
+    uid: qQh7qgaVTRNsRFOU0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak10_seed2
+    uid: ZQLtlVmPmjHLJ2cL0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak20_seed1
+    uid: Ubeic09B2UAgoqvJ0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  - id: stpuppeteer_xenium_mouse_brain_leak20_seed2
+    uid: MhoAPbRBRpQeYxwk0000
+    assay: Xenium
+    extra_layers: [true_mu]
+  # scDesign3 1.7.6 simulations on the real spots of five spot and sequencing-based crops (500 genes; NB GAM
+  # cell_type + s(x, y)), seeds 1-2, true expression (fitted mean) in layers['true_mu'] (scripts/create_resources/scdesign3_spatial.py)
+  - id: scdesign3_slideseqv2_hippocampus_seed1
+    uid: wfwcdafM4fOPl5Cf0000
+    assay: Slide-seqV2
+    extra_layers: [true_mu]
+  - id: scdesign3_slideseqv2_hippocampus_seed2
+    uid: PzGO63ywjpS8O81s0000
+    assay: Slide-seqV2
+    extra_layers: [true_mu]
+  - id: scdesign3_stereoseq_olfactory_bulb_seed1
+    uid: U94zp2ZqlxfJ2ga40000
+    assay: Stereo-seq
+    extra_layers: [true_mu]
+  - id: scdesign3_stereoseq_olfactory_bulb_seed2
+    uid: arfkQjHuxUb5wbd40000
+    assay: Stereo-seq
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_colorectal_cancer_seed1
+    uid: 9hmcacRHq7esgMts0000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_colorectal_cancer_seed2
+    uid: X1qXNsG2SOSeYqG10000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_dlpfc_seed1
+    uid: zTnxSU2IcJLDDM1n0000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visium_dlpfc_seed2
+    uid: xPhf4cB6SuwixxYz0000
+    assay: Visium
+    extra_layers: [true_mu]
+  - id: scdesign3_visiumhd_lung_metastasis_seed1
+    uid: l7kq3VSYHtWbjMjM0000
+    assay: Visium HD
+    extra_layers: [true_mu]
+  - id: scdesign3_visiumhd_lung_metastasis_seed2
+    uid: 4XL4vFOCBJpv8cUk0000
+    assay: Visium HD
+    extra_layers: [true_mu]
