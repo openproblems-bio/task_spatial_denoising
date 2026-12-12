@@ -239,7 +239,8 @@ spatially smooth on 55 µm spots and so favours spatial smoothing (agreement 0.1
 
 [![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
 
-The spillover version is in [results/latest/simulated_truth](results/latest/simulated_truth/README.md).
+The spillover version and the boards on imaging-based and sequencing-based base datasets are in
+[results/latest/simulated_truth](results/latest/simulated_truth/README.md#boards-on-subsets).
 
 **On the real data**, where the truth is each cell's held-out molecules:
 
