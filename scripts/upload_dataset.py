@@ -17,8 +17,12 @@ this task needs:
 * that the dataset is small (`--max_obs`), so the benchmark stays fast.
 
 Then it records this script as the origin of the artifact with `ln.track()`, stores the dataset
-and prints its uid. Storing needs write access to the instance in `.lamin/current_instance`; run
-from the root of the repository. With `--dry-run`, it only runs the checks.
+and prints its uid. `--source` names the files the dataset was made from (e.g. the vendor's
+download): each URL is registered as an artifact that points to it, without copying it (or the one
+registered already is used), and recorded as an input of the upload, as the openproblems-bio/datasets
+loaders record theirs. Storing needs write access to the instance (`lamin connect
+openproblems-bio/openproblems-staging` once); run from the root of the repository. With
+`--dry-run`, it only runs the checks.
 
     uv run scripts/upload_dataset.py \\
       --input my_dataset.spatialdata.zarr \\
@@ -43,6 +47,7 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument("--input", required=True, help="a .spatialdata.zarr or .anndata.zarr store")
 parser.add_argument("--key", required=True, help="where to store it in the instance, e.g. hackathon/spatial_denoising/<dataset_id>.spatialdata.zarr")
 parser.add_argument("--description", help="one line about the dataset (default: its name and size)")
+parser.add_argument("--source", nargs="+", default=[], metavar="URL", help="URLs of the files the dataset was made from, recorded as inputs of the upload")
 parser.add_argument("--max_obs", type=int, default=5000, help="largest number of cells or spots to accept (default: 5000)")
 parser.add_argument("--allow_high_counts", action="store_true", help="accept counts above 100 per gene per observation on average")
 parser.add_argument("--dry-run", action="store_true", help="only run the checks, store nothing")
@@ -121,12 +126,25 @@ print("  checks passed")
 description = args.description or f"{adata.uns.get('dataset_name', dataset_id)}, {adata.n_obs} observations"
 if args.dry_run:
   print(f"  dry run: would store it as {args.key} ('{description}')")
+  for url in args.source:
+    print(f"  dry run: would record {url} as its input")
   raise SystemExit(0)
 
 import lamindb as ln  # noqa: E402
 
+# the source files: registered by URL before the run, so that they are its inputs, not its outputs
+sources = []
+for url in args.source:
+  found = ln.Artifact.filter(description=f"Input artifact at {url}").first()
+  if found is None:
+    found = ln.Artifact(url, description=f"Input artifact at {url}").save()  # the hash is the server's ETag
+    print(f"Registered {url} as artifact {found.uid}")
+  sources.append(found)
+
 # record this script and its run as the origin of the artifact
 ln.track()
+for source in sources:
+  ln.Artifact.get(source.uid, is_run_input=True)
 artifact = ln.Artifact(str(path), key=args.key, description=description).save()
-print(f"Stored as artifact {artifact.uid}")
+print(f"Stored as artifact {artifact.uid}" + (f", made from {', '.join(s.uid for s in sources)}" if sources else ""))
 ln.finish()

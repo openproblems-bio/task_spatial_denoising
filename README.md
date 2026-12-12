@@ -41,7 +41,7 @@ Every method, metric and control has a README next to its `config.vsh.yaml`.
 | [SAVER](src/methods/saver/README.md) | empirical Bayes recovery of expression, using other genes as predictors |
 | [scVI](src/methods/scvi/README.md) | posterior mean expression from a variational autoencoder |
 | [resolVI](src/methods/resolvi/README.md) | spatial variational model that separates a cell's own molecules from those of its neighbours and the background |
-| [DenoIST](src/methods/denoist/README.md) | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
+| [DenoIST](src/methods/denoist/README.md) | removes counts that are likely contamination from neighbouring cells, for imaging data. It uses the positions of the molecules where the dataset has them (Xenium, CosMx, Atera); `denoist_centroids` places every molecule at its cell's centre, and `denoist_radius_1nn` only counts the nearest ring of neighbours as sources of contamination (for spot grids such as Visium, where the default radius takes in about 90 spots) |
 | [Proseg](src/methods/proseg/README.md) | probabilistic cell segmentation from molecule positions, started from the dataset's cells; its expected counts per cell are the denoised counts. Only on datasets with molecule positions (Xenium kidney, CosMx); on the others it returns the training counts. |
 | [biPCA](src/methods/bipca/README.md) | rescales counts so the noise is homoscedastic, then shrinks the singular values |
 | [MIST](src/methods/mist/README.md) | region-specific low-rank imputation of zeros |
@@ -149,7 +149,7 @@ runs it on all six, so a component that breaks on one assay fails in GitHub Acti
 | Visium | mouse olfactory bulb, 278 spots, 182 genes (SpatialSimBench) | S3 |
 
 **The benchmark** uses those six plus crops of larger OpenProblems datasets in LaminDB: one crop
-of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 99 datasets in
+of 2,500 neighbouring cells per tissue section (smaller sections are used whole), 100 datasets in
 all. The datasets to crop are listed in `scripts/create_test_resources/crop_datasets.yaml`;
 `crop_datasets.py` reads AnnData artifacts lazily (only the cells it keeps) and downloads only the
 table of SpatialData artifacts.
@@ -171,13 +171,14 @@ table of SpatialData artifacts.
 | Visium | 10x tumour datasets (breast, prostate, ovarian, glioblastoma, colorectal); mouse brain | 9 + 2 |
 | Visium HD | mouse lung metastasis (SPAC-seq, segmented cells) | 3 sections |
 | Spatial Transcriptomics | mouse brain (wild type and Alzheimer's model); human melanoma (Thrane et al. 2018, 4 patients x 2 replicates) | 2 + 8 sections |
+| Atera WTA | human cervical cancer (10x preview, 18,028 genes, with molecule positions) | 1 |
 
 The datasets added on 11 December come from the LaminDB uploads of other hackathon teams (glioblastoma
 ZH881T1, Visium HD) and from the papers of the benchmarked methods: STAGATE (DLPFC, Slide-seqV2
 hippocampus, Stereo-seq olfactory bulb, Visium mouse brain, STARmap), MIST (10x Visium tumours, ST
 mouse brain), DenoIST (Xenium mouse brain) and resolVI and Proseg (Xenium with molecule positions).
-Molecule positions: all Xenium datasets, five of the six CosMx sections and the Stereo-seq olfactory
-bulb. Fifteen STpuppeteer simulations on the Xenium kidney crop (five leakage levels, three seeds),
+Molecule positions: all Xenium datasets, five of the six CosMx sections, the Atera WTA crop (the
+only whole-transcriptome one) and the Stereo-seq olfactory bulb. Fifteen STpuppeteer simulations on the Xenium kidney crop (five leakage levels, three seeds),
 with known leakage and true expression, are run separately for the boards against the true expression
 (`results/latest/simulated_truth/`).
 
@@ -201,6 +202,12 @@ without a login or accepting terms and the download location and processing scri
 their licence status is listed in
 [that table](docs/dataset_provenance.md#datasets-without-a-stated-open-licence).
 
+The Atera crop is 3,000 cells of 10x's preview of its whole-transcriptome imaging assay (CC BY 4.0),
+with their molecules. `scripts/create_test_resources/atera_cervical_cancer.py` reads them from the
+89 GB output bundle with range requests (under 1 GB), assigns molecules to cells with 10x's cell
+mask (their counts equal 10x's) and writes a SpatialData store, uploaded with the bundle's URL
+recorded as its input (`upload_dataset.py --source`).
+
 To add a dataset, add it to `crop_datasets.yaml`: it needs raw counts (`layers['counts']`, or name
 the layer), coordinates in `obsm['spatial']` and, with several sections, a column with the section
 of each cell.
@@ -209,7 +216,9 @@ of each cell.
 AnnData zarr store) against `src/api/file_common_dataset.yaml`: raw integer counts of a plausible
 size, finite coordinates, the dataset metadata, at most 5,000 observations (`--max_obs` for
 larger, e.g. full sections that the benchmark crops). It then stores it in
-LaminDB. Storing needs write access to the instance; `--dry-run` only runs the checks:
+LaminDB. `--source <url>` records the file it was made from (e.g. the vendor's download) as its
+input, registered by URL without copying it. Storing needs write access to the instance (`lamin
+connect openproblems-bio/openproblems-staging` once); `--dry-run` only runs the checks:
 
 ```bash
 uv run scripts/upload_dataset.py --input my_dataset.spatialdata.zarr \
@@ -280,7 +289,7 @@ overall): [results/latest](results/latest/README.md#background-aware-mcv-on-data
 
 ## Running the benchmark
 
-**Runs on all test datasets** (99 crops and hosted datasets, each also with simulated spillover)
+**Runs on all test datasets** (100 crops and hosted datasets, each also with simulated spillover)
 run on the team's cloud machine with `scripts/run_benchmark/cloud/bench.sh` (see the README there), which has a GPU and
 more memory than GitHub's runners. `ONLY_DATASETS` and `METHODS` run part of it, e.g. a new
 method on all datasets.
@@ -302,7 +311,7 @@ Every dataset is also run with **simulated spillover**: 20% of each cell's train
 are moved to its nearest neighbours, most to the closest ones (on a Visium grid, about 60% to
 the first ring of 6 spots, as in SpotClean's model of spot swapping), and the held-out molecules
 are left as they are (`--spillover_frac` in `process_dataset`). On datasets with molecule
-positions (Xenium), the molecules nearest to another cell are reassigned to it instead, as a
+positions (Xenium, Atera), the molecules nearest to another cell are reassigned to it instead, as a
 misplaced segmentation boundary would. The run page compares each method's scores with and
 without it. Real spillover is in both halves of the split; this added spillover is in the training
 half only, so a method that removes it should score better. In practice it changes the molecular
@@ -356,7 +365,7 @@ SAVER, DenoIST and the other methods do not use a GPU either.
   rankings (rank correlation 0.99) but reorders spatial contrast (0.73): with the standard split, a
   cell's own overdispersion lands in both halves and favours methods that keep it. Should it be the
   default? A negative binomial loss ranks like the Poisson loss (0.99); a 50/50 split is untested.
-- **Datasets.** 99 test datasets across 14 assays, cropped to 2,500 cells per section so a run
+- **Datasets.** 100 test datasets across 15 assays, cropped to 2,500 cells per section so a run
   takes hours and can be iterated on. Methods rank differently on imaging and on spot- or
   bin-based assays, and the overall score weights each assay by its number of datasets (Stereo-seq
   has 9): average per assay, or rank the two kinds of data separately?
@@ -364,8 +373,8 @@ SAVER, DenoIST and the other methods do not use a GPU either.
   so foreign markers there are partly real. SpotClean estimates spot swapping from the spots
   outside the tissue, which these datasets leave out: here it runs with parameters estimated on
   another slide (see its [README](src/methods/spotclean/README.md)).
-- **Molecule positions.** The Xenium datasets (the two hosted test datasets and the kidney crop)
-  and five of the six CosMx sections (all but 120, whose file on Zenodo is truncated) give methods
+- **Molecule positions.** The Xenium datasets (the two hosted test datasets and the kidney crop),
+  the Atera WTA crop (whole transcriptome) and five of the six CosMx sections (all but 120, whose file on Zenodo is truncated) give methods
   molecule positions, and only they get molecule-level spillover. The other crop sources in
   LaminDB are tables without molecules (Xenium ovarian, MERFISH) or spot-based. On CosMx, Proseg
   removes much more than on Xenium (net 21-42% of the counts on two sections, against +7% on the
