@@ -167,11 +167,11 @@ table of SpatialData artifacts.
 | STARmap | mouse visual cortex | 1 |
 | Visium CytAssist | human tonsil and lymph node (SpaMosaic) | 6 sections |
 | Visium | human glioblastoma (Greenwald et al. 2024) | 5 sections |
-| Atera WTA | human cervical cancer (10x preview, 18,028 genes, with molecule positions) | 1 |
 | Visium | human dorsolateral prefrontal cortex (DLPFC, spatialLIBD) | 12 sections |
 | Visium | 10x tumour datasets (breast, prostate, ovarian, glioblastoma, colorectal); mouse brain | 9 + 2 |
 | Visium HD | mouse lung metastasis (SPAC-seq, segmented cells) | 3 sections |
 | Spatial Transcriptomics | mouse brain (wild type and Alzheimer's model); human melanoma (Thrane et al. 2018, 4 patients x 2 replicates) | 2 + 8 sections |
+| Atera WTA | human cervical cancer (10x preview, 18,028 genes, with molecule positions) | 1 |
 
 The datasets added on 11 December come from the LaminDB uploads of other hackathon teams (glioblastoma
 ZH881T1, Visium HD) and from the papers of the benchmarked methods: STAGATE (DLPFC, Slide-seqV2

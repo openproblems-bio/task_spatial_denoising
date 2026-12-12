@@ -372,4 +372,3 @@ is a different sample from the SpaMosaic lymph nodes.)
 - **SpatialSimBench test dataset.** `spatialsimbench_mobnew` has placeholder metadata ("...") and no
   record of the original olfactory bulb study or its licence. Its assay is labelled Visium; 278
   spots suggests an older spot array.
-- **Atera WTA cervical cancer** (branch `add-data-atera`) is not covered here; add it when merged.
