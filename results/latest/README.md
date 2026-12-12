@@ -139,7 +139,35 @@ On the datasets with molecule positions, where DenoIST and Proseg use them, both
 denoising: DenoIST removes 13-41% of the counts, which costs it on MCV, and neither gains on the
 marker metrics against the held-out counts (which contain the same real segmentation spillover).
 
-![Reconstruction, imaging datasets with molecule positions](leaderboard_reconstruction_molecules.png)
+All six boards (click to expand; each also has a `_from_baseline` version). The simulated-truth
+boards on the same subsets are in [simulated_truth](simulated_truth/README.md#boards-on-subsets).
+
+<details>
+<summary><b>Imaging-based assays</b>: reconstruction and spillover removal</summary>
+
+[![Reconstruction, imaging-based assays](leaderboard_reconstruction_imaging.png)](leaderboard_reconstruction_imaging.svg)
+
+[![Spillover removal, imaging-based assays](leaderboard_spillover_imaging.png)](leaderboard_spillover_imaging.svg)
+
+</details>
+
+<details>
+<summary><b>Sequencing-based assays</b>: reconstruction and spillover removal</summary>
+
+[![Reconstruction, sequencing-based assays](leaderboard_reconstruction_sequencing.png)](leaderboard_reconstruction_sequencing.svg)
+
+[![Spillover removal, sequencing-based assays](leaderboard_spillover_sequencing.png)](leaderboard_spillover_sequencing.svg)
+
+</details>
+
+<details open>
+<summary><b>Imaging datasets with molecule positions</b>: reconstruction and spillover removal</summary>
+
+[![Reconstruction, imaging datasets with molecule positions](leaderboard_reconstruction_molecules.png)](leaderboard_reconstruction_molecules.svg)
+
+[![Spillover removal, imaging datasets with molecule positions](leaderboard_spillover_molecules.png)](leaderboard_spillover_molecules.svg)
+
+</details>
 
 ## Background-aware MCV on datasets with negative controls
 
