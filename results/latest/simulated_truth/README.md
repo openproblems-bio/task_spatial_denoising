@@ -64,6 +64,43 @@ sparse 10% sample of each cell, not the ideal.
 
 [![Simulated truth, spillover](leaderboard_spillover.png)](leaderboard_spillover.svg)
 
+## Boards on subsets
+
+The same scores, averaged over the simulations whose base dataset is imaging-based (STpuppeteer on
+the Xenium kidney, Xenium mouse brain, lung fibrosis and breast cancer, CosMx liver and colorectal,
+and MERFISH cortex: 51 simulations) or sequencing-based (scDesign3 on Visium DLPFC and colorectal
+cancer, Visium HD, Slide-seqV2 and Stereo-seq: 10 simulations). Every imaging simulation has simulated
+molecule positions (`uns/transcripts`, the input of DenoIST and Proseg) and no sequencing one does,
+so the imaging boards are also the boards of the simulations with molecule positions. Files:
+`leaderboard_{reconstruction,spillover}_{imaging,sequencing}[_from_baseline].{png,svg}` and `.tsv`.
+
+| Subset | Top methods (reconstruction) | No denoising | Proseg | DenoIST with molecules | DecontX |
+|---|---|---|---|---|---|
+| Imaging (51) | biPCA 0.83, MAGIC 0.78 (both), DCA 0.76, scVI 0.76 | 0.52 | 0.58 | 0.29 | 0.45 |
+| Sequencing (10) | biPCA 0.76, spARC 0.76, MAGIC 0.75 (both), scVI 0.71 | 0.50 | 0.50 | 0.49 | 0.36 |
+
+On the imaging simulations Proseg is above no denoising (0.58), unlike on the real data, where the
+held-out counts carry the same segmentation as the training counts. On the sequencing simulations
+Proseg and DenoIST have no molecules and return the counts nearly unchanged.
+
+<details open>
+<summary><b>Imaging-based base datasets (all with molecule positions)</b>: reconstruction and spillover removal</summary>
+
+[![Simulated truth, reconstruction, imaging](leaderboard_reconstruction_imaging.png)](leaderboard_reconstruction_imaging.svg)
+
+[![Simulated truth, spillover, imaging](leaderboard_spillover_imaging.png)](leaderboard_spillover_imaging.svg)
+
+</details>
+
+<details>
+<summary><b>Sequencing-based base datasets</b>: reconstruction and spillover removal</summary>
+
+[![Simulated truth, reconstruction, sequencing](leaderboard_reconstruction_sequencing.png)](leaderboard_reconstruction_sequencing.svg)
+
+[![Simulated truth, spillover, sequencing](leaderboard_spillover_sequencing.png)](leaderboard_spillover_sequencing.svg)
+
+</details>
+
 ## Findings
 
 - **Ranking (reconstruction, all 61 simulations).**
@@ -101,7 +138,7 @@ sparse 10% sample of each cell, not the ideal.
 ## Files
 
 - `leaderboard_{reconstruction,spillover}[_from_baseline].{png,svg}` and `.tsv`: the boards, all 61
-  simulations.
+  simulations; `_imaging` and `_sequencing`: the subsets (`score_boards.py --truth true_mu --subset ...`).
 - `raw_scores.tsv`, `scaled_scores.tsv`, `runtime_memory.tsv`: as for the main boards.
 - `heldout_new/`: the 46 new simulations scored on the main boards' held-out metrics (plain
   `score_boards.py`).
