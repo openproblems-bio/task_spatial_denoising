@@ -66,40 +66,30 @@ sparse 10% sample of each cell, not the ideal.
 
 ## Boards on subsets
 
-The same scores, averaged over the simulations whose base dataset is imaging-based (STpuppeteer on
-the Xenium kidney, Xenium mouse brain, lung fibrosis and breast cancer, CosMx liver and colorectal,
-and MERFISH cortex: 51 simulations) or sequencing-based (scDesign3 on Visium DLPFC and colorectal
-cancer, Visium HD, Slide-seqV2 and Stereo-seq: 10 simulations). Every imaging simulation has simulated
-molecule positions (`uns/transcripts`, the input of DenoIST and Proseg) and no sequencing one does,
-so the imaging boards are also the boards of the simulations with molecule positions. Files:
-`leaderboard_{reconstruction,spillover}_{imaging,sequencing}[_from_baseline].{png,svg}` and `.tsv`.
+The same scores, averaged over the simulations of imaging-based or sequencing-based base datasets.
+Each board also has a version drawn from no denoising (`*_from_baseline.png`).
 
-| Subset | Top methods (reconstruction) | No denoising | Proseg | DenoIST with molecules | DecontX |
-|---|---|---|---|---|---|
-| Imaging (51) | biPCA 0.83, MAGIC 0.78 (both), DCA 0.76, scVI 0.76 | 0.52 | 0.58 | 0.29 | 0.45 |
-| Sequencing (10) | biPCA 0.76, spARC 0.76, MAGIC 0.75 (both), scVI 0.71 | 0.50 | 0.50 | 0.49 | 0.36 |
+### Imaging-based base datasets (with molecule positions)
 
-On the imaging simulations Proseg is above no denoising (0.58), unlike on the real data, where the
-held-out counts carry the same segmentation as the training counts. On the sequencing simulations
-Proseg and DenoIST have no molecules and return the counts nearly unchanged.
-
-<details open>
-<summary><b>Imaging-based base datasets (all with molecule positions)</b>: reconstruction and spillover removal</summary>
+51 simulations, STpuppeteer on Xenium (kidney, mouse brain, lung fibrosis, breast cancer), CosMx
+(liver, colorectal) and MERFISH (cortex). Every one has simulated molecule positions, the input of
+DenoIST and Proseg, so this is also the molecule-position board. Reconstruction: biPCA 0.83, MAGIC
+0.78, DCA and scVI 0.76; Proseg 0.58, above no denoising (0.52), unlike on the real data; DenoIST with
+molecules 0.29.
 
 [![Simulated truth, reconstruction, imaging](leaderboard_reconstruction_imaging.png)](leaderboard_reconstruction_imaging.svg)
 
 [![Simulated truth, spillover, imaging](leaderboard_spillover_imaging.png)](leaderboard_spillover_imaging.svg)
 
-</details>
+### Sequencing-based base datasets
 
-<details>
-<summary><b>Sequencing-based base datasets</b>: reconstruction and spillover removal</summary>
+10 simulations, scDesign3 on Visium (DLPFC, colorectal cancer), Visium HD, Slide-seqV2 and
+Stereo-seq, without molecule positions. Reconstruction: biPCA and spARC 0.76, MAGIC 0.75; no
+denoising 0.50. Proseg and DenoIST have no molecules here and return the counts nearly unchanged.
 
 [![Simulated truth, reconstruction, sequencing](leaderboard_reconstruction_sequencing.png)](leaderboard_reconstruction_sequencing.svg)
 
 [![Simulated truth, spillover, sequencing](leaderboard_spillover_sequencing.png)](leaderboard_spillover_sequencing.svg)
-
-</details>
 
 ## Findings
 
