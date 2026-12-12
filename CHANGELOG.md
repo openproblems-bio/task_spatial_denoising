@@ -2,6 +2,11 @@
 
 ## NEW FUNCTIONALITY
 
+* Sanity: the wrapper returns each gene's share `exp(LTQ)`, renormalised to sum to 1 per
+  observation, times the library size, instead of the log-normal posterior mean
+  `exp(LTQ + err^2/2)`, which inflated genes with uncertain estimates (on the Atera crop each cell's
+  shares summed to about 34). Sanity rerun on every dataset; boards updated.
+
 * Test dataset 44: a crop of 3,000 cells of the 10x Atera WTA preview of human cervical cancer
   (18,028 genes), with molecule positions, the first whole-transcriptome dataset that has them.
   `atera_cervical_cancer.py` reads it from the 89 GB 10x bundle with range requests and assigns

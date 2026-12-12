@@ -94,27 +94,27 @@ denoising 0.50. Proseg and DenoIST have no molecules here and return the counts 
 ## Findings
 
 - **Ranking (reconstruction, all 61 simulations).**
-  - Top: biPCA 0.82, MAGIC 0.78 (both versions), DCA and scVI 0.75, resolVI and expression kNN
-    smoothing 0.74, spARC 0.73, SAVER 0.72.
+  - Top: biPCA 0.82, MAGIC 0.78 (both versions), DCA and scVI 0.75, Sanity, resolVI and expression
+    kNN smoothing 0.74, spARC 0.73, SAVER 0.72.
   - No denoising scores 0.52.
   - Below it: DenoIST with molecules (0.30-0.32), DecontX (0.43), MIST and spatial kNN smoothing with
     10-15 neighbours (0.45-0.47).
 - **The held-out metrics agree with the truth across tissues and technologies.** On the 46 new
   simulations, the methods' overall ranking against the held-out counts correlates with their
   ranking against the truth:
-  - 0.94 for reconstruction (Spearman over 26 methods), and 0.86 for the main boards' real-data
+  - 0.96 for reconstruction (Spearman over 26 methods), and 0.86 for the main boards' real-data
     ranking;
-  - per metric (reconstruction): MCV 0.98, contrast 0.91, geometry 0.91, marker leakage 0.70,
-    own-marker retention 0.60;
-  - per group (`rank_by_group.tsv`): STpuppeteer 0.97 overall, imaging assays 0.92-0.98 (Xenium,
+  - per metric (reconstruction): MCV 0.96-0.97, contrast 0.91-0.92, geometry 0.91, marker leakage
+    0.72, own-marker retention 0.57;
+  - per group (`rank_by_group.tsv`): STpuppeteer 0.98 overall, imaging assays 0.94-0.98 (Xenium,
     CosMx, MERFISH).
 - **Exception: scDesign3 on Visium** (4 simulations).
-  - The truth ranks spatial kNN smoothing first, and the held-out ranking agrees only at 0.13.
+  - The truth ranks spatial kNN smoothing first, and the held-out ranking agrees only at 0.14.
   - scDesign3's fitted mean on 55 µm spots is a smooth function of position, so a spatially smooth
     prediction is close to it. This is a property of that simulation's model, not evidence that
     smoothing recovers real Visium biology.
-  - scDesign3 overall agrees at 0.60. On Slide-seqV2, Stereo-seq and Visium HD it agrees at
-    0.45-0.84, with only 2 simulations each.
+  - scDesign3 overall agrees at 0.65. On Slide-seqV2, Stereo-seq and Visium HD it agrees at
+    0.46-0.84, with only 2 simulations each.
 - **The kidney simulations alone** (earlier result, 22 methods; `rank_comparison.tsv`): held-out
   against truth 0.97 / 0.97. The leakage level does not change rankings, and no method corrects
   the leakage itself.
