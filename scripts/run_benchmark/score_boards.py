@@ -990,7 +990,7 @@ def draw_board(board, title, subtitle, table, metrics, assays, direction, ctl, r
             fontsize=7.5, color="#555555", va="center")
   name = f"leaderboard_{board}{SUFFIX}" + ("_from_baseline" if from_baseline else "")
   # tight: long notes are not cut off at the right edge
-  fig.savefig(out_dir / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.15)
+  fig.savefig(out_dir / f"{name}.png", dpi=150, bbox_inches="tight", pad_inches=0.15)
   fig.savefig(out_dir / f"{name}.svg", bbox_inches="tight", pad_inches=0.15)
   plt.close(fig)
 

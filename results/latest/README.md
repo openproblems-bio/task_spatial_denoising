@@ -139,9 +139,9 @@ simulated-truth boards on the same subsets are in [simulated_truth](simulated_tr
 34 datasets (68 with spillover): Xenium, Xenium Prime 5K, Atera WTA, CosMx, MERFISH, seqFISH, STARmap.
 Reconstruction: biPCA 0.68, SAVER 0.67, Sanity 0.67, scVI 0.67, MAGIC 0.66; no denoising 0.51.
 
-[![Reconstruction, imaging-based assays](leaderboard_reconstruction_imaging.png)](leaderboard_reconstruction_imaging.svg)
+![Reconstruction, imaging-based assays](leaderboard_reconstruction_imaging.png)
 
-[![Spillover removal, imaging-based assays](leaderboard_spillover_imaging.png)](leaderboard_spillover_imaging.svg)
+![Spillover removal, imaging-based assays](leaderboard_spillover_imaging.png)
 
 ### Sequencing-based assays
 
@@ -149,9 +149,9 @@ Reconstruction: biPCA 0.68, SAVER 0.67, Sanity 0.67, scVI 0.67, MAGIC 0.66; no d
 Stereo-seq, DBiT-seq, Spatial Transcriptomics. Reconstruction: Sanity 0.70, SAVER 0.69, MAGIC 0.68, biPCA 0.66;
 no denoising 0.54.
 
-[![Reconstruction, sequencing-based assays](leaderboard_reconstruction_sequencing.png)](leaderboard_reconstruction_sequencing.svg)
+![Reconstruction, sequencing-based assays](leaderboard_reconstruction_sequencing.png)
 
-[![Spillover removal, sequencing-based assays](leaderboard_spillover_sequencing.png)](leaderboard_spillover_sequencing.svg)
+![Spillover removal, sequencing-based assays](leaderboard_spillover_sequencing.png)
 
 ### Imaging datasets with molecule positions
 
@@ -162,9 +162,9 @@ molecules and 0.48 with centroids. Both score below no denoising here: DenoIST r
 counts, which costs it on MCV, and neither gains on the marker metrics against the held-out counts,
 which contain the same real segmentation spillover.
 
-[![Reconstruction, imaging datasets with molecule positions](leaderboard_reconstruction_molecules.png)](leaderboard_reconstruction_molecules.svg)
+![Reconstruction, imaging datasets with molecule positions](leaderboard_reconstruction_molecules.png)
 
-[![Spillover removal, imaging datasets with molecule positions](leaderboard_spillover_molecules.png)](leaderboard_spillover_molecules.svg)
+![Spillover removal, imaging datasets with molecule positions](leaderboard_spillover_molecules.png)
 
 ## Background-aware MCV on datasets with negative controls
 
@@ -257,7 +257,7 @@ comparison. A darker box is faster or smaller.
 
 | File | Contents |
 |---|---|
-| `leaderboard_*.png`, `leaderboard_*.svg` | the figures (300 dpi, and vector) |
+| `leaderboard_*.png`, `leaderboard_*.svg` | the figures (150 dpi, and vector) |
 | `leaderboard_*_from_baseline.png`, `.svg` | the same with marks starting at no denoising |
 | `leaderboard_*.tsv` | the scaled scores, runtime (s) and peak memory (GB) in the figures |
 | `runtime_memory.tsv` | runtime and peak memory per board and method: mean and maximum over datasets |

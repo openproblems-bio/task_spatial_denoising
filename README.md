@@ -246,7 +246,7 @@ On the simulations, the held-out metrics rank the methods much as the truth does
 ranking agrees with the truth at 0.86. The exception is scDesign3 on Visium, whose fitted truth is
 spatially smooth on 55 µm spots and so favours spatial smoothing (agreement 0.14).
 
-[![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)](results/latest/simulated_truth/leaderboard_reconstruction.svg)
+![Simulated truth leaderboard](results/latest/simulated_truth/leaderboard_reconstruction.png)
 
 The spillover version and the boards on imaging-based and sequencing-based base datasets are in
 [results/latest/simulated_truth](results/latest/simulated_truth/README.md#boards-on-subsets).
@@ -270,12 +270,12 @@ how to read them.
 
 **Reconstruction:** methods denoise the training counts as they are.
 
-[![Reconstruction leaderboard](results/latest/leaderboard_reconstruction.png)](results/latest/leaderboard_reconstruction.svg)
+![Reconstruction leaderboard](results/latest/leaderboard_reconstruction.png)
 
 **Spillover removal:** 20% of each cell's training molecules were moved to its neighbours before
 the methods saw them; the held-out molecules were not.
 
-[![Spillover leaderboard](results/latest/leaderboard_spillover.png)](results/latest/leaderboard_spillover.svg)
+![Spillover leaderboard](results/latest/leaderboard_spillover.png)
 
 **Boards on subsets of the datasets:** imaging-based assays (34 datasets), sequencing-based assays
 (66), and imaging datasets with molecule positions (25, where DenoIST and Proseg use them), in
