@@ -58,11 +58,11 @@ sparse 10% sample of each cell, not the ideal.
 
 **Reconstruction** (each board is also drawn from no denoising, `*_from_baseline.png`):
 
-[![Simulated truth, reconstruction](leaderboard_reconstruction.png)](leaderboard_reconstruction.svg)
+![Simulated truth, reconstruction](leaderboard_reconstruction.png)
 
 **Spillover removal** (20% of the training molecules moved to neighbours):
 
-[![Simulated truth, spillover](leaderboard_spillover.png)](leaderboard_spillover.svg)
+![Simulated truth, spillover](leaderboard_spillover.png)
 
 ## Boards on subsets
 
@@ -77,9 +77,9 @@ DenoIST and Proseg, so this is also the molecule-position board. Reconstruction:
 0.78, DCA and scVI 0.76; Proseg 0.58, above no denoising (0.52), unlike on the real data; DenoIST with
 molecules 0.29.
 
-[![Simulated truth, reconstruction, imaging](leaderboard_reconstruction_imaging.png)](leaderboard_reconstruction_imaging.svg)
+![Simulated truth, reconstruction, imaging](leaderboard_reconstruction_imaging.png)
 
-[![Simulated truth, spillover, imaging](leaderboard_spillover_imaging.png)](leaderboard_spillover_imaging.svg)
+![Simulated truth, spillover, imaging](leaderboard_spillover_imaging.png)
 
 ### Sequencing-based base datasets
 
@@ -87,9 +87,9 @@ molecules 0.29.
 Stereo-seq, without molecule positions. Reconstruction: biPCA and spARC 0.76, MAGIC 0.75; no
 denoising 0.50. Proseg and DenoIST have no molecules here and return the counts nearly unchanged.
 
-[![Simulated truth, reconstruction, sequencing](leaderboard_reconstruction_sequencing.png)](leaderboard_reconstruction_sequencing.svg)
+![Simulated truth, reconstruction, sequencing](leaderboard_reconstruction_sequencing.png)
 
-[![Simulated truth, spillover, sequencing](leaderboard_spillover_sequencing.png)](leaderboard_spillover_sequencing.svg)
+![Simulated truth, spillover, sequencing](leaderboard_spillover_sequencing.png)
 
 ## Findings
 
