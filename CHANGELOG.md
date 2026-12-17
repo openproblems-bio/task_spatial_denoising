@@ -2,6 +2,12 @@
 
 ## NEW FUNCTIONALITY
 
+* `run_test_local.sh` uses `ci_paramsets.yaml` by default (`PARAMSETS=none` for the methods'
+  config variants), so it runs through in reasonable time: with the configs' defaults DenoIST
+  modelled all ~18,000 genes of whole-transcriptome datasets for hours. DenoIST's cap on
+  whole-transcriptome data in `ci_paramsets.yaml` is now 1,000 genes (was 500), and SAVER
+  predicts 1,000 genes (`pred_genes`, was 500).
+
 * Sanity: the wrapper returns each gene's share `exp(LTQ)`, renormalised to sum to 1 per
   observation, times the library size, instead of the log-normal posterior mean
   `exp(LTQ + err^2/2)`, which inflated genes with uncertain estimates (on the Atera crop each cell's
