@@ -2,6 +2,10 @@
 
 ## NEW FUNCTIONALITY
 
+* Method: `spavae` (spaVAE: a variational autoencoder whose latent space is partly under a Gaussian
+  process prior over the spatial coordinates; posterior mean of its negative binomial decoder, on the
+  scale of the training counts; source downloaded at a fixed commit).
+
 * 21 more test datasets (43 in all): Zenodo sources of the openproblems-bio/datasets loaders
   (Slide-tags ×3, Slide-seqV2, Stereo-seq Drosophila, DBiT-seq, seqFISH, MERFISH human cortex),
   uploaded to `hackathon/spatial_denoising/`; the Stereo-seq mouse embryo (8 time points); and the

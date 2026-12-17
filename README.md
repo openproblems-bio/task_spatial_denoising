@@ -48,6 +48,7 @@ The metric descriptions in each `config.vsh.yaml` explain how they are computed.
 | DCA | deep count autoencoder: the mean of a negative binomial fitted to the counts by an autoencoder |
 | Sanity | Bayesian inference of each gene's expression in each cell, filtering out Poisson sampling noise |
 | STAGATE | graph attention autoencoder over the spatial neighbour graph; its reconstruction is the denoised expression |
+| spaVAE | variational autoencoder with a negative binomial likelihood, part of whose latent space has a Gaussian process prior over the spatial coordinates; the denoised value is its posterior mean |
 | Spatial kNN smoothing | baseline: averages each cell with its k nearest spatial neighbours |
 | Cell-type-aware spatial smoothing | baseline: averages each cell with nearby cells of its own cluster only, so that smoothing does not mix cell types |
 | Expression kNN smoothing | baseline: averages each cell with its k nearest neighbours in expression space |

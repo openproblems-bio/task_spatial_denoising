@@ -27,7 +27,8 @@ methods = [
   mist,
   dca,
   sanity,
-  stagate
+  stagate,
+  spavae
 ]
 
 // construct list of metrics
