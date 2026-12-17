@@ -3064,7 +3064,7 @@ meta = [
         {
           "type" : "string",
           "name" : "--timestamp",
-          "description" : "ISO 8601 timestamp of when these results were generated. If not\nprovided, the `timestamp` field from the input task info YAML is used.\nIf neither is available, the workflow fails.\n",
+          "description" : "ISO 8601 timestamp of when these results were generated. Only used if\nthe input task info YAML has no `timestamp` field, which takes\nprecedence. If neither is available, the workflow fails.\n",
           "example" : [
             "2024-10-10T00:00:00Z"
           ],
@@ -3078,7 +3078,7 @@ meta = [
           "name" : "--input_dataset_info",
           "description" : "A YAML file containing dataset information",
           "example" : [
-            "resources_test/openproblems/task_results_v4/raw/dataset_info.yaml"
+            "resources_test/openproblems/task_results_v4/raw/dataset_uns.yaml"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3514,9 +3514,9 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/reporting/process_task_results",
     "viash_version" : "0.9.7",
-    "git_commit" : "837c7a43e42e324bc4ca97eedf3182bca6d35d0e",
+    "git_commit" : "ebe00dc6d3f6cf1b49ec552869def3b819723cd4",
     "git_remote" : "https://github.com/openproblems-bio/openproblems",
-    "git_tag" : "v1.0.0-1450-g837c7a43"
+    "git_tag" : "v1.0.0-1458-gebe00dc6"
   },
   "package_config" : {
     "name" : "openproblems",

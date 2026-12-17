@@ -3125,6 +3125,11 @@ meta = [
       "type" : "file",
       "path" : "/resources_test/openproblems/task_results_v4",
       "dest" : "resources_test/openproblems/task_results_v4"
+    },
+    {
+      "type" : "python_script",
+      "path" : "test_multiple_references.py",
+      "is_executable" : true
     }
   ],
   "status" : "enabled",
@@ -3221,9 +3226,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/reporting/get_dataset_info",
     "viash_version" : "0.9.7",
-    "git_commit" : "837c7a43e42e324bc4ca97eedf3182bca6d35d0e",
+    "git_commit" : "ebe00dc6d3f6cf1b49ec552869def3b819723cd4",
     "git_remote" : "https://github.com/openproblems-bio/openproblems",
-    "git_tag" : "v1.0.0-1450-g837c7a43"
+    "git_tag" : "v1.0.0-1458-gebe00dc6"
   },
   "package_config" : {
     "name" : "openproblems",

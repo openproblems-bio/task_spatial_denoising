@@ -48,7 +48,11 @@ if [ -n "${ONLY_DATASETS:-}" ]; then
 fi
 
 # METHODS: optionally a ;-separated list of methods (or <method>.<paramset>) to run, the others are not
-# PARAMSETS: optionally a --paramsets file for run_benchmark (e.g. scripts/run_benchmark/ci_paramsets.yaml)
+# PARAMSETS: the --paramsets file for run_benchmark, by default scripts/run_benchmark/ci_paramsets.yaml
+# (settings that run in reasonable time, e.g. gene caps for DenoIST and MIST); `none` runs the
+# variants of the methods' configs, scripts/run_benchmark/full_paramsets.yaml their full settings
+PARAMSETS="${PARAMSETS-scripts/run_benchmark/ci_paramsets.yaml}"
+[ "$PARAMSETS" = none ] && PARAMSETS=""
 # with SHARD_COUNT > 1, only every SHARD_COUNT-th dataset from SHARD_INDEX (0-based) on is run, so
 # that several jobs can share the datasets
 SHARD_INDEX="${SHARD_INDEX:-0}"
