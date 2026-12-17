@@ -46,7 +46,7 @@ The random seed is fixed (`set.seed(0)`), and cells are fitted in parallel on al
 
 | Variant | Parameters | Why |
 |---|---|---|
-| `denoist_top_genes` | `max_genes: 2000`, `max_genes_transcriptome: 500`, `n_inits: 3`, radius 5 spacings | DenoIST with all genes took one to two hours per test dataset. 2,000 genes covers all genes of imaging panels but Xenium Prime 5K; whole-transcriptome data (more than 10,000 genes) gets 500, as DenoIST changes little there |
+| `denoist_top_genes` | `max_genes: 2000`, `max_genes_transcriptome: 1000`, `n_inits: 1`, radius 5 spacings | DenoIST with all genes took one to two hours per test dataset. 2,000 genes covers all genes of imaging panels but Xenium Prime 5K; whole-transcriptome data (more than 10,000 genes) gets 1,000 (500 in the runs on the boards in `results/`), as DenoIST changes little there |
 | `denoist_radius_1nn_top_genes` | the same, with `distance_nn: 1.05` | on a Visium grid a radius of 5 spacings takes in about 90 spots and DenoIST removes nothing; 1.05 takes in only the first ring of 6 |
 
 Both use the molecule positions where the dataset has them (`use_transcripts: true`). The variants
