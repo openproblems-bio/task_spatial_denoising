@@ -43,6 +43,9 @@ resources:
   - type: python_script
     path: script.py
   - path: /src/utils/spatial_mcv.py
+test_resources:
+  - type: python_script
+    path: test_constant.py
 engines:
   - type: docker
     image: openproblems/base_python:1
