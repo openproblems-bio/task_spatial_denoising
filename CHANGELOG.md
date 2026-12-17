@@ -1,5 +1,10 @@
 # task_spatial_denoising x.y.z
 
+## BUG FIXES
+
+* `cell_geometry` returns zero when all normalised prediction rows on the scored genes are
+  identical. Rounding during centring could previously give these predictions a nonzero score.
+
 ## NEW FUNCTIONALITY
 
 * `run_test_local.sh` uses `ci_paramsets.yaml` by default (`PARAMSETS=none` for the methods'

@@ -723,6 +723,9 @@ def geometry_correlation(x, ref):
   x = np.clip(to_dense(x[ref["cells"]]), 0, None)
   xn = x / np.maximum(x.sum(axis=1, keepdims=True), 1e-12) * ref["depth"]
   xn = xn[:, genes]
+  # The mean of identical rows can round away from them and give a zero-variance prediction a score.
+  if np.all(xn == xn[:1]):
+    return 0.0
   m = xn.mean(axis=0)
   z = (xn - m) * np.sqrt(np.where(m > 0, 1.0 / np.maximum(m, 1e-300), 0.0))
   gp = z @ z.T
