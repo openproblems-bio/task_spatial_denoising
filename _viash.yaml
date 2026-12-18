@@ -69,7 +69,7 @@ info:
     - path: lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000
       dest: resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr
     # created by scripts/create_test_resources/mouse_brain_xenium.py
-    - path: lamin://openproblems-bio/openproblems-staging/collection/TEST_RESOURCES_COLLECTION
+    - path: lamin://openproblems-bio/openproblems-staging/collection/LNNREDXN5bDQuOav0000
       dest: resources_test/task_spatial_denoising/mouse_brain_xenium
       strip_prefix: resources_test/task_spatial_denoising/mouse_brain_xenium/
 

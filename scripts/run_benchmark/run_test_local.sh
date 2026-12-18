@@ -9,6 +9,9 @@
 set -e
 cd "$(git rev-parse --show-toplevel)"
 
+# TODO: remove once viash generates configs the strict parser accepts, see viash-io/viash#806
+export NXF_SYNTAX_PARSER="${NXF_SYNTAX_PARSER:-v1}"
+
 RUN_ID="testrun_$(date +%Y-%m-%d_%H-%M-%S)"
 publish_dir="${PUBLISH_DIR:-temp/results/${RUN_ID}}"
 data_dir="temp/test_benchmark"

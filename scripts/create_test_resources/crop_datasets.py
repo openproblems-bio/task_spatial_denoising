@@ -22,7 +22,8 @@ reported but does not stop the others.
 With `--full`, every section is kept whole instead (for the full runs; process_dataset crops
 sections of more than 30,000 observations to a contiguous patch), written to `--out-dir` (default
 `temp/full_datasets`) with a `state.yaml` per dataset (`id`, `output_dataset`) that the
-process_datasets workflow reads (scripts/create_resources/full_datasets.sh uploads them).
+process_datasets workflow reads, e.g. to run them locally. The full runs on de.NBI use the common
+datasets in LaminDB instead (scripts/create_resources/process_datasets.py).
 
     uv run scripts/create_test_resources/crop_datasets.py [--only <id> ...]
     uv run scripts/create_test_resources/crop_datasets.py --full [--out-dir <dir>] [--only <id> ...]
