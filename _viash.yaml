@@ -39,6 +39,7 @@ references:
     - 10.1101/786269
 
 info:
+  task_template_version: 2.0.0
   image: thumbnail.svg
   motivation: |
     This task extends the scRNA-seq denoising task into the spatial domain as part of the Space
@@ -49,31 +50,28 @@ info:
     assumptions behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.
 
   test_resources:
-    # spatial test datasets hosted by OpenProblems, one per assay; components are tested on all of
-    # them (src/utils/test_component.py). Sync them locally with scripts/sync_resources.sh.
-    # Visium, mouse brain (LaminDB)
-    - path: lamin://openproblems-bio/openproblems-staging/collection/CawWOnTX7XllxCDD0002
-      dest: resources_test/common/mouse_brain_coronal
-      strip_prefix: resources_test/datasets/mouse_brain_coronal/
-    # Xenium, mouse brain (LaminDB)
-    - path: lamin://openproblems-bio/openproblems-staging/collection/jdP9ZI04jewyArwg0001
-      dest: resources_test/common/mouse_brain_xenium
-      strip_prefix: resources_test/datasets/mouse_brain_xenium/
-    # Xenium, human lung (LaminDB)
-    - path: lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001
-      dest: resources_test/common/vannan2025_lung_xenium
-      strip_prefix: resources_test/datasets/vannan2025_lung_xenium/
-    # Slide-tags, human cortex (LaminDB)
-    - path: lamin://openproblems-bio/openproblems-staging/collection/HSBpwpjgOudom6lY0000
-      dest: resources_test/common/slidetags_human_cortex
-      strip_prefix: resources_test/datasets/slidetags_human_cortex/
-    # MERFISH, mouse brain (LaminDB, spatial perturbation hackathon test subset)
+    # spatial common test datasets of openproblems-bio/datasets (production instance), and one
+    # MERFISH test subset; components are tested on all of them (src/utils/test_component.py).
+    # Sync them locally with scripts/sync_resources.sh.
+    # Visium, mouse brain
+    - path: lamin://openproblems-bio/openproblems/artifact/VF154QHpOK9uCaBh0000
+      dest: resources_test/common/mouse_brain_coronal/dataset.spatialdata.zarr
+    # Xenium, mouse brain
+    - path: lamin://openproblems-bio/openproblems/artifact/THNEftVuglR8eREn0000
+      dest: resources_test/common/mouse_brain_xenium/dataset.spatialdata.zarr
+    # Xenium, human lung
+    - path: lamin://openproblems-bio/openproblems/artifact/Uxg2J16ReoxAfLLy0000
+      dest: resources_test/common/vannan2025_lung_xenium/dataset.spatialdata.zarr
+    # Slide-tags, human cortex
+    - path: lamin://openproblems-bio/openproblems/artifact/kDvb4gDce9gjMzWW0000
+      dest: resources_test/common/slidetags_human_cortex/dataset.spatialdata.zarr
+    # MERFISH, mouse brain (staging instance, spatial perturbation hackathon test subset)
     - path: lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000
       dest: resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr
-    # Visium, mouse olfactory bulb, 182 genes (S3, SpatialSimBench, spatial simulators task)
-    - type: s3
-      path: s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/
-      dest: resources_test/common/spatialsimbench_mobnew
+    # created by scripts/create_test_resources/mouse_brain_xenium.py
+    - path: lamin://openproblems-bio/openproblems-staging/collection/LNNREDXN5bDQuOav0000
+      dest: resources_test/task_spatial_denoising/mouse_brain_xenium
+      strip_prefix: resources_test/task_spatial_denoising/mouse_brain_xenium/
 
 authors:
   - name: Wesley Lewis
@@ -89,4 +87,4 @@ repositories:
   - name: openproblems
     type: github
     repo: openproblems-bio/openproblems
-    tag: build/main
+    tag: v2.2.0

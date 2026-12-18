@@ -23,11 +23,19 @@ Sections:
 
 See also [Datasets without a stated open licence](#datasets-without-a-stated-open-licence).
 
-## 1. The six hosted test datasets
+## 1. The hosted test datasets
 
 Listed in `info.test_resources` of `_viash.yaml`, downloaded by `scripts/sync_resources.sh` and run
 by `scripts/run_benchmark/run_test_local.sh` and by every component test. They are used as they are,
 without a further crop (unless `N_OBS_LIMIT` is set).
+
+Since the move to version 2 of the task template, the four spatial test datasets of
+openproblems-bio/datasets are taken from the production instance (`openproblems-bio/openproblems`,
+artifacts `VF154QHpOK9uCaBh0000`, `THNEftVuglR8eREn0000`, `Uxg2J16ReoxAfLLy0000`,
+`kDvb4gDce9gjMzWW0000`, the same files as the latest staging versions), and
+`spatialsimbench_mobnew` (on S3) is no longer a test dataset; its row is kept below for the boards
+in `results/`, which include it. The uids in the table are those of the staging instance the runs
+on the boards used.
 
 | Id | Assay | Source (paper, data, licence) | LaminDB | Code that made the file | Crop |
 |---|---|---|---|---|---|

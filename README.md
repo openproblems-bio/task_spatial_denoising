@@ -296,8 +296,8 @@ method on all datasets.
 
 **In GitHub Actions**, the Benchmark workflow is a quick check that every method and metric runs
 end to end: whenever a change to a component reaches `main` (or by hand under Actions > Benchmark
-> Run workflow), it runs them on the six hosted test datasets, with and without spillover, split
-over twelve jobs, and shows the scores on the run page. Pull requests get the component tests.
+> Run workflow), it runs them on the five hosted test datasets, with and without spillover, split
+over ten jobs, and shows the scores on the run page. Pull requests get the component tests.
 
 On the cloud machine and in GitHub Actions, DenoIST and MIST run on the genes with the most
 counts, to keep their run time down; the other genes keep their training counts
@@ -324,35 +324,46 @@ To run the same thing locally, run `uv run scripts/create_test_resources/crop_da
 
 ### Quick check and full runs
 
-The quick check (GitHub Actions, and `run_test_local.sh` on the cloud machine) is there to show
+The quick check (GitHub Actions, and `run_test_local.sh` locally) is there to show
 that every method and metric runs. It is not the benchmark result:
 
 | | Quick check | Full run |
 |---|---|---|
-| Script | `run_test_local.sh` | `run_full_seqeracloud.sh` (Seqera Cloud, AWS) or `run_full_local.sh` |
-| Datasets | the six hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | the same LaminDB datasets (`crop_datasets.yaml`) at full size, whole sections with their molecule positions, exported by `scripts/create_resources/full_datasets.sh` and processed by `resources.sh`, cropped only above 30,000 observations |
+| Script | `run_test_local.sh` | `process_datasets.py`, `collect_datasets.py`, `run_full_denbi.py` (de.NBI, through Seqera) |
+| Datasets | the five hosted test datasets (GitHub Actions), plus crops of a few thousand cells or fewer from LaminDB (`crop_datasets.yaml`, fixed artifact uids) | the spatial common datasets of openproblems-bio/datasets in LaminDB (`datasets/spatial/...`), whole sections, cropped only above 30,000 observations |
 | Spillover | `SPILLOVER_FRACS=0.2` | each dataset also as `<id>_spillover20` |
 | Parameters | `ci_paramsets.yaml`: fast settings and gene caps for the slow methods | `full_paramsets.yaml`: the methods' own defaults and variants, with 2,000-gene caps for SAVER's prediction and DenoIST |
-| Resources | 2 CPUs and 5 GB per process (`labels_ci.config`); on the cloud machine, one H100 | the labels of each method (`labels_tw.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE, SEDR) run on the GPU queue |
+| Resources | 2 CPUs and 5 GB per process (`labels_ci.config`) | the labels of each method (`labels_denbi.config`); methods with the `gpu` label (MIST, scVI, resolVI, STAGATE, SEDR) run on the GPU partitions |
 
 Scores from the quick check can differ from those of a full run: the crops are small, so learned
 models see few cells, and the slow methods see fewer genes, epochs, experts or initialisations.
 
-**Launching a full run** needs the Seqera Platform CLI (`tw`) and access to the OpenProblems
-workspace, and the AWS CLI. **[docs/running_full_benchmark.md](docs/running_full_benchmark.md)**
-is the guide for OpenProblems maintainers: prerequisites, expected runtime and memory per method
-(estimated, not yet measured at full size), scoring a full run, and adding datasets and methods.
+**Launching a full run** follows version 2 of the OpenProblems task template
+([MIGRATION.md](https://github.com/openproblems-bio/task_template/blob/main/MIGRATION.md)): it runs
+on the de.NBI cluster through Seqera, and the datasets and results are stored in LaminDB with
+nf-lamin. It needs `uv`, the Seqera Platform CLI (`tw`, logged in to the `openproblems-bio`
+workspace) and a Lamin login with write access. Each script launches runs; wait for them to finish
+before the next. **[docs/running_full_benchmark.md](docs/running_full_benchmark.md)** has the
+details.
 
 ```bash
-scripts/create_resources/full_datasets.sh         # once per dataset version: export from LaminDB, upload to S3
-scripts/create_resources/resources.sh             # train and held-out data, clean and with spillover
-scripts/run_benchmark/run_full_seqeracloud.sh     # the benchmark; REVISION=<branch or tag>, default build/main
-scripts/run_benchmark/fetch_full_run.sh <run id>  # then score_boards.py on it for the leaderboards
+uv run scripts/create_resources/process_datasets.py   # task datasets: each common dataset, clean and with spillover
+uv run scripts/create_resources/collect_datasets.py   # group them in a collection
+uv run scripts/run_benchmark/run_full_denbi.py        # the benchmark on that collection
 ```
 
-Results go to `s3://openproblems-data/resources/task_spatial_denoising/results/run_<date>/`.
-DCA uses TensorFlow 2.4 for CPU (the only version it supports), so it runs on CPU nodes; biPCA,
-SAVER, DenoIST and the other methods do not use a GPU either.
+By default they run on the staging instance (`.lamin/current_instance`); add `--test` to rehearse
+on the common test datasets, and `--dry-run` to see what would be launched. A run on the
+production instance needs a release (`--instance openproblems-bio/openproblems --revision v1.0.0`
+with `ALLOW_INSTANCE=1`). Results are published to `task_spatial_denoising/runs/run_<timestamp>/`
+in the instance.
+
+The datasets of the full run are the spatial common datasets in LaminDB: 51 in production
+(Visium, Xenium mouse brain, DBiT-seq, MERFISH, seqFISH, Slide-seqV2, Stereo-seq, Slide-tags).
+The other datasets on the boards in `results/` (CosMx, Xenium Prime 5K and other Xenium tissues,
+Atera, Visium HD, STARmap, ST and the simulations) are in `hackathon/spatial_denoising/` on the
+staging instance; they join the full run once they are common datasets
+([docs/openproblems_datasets_pr](docs/openproblems_datasets_pr/README.md)).
 
 ## Open questions
 

@@ -93,7 +93,7 @@ metric_run_id = { id, state, comp ->
 // later benchmark can tell whether it would be any different.
 def attemptedRuns(ch, String step, List components, Closure filter, Closure run_id) {
   ch.flatMap{ id, state ->
-    def component_uids = state.component_uids ? readYaml(state.component_uids) : [:]
+    def component_uids = (state.component_uids ?: []).collectEntries{ it.tokenize(":") }
     components
       .findAll{ comp -> filter(id, state, comp) }
       .collect{ comp ->
@@ -369,7 +369,8 @@ workflow run_wf {
   // process the results as for the website, to review the quality control of
   // this run. a failure in these steps is ignored (see the labels configs in
   // common/nextflow_helpers), and the report is published on its own, so it
-  // never holds up the results.
+  // never holds up the results. like the results, it is published as one
+  // directory, which nf-lamin registers as one artifact instead of one per file.
   report_files_ch = output_ch
     | process_task_results.run(
       fromState: { id, state ->
@@ -396,7 +397,11 @@ workflow run_wf {
         output_method_info: "method_info.json",
         output_metric_info: "metric_info.json"
       ].findAll { key, name -> state[key] }
-      ["report", files.collect{ key, name -> state[key] }, files.collect{ key, name -> "report/" + name }]
+      def report_dir = tempDir("report")
+      files.each{ key, name ->
+        state[key].copyTo(report_dir.resolve(name))
+      }
+      ["report", [report_dir], ["report"]]
     }
 
   /***********************

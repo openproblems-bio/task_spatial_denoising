@@ -9,6 +9,9 @@
 set -e
 cd "$(git rev-parse --show-toplevel)"
 
+# TODO: remove once viash generates configs the strict parser accepts, see viash-io/viash#806
+export NXF_SYNTAX_PARSER="${NXF_SYNTAX_PARSER:-v1}"
+
 RUN_ID="testrun_$(date +%Y-%m-%d_%H-%M-%S)"
 publish_dir="${PUBLISH_DIR:-temp/results/${RUN_ID}}"
 data_dir="temp/test_benchmark"
@@ -20,7 +23,6 @@ mouse_brain_xenium resources_test/common/mouse_brain_xenium/dataset.spatialdata.
 vannan2025_lung_xenium resources_test/common/vannan2025_lung_xenium/dataset.spatialdata.zarr
 slidetags_human_cortex resources_test/common/slidetags_human_cortex/dataset.spatialdata.zarr
 whole_brain_atlas_test resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr
-spatialsimbench_mobnew resources_test/common/spatialsimbench_mobnew/dataset_sp.h5ad
 "
 
 # crops of larger OpenProblems datasets, made by scripts/create_test_resources/crop_datasets.py

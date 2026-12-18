@@ -1,4 +1,4 @@
-# Parameter sets for full runs on the full datasets (run_full_seqeracloud.sh, run_full_local.sh).
+# Parameter sets for full runs on the full datasets (run_full_denbi.py).
 # They are the `info.variants` of the method configs, written out so that a full run is explicit
 # about its settings. Unlike ci_paramsets.yaml (the quick check in GitHub Actions), there are no
 # fast settings here: every method runs with its own defaults, e.g. DenoIST uses 10
@@ -23,7 +23,7 @@
 # celltype_spatial_smoothing, dca, decontx, expression_knn_smoothing, mist, proseg, resolvi, sanity,
 # scvi, sedr, sparc, spotclean, stagate, truncated_svd. spARC builds dense observation x observation
 # matrices (about 7 GB each at 30,000 observations, highmem); with a larger `n_obs_limit` in
-# resources.sh it would need more memory than any label gives.
+# process_datasets.py it would need more memory than any label gives.
 spatial_knn_smoothing:
   spatial_knn_smoothing_k5:
     k: 5
