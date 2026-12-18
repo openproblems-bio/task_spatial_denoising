@@ -12,10 +12,10 @@
 # keeps obs['negcontrol_background'] = sum(probe) / probe_species + sum(code) / code_species, the
 # expected false detections of one gene per cell (docs/background_mcv.md).
 #
-# This is also the list of the LaminDB datasets of the full runs: crop_datasets.py --full
-# (scripts/create_resources/full_datasets.sh) keeps every section whole. Entries with
-# `full_only: true` are only used there: the full sources of hosted test datasets that the quick
-# check already uses as they are (run_test_local.sh).
+# crop_datasets.py --full keeps every section whole instead, for running them at full size
+# locally. Entries with `full_only: true` are only used there: the full sources of hosted test
+# datasets that the quick check already uses as they are (run_test_local.sh). The full runs on
+# de.NBI use the common datasets in LaminDB (scripts/create_resources/process_datasets.py).
 
 n_obs: 2500
 

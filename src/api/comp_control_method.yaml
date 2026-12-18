@@ -39,5 +39,3 @@ test_resources:
     dest: resources_test/common/slidetags_human_cortex
   - path: /resources_test/common/whole_brain_atlas_test
     dest: resources_test/common/whole_brain_atlas_test
-  - path: /resources_test/common/spatialsimbench_mobnew
-    dest: resources_test/common/spatialsimbench_mobnew

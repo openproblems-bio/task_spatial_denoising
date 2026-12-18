@@ -3278,14 +3278,12 @@ meta = [
       "description" : "Each run in `runs.yaml` is recorded with the version of the dataset and of the\ncomponent it used, so a later benchmark can tell whether a run would be any\ndifferent. The version of a dataset is the uri of its files in LaminDB, if they\nwere passed as `lamin://` uris.\n",
       "arguments" : [
         {
-          "type" : "file",
+          "type" : "string",
           "name" : "--component_uids",
-          "description" : "A yaml file with the uid of the LaminDB transform of each method and metric,\nby `<namespace>/<name>`, e.g.:\n\n  methods/spatial_knn_smoothing: Kd9wBqdSyZ9P0000\n  metrics/mcv: 4uLmB1sXvz3h0001\n",
-          "must_exist" : true,
-          "create_parent" : true,
+          "description" : "The uid of the LaminDB transform of each method and metric, as\n`<namespace>/<name>:<uid>`, e.g. `methods/spatial_knn_smoothing:Kd9wBqdSyZ9P0000`.\n`scripts/run_benchmark/run_full_denbi.py` registers the components and passes\ntheir uids.\n",
           "required" : false,
           "direction" : "input",
-          "multiple" : false,
+          "multiple" : true,
           "multiple_sep" : ";"
         }
       ]
@@ -3396,7 +3394,7 @@ meta = [
       "repository" : {
         "type" : "github",
         "repo" : "openproblems-bio/openproblems",
-        "tag" : "build/main"
+        "tag" : "v2.2.0"
       }
     },
     {
@@ -3404,7 +3402,7 @@ meta = [
       "repository" : {
         "type" : "github",
         "repo" : "openproblems-bio/openproblems",
-        "tag" : "build/main"
+        "tag" : "v2.2.0"
       }
     },
     {
@@ -3593,7 +3591,7 @@ meta = [
       "type" : "github",
       "name" : "openproblems",
       "repo" : "openproblems-bio/openproblems",
-      "tag" : "build/main"
+      "tag" : "v2.2.0"
     }
   ],
   "license" : "MIT",
@@ -3644,7 +3642,7 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "bb1498df7bb3a04c295099ec6ee697156d560afb",
+    "git_commit" : "c06362e994bf118d5e2439a0095755c394db8652",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_denoising"
   },
   "package_config" : {
@@ -3654,37 +3652,34 @@ meta = [
     "summary" : "Removing noise from spatial transcriptomics count data, evaluated with molecular cross-validation at multiple spatial scales",
     "description" : "Spatial transcriptomics assays, whether sequencing-based (e.g. Visium, Slide-seq, Stereo-seq,\nDBiT-seq) or imaging-based (e.g. MERFISH, seqFISH, STARmap, Xenium), detect only a fraction of\nthe mRNA molecules in each cell or spot. Denoising (or imputation) methods aim to recover the\nunderlying expression profile of each observation, and spatially aware methods can additionally\nborrow information from neighbouring observations.\n\nSince independent ground truth is generally unavailable, this task relies on molecular\ncross-validation (MCV; [Batson et al., 2019](https://www.biorxiv.org/content/10.1101/786269v1)).\nThe observed molecules of each cell or spot are partitioned into a *training* and a held-out\n*test* set. A method denoises the training counts, using the spatial coordinates where\napplicable, and the result is compared to the held-out counts. Under a Poisson sampling model\nthe two sets are conditionally independent given the true expression, so the loss against the\nheld-out counts estimates the loss against the true expression up to a constant.\n\nNext to MCV at single cell or spot resolution, the task evaluates recovery at multiple spatial\nscales: the denoised and held-out counts are aggregated over spatial k-nearest-neighbour\nneighbourhoods of increasing size before computing the loss. A local spatial contrast metric\nasks whether methods preserve differences between an observation and its neighbours rather than\nover-smoothing spatial structure.\n",
     "info" : {
+      "task_template_version" : "2.0.0",
       "image" : "thumbnail.svg",
       "motivation" : "This task extends the scRNA-seq denoising task into the spatial domain as part of the Space\nHack 5.0 hackathon (openproblems-bio/openproblems#959). Separating the two tasks allows the\nspatial version to incorporate spatial information, metrics that operate on spatial\nneighbourhoods, assay-specific preprocessing, and multiple spatial transcriptomics\ntechnologies. It also provides a resource for studying the identifiability and sampling\nassumptions behind MCV (e.g. overdispersion) across imaging- and sequencing-based assays.\n",
       "test_resources" : [
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/CawWOnTX7XllxCDD0002",
-          "dest" : "resources_test/common/mouse_brain_coronal",
-          "strip_prefix" : "resources_test/datasets/mouse_brain_coronal/"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/VF154QHpOK9uCaBh0000",
+          "dest" : "resources_test/common/mouse_brain_coronal/dataset.spatialdata.zarr"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/jdP9ZI04jewyArwg0001",
-          "dest" : "resources_test/common/mouse_brain_xenium",
-          "strip_prefix" : "resources_test/datasets/mouse_brain_xenium/"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/THNEftVuglR8eREn0000",
+          "dest" : "resources_test/common/mouse_brain_xenium/dataset.spatialdata.zarr"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/b29q5M9pLoKdACrV0001",
-          "dest" : "resources_test/common/vannan2025_lung_xenium",
-          "strip_prefix" : "resources_test/datasets/vannan2025_lung_xenium/"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/Uxg2J16ReoxAfLLy0000",
+          "dest" : "resources_test/common/vannan2025_lung_xenium/dataset.spatialdata.zarr"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/HSBpwpjgOudom6lY0000",
-          "dest" : "resources_test/common/slidetags_human_cortex",
-          "strip_prefix" : "resources_test/datasets/slidetags_human_cortex/"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/kDvb4gDce9gjMzWW0000",
+          "dest" : "resources_test/common/slidetags_human_cortex/dataset.spatialdata.zarr"
         },
         {
           "path" : "lamin://openproblems-bio/openproblems-staging/artifact/JXXl6AKBD6hBfyaS0000",
           "dest" : "resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr"
         },
         {
-          "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/task_spatial_simulators/spatialsimbench_mobnew/",
-          "dest" : "resources_test/common/spatialsimbench_mobnew"
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/LNNREDXN5bDQuOav0000",
+          "dest" : "resources_test/task_spatial_denoising/mouse_brain_xenium",
+          "strip_prefix" : "resources_test/task_spatial_denoising/mouse_brain_xenium/"
         }
       ]
     },
@@ -3693,7 +3688,7 @@ meta = [
         "type" : "github",
         "name" : "openproblems",
         "repo" : "openproblems-bio/openproblems",
-        "tag" : "build/main"
+        "tag" : "v2.2.0"
       }
     ],
     "viash_version" : "0.9.7",
@@ -3739,8 +3734,8 @@ meta = [
 
 // resolve dependencies dependencies (if any)
 meta["root_dir"] = getRootDir()
-include { extract_uns_metadata } from "${meta.root_dir}/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata/main.nf"
-include { process_task_results } from "${meta.root_dir}/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/reporting/process_task_results/main.nf"
+include { extract_uns_metadata } from "${meta.root_dir}/dependencies/github/openproblems-bio/openproblems/v2.2.0/nextflow/utils/extract_uns_metadata/main.nf"
+include { process_task_results } from "${meta.root_dir}/dependencies/github/openproblems-bio/openproblems/v2.2.0/nextflow/reporting/process_task_results/main.nf"
 include { perfect_denoising } from "${meta.resources_dir}/../../../nextflow/control_methods/perfect_denoising/main.nf"
 include { observed_counts } from "${meta.resources_dir}/../../../nextflow/control_methods/observed_counts/main.nf"
 include { no_denoising } from "${meta.resources_dir}/../../../nextflow/control_methods/no_denoising/main.nf"
@@ -3869,7 +3864,7 @@ metric_run_id = { id, state, comp ->
 // later benchmark can tell whether it would be any different.
 def attemptedRuns(ch, String step, List components, Closure filter, Closure run_id) {
   ch.flatMap{ id, state ->
-    def component_uids = state.component_uids ? readYaml(state.component_uids) : [:]
+    def component_uids = (state.component_uids ?: []).collectEntries{ it.tokenize(":") }
     components
       .findAll{ comp -> filter(id, state, comp) }
       .collect{ comp ->
@@ -4145,7 +4140,8 @@ workflow run_wf {
   // process the results as for the website, to review the quality control of
   // this run. a failure in these steps is ignored (see the labels configs in
   // common/nextflow_helpers), and the report is published on its own, so it
-  // never holds up the results.
+  // never holds up the results. like the results, it is published as one
+  // directory, which nf-lamin registers as one artifact instead of one per file.
   report_files_ch = output_ch
     | process_task_results.run(
       fromState: { id, state ->
@@ -4172,7 +4168,11 @@ workflow run_wf {
         output_method_info: "method_info.json",
         output_metric_info: "metric_info.json"
       ].findAll { key, name -> state[key] }
-      ["report", files.collect{ key, name -> state[key] }, files.collect{ key, name -> "report/" + name }]
+      def report_dir = tempDir("report")
+      files.each{ key, name ->
+        state[key].copyTo(report_dir.resolve(name))
+      }
+      ["report", [report_dir], ["report"]]
     }
 
   /***********************

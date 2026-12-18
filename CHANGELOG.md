@@ -1,5 +1,24 @@
 # task_spatial_denoising x.y.z
 
+## BREAKING CHANGES
+
+* Version 2.0.0 of the OpenProblems task template (`info.task_template_version`,
+  [MIGRATION.md](https://github.com/openproblems-bio/task_template/blob/main/MIGRATION.md)): full
+  runs go to the de.NBI cluster through Seqera, with the datasets and results in LaminDB instead
+  of S3. `scripts/create_resources/process_datasets.py` makes the task datasets from the spatial
+  common datasets (each as it is and with 20% spillover), `collect_datasets.py` groups them, and
+  `scripts/run_benchmark/run_full_denbi.py` runs the benchmark with `full_paramsets.yaml`;
+  `fetch_lamin_run.py` lays a run out for `score_boards.py`. Removed: `resources.sh`,
+  `full_datasets.sh`, `run_full_seqeracloud.sh`, `run_test_seqeracloud.sh`, `run_full_local.sh`,
+  `fetch_full_run.sh` and `sync_resources.py` (`sync_resources.sh` calls
+  `common/scripts/sync_resources`). `common` at the commit of the template's v2.0.0, the
+  openproblems repository at v2.2.0, the Build workflow at viash-actions v7. `run_benchmark` takes
+  `--component_uids` as `<namespace>/<name>:<uid>` strings and publishes the report as one
+  directory. Test resources: the spatial common test datasets from the production instance, and
+  `resources_test/task_spatial_denoising/mouse_brain_xenium`
+  (`scripts/create_test_resources/mouse_brain_xenium.py`); `spatialsimbench_mobnew` (S3) is no
+  longer used.
+
 ## NEW FUNCTIONALITY
 
 * `run_test_local.sh` uses `ci_paramsets.yaml` by default (`PARAMSETS=none` for the methods'
