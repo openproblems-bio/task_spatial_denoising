@@ -30,6 +30,7 @@ methods = [
   sanity,
   stagate,
   sparc,
+  spavae,
   decontx,
   sedr,
   spotclean

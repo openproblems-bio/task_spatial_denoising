@@ -1,0 +1,76 @@
+__merge__: ../../api/comp_method.yaml
+name: spavae
+label: spaVAE
+summary: "Posterior mean expression from a variational autoencoder with a Gaussian process prior over the spatial coordinates."
+description: |
+  spaVAE fits a variational autoencoder to the raw counts, with a negative binomial likelihood and
+  the library size of each observation (relative to the median) as a size factor. Part of its
+  latent space has a Gaussian process prior over the spatial coordinates, so that nearby
+  observations get similar values; the rest has a standard normal prior. The denoised value of a
+  gene in a cell or spot is the decoder's mean, averaged over samples from the posterior, multiplied
+  by the observation's size factor: its expected training count.
+
+  spaVAE is not a package; the image downloads a fixed commit of its source. spaVAE computes the
+  Gaussian process posterior of each batch of observations from that batch alone, so the batches
+  are drawn at random (with a fixed seed), as in training, rather than in the order of the dataset.
+references:
+  doi: 10.1038/s41592-024-02257-y
+links:
+  documentation: https://github.com/ttgump/spaVAE/wiki
+  repository: https://github.com/ttgump/spaVAE
+info:
+  preferred_normalization: counts
+  # the component tests run without a GPU
+  test_arguments:
+    maxiter: 100
+arguments:
+  - name: "--gp_dim"
+    type: integer
+    default: 2
+    description: Dimension of the latent space with a Gaussian process prior.
+  - name: "--normal_dim"
+    type: integer
+    default: 8
+    description: Dimension of the latent space with a standard normal prior.
+  - name: "--inducing_point_steps"
+    type: integer
+    default: 6
+    description: |
+      Number of steps on each axis of the grid of inducing points of the Gaussian process, which
+      has (steps + 1)^2 points. 6 is the value in spaVAE's tutorial for a Visium section.
+  - name: "--maxiter"
+    type: integer
+    default: 5000
+    description: Maximum number of training epochs.
+  - name: "--patience"
+    type: integer
+    default: 200
+    description: Number of epochs without improvement of the validation loss after which training stops.
+  - name: "--n_samples"
+    type: integer
+    default: 25
+    description: Number of posterior samples averaged for the denoised values.
+  - name: "--seed"
+    type: integer
+    default: 0
+    description: Seed for the initialisation, training and posterior samples.
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_pytorch_nvidia:1
+    setup:
+      # spaVAE (Apache-2.0) is not a package: download a fixed commit of its source. The packages it
+      # imports (scanpy, seaborn, scikit-learn) come with the image. With NumPy 2, its early stopping
+      # needs np.inf for np.Inf.
+      - type: docker
+        run:
+          - curl -fsSL https://codeload.github.com/ttgump/spaVAE/tar.gz/3673cad9d8ebda075c74419e3dce0c0c934cfba2 | tar xz -C /opt &&
+            mv /opt/spaVAE-3673cad9d8ebda075c74419e3dce0c0c934cfba2 /opt/spaVAE &&
+            sed -i 's/np\.Inf/np.inf/' /opt/spaVAE/src/spaVAE/spaVAE.py
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [hightime, midmem, lowcpu, gpu]

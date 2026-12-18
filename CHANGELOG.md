@@ -21,6 +21,10 @@
 
 ## NEW FUNCTIONALITY
 
+* Method: `spavae` (spaVAE: a variational autoencoder whose latent space is partly under a Gaussian
+  process prior over the spatial coordinates; posterior mean of its negative binomial decoder, on the
+  scale of the training counts; source downloaded at a fixed commit).
+
 * `run_test_local.sh` uses `ci_paramsets.yaml` by default (`PARAMSETS=none` for the methods'
   config variants), so it runs through in reasonable time: with the configs' defaults DenoIST
   modelled all ~18,000 genes of whole-transcriptome datasets for hours. DenoIST's cap on
