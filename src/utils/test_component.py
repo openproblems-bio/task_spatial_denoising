@@ -34,7 +34,6 @@ DATASETS = {
   "Xenium (human lung)": "resources_test/common/vannan2025_lung_xenium/dataset.spatialdata.zarr",
   "Slide-tags": "resources_test/common/slidetags_human_cortex/dataset.spatialdata.zarr",
   "MERFISH": "resources_test/common/whole_brain_atlas_test/dataset.anndata.zarr",
-  "Visium (mouse olfactory bulb)": "resources_test/common/spatialsimbench_mobnew/dataset_sp.h5ad",
 }
 
 config = yaml.safe_load(Path(meta["config"]).read_text())

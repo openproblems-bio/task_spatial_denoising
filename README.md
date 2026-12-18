@@ -296,8 +296,8 @@ method on all datasets.
 
 **In GitHub Actions**, the Benchmark workflow is a quick check that every method and metric runs
 end to end: whenever a change to a component reaches `main` (or by hand under Actions > Benchmark
-> Run workflow), it runs them on the six hosted test datasets, with and without spillover, split
-over twelve jobs, and shows the scores on the run page. Pull requests get the component tests.
+> Run workflow), it runs them on the five hosted test datasets, with and without spillover, split
+over ten jobs, and shows the scores on the run page. Pull requests get the component tests.
 
 On the cloud machine and in GitHub Actions, DenoIST and MIST run on the genes with the most
 counts, to keep their run time down; the other genes keep their training counts
