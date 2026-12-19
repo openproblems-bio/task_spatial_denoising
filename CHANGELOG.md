@@ -21,6 +21,10 @@
 
 ## NEW FUNCTIONALITY
 
+* `score_boards.py --keep-resources`: methods that the given traces don't cover keep their runtime
+  and memory from the existing `runtime_memory*.tsv` in the output directory. Without the flag,
+  they are dropped. This lets a method be added with `--from-raw` to a board whose traces are gone.
+
 * Method: `spavae` (spaVAE: a variational autoencoder whose latent space is partly under a Gaussian
   process prior over the spatial coordinates; posterior mean of its negative binomial decoder, on the
   scale of the training counts; source downloaded at a fixed commit).
