@@ -27,7 +27,10 @@
 
 * Method: `spavae` (spaVAE: a variational autoencoder whose latent space is partly under a Gaussian
   process prior over the spatial coordinates; posterior mean of its negative binomial decoder, on the
-  scale of the training counts; source downloaded at a fixed commit).
+  scale of the training counts; source downloaded at a fixed commit). Run on all 200 test datasets
+  and added to the boards in `results/latest`, scaled against the published controls: 0.59 in
+  reconstruction and in spillover removal, 11th of 27 methods on both. No published score changes.
+  It has no runtime or memory columns (see `results/latest/README.md`).
 
 * `run_test_local.sh` uses `ci_paramsets.yaml` by default (`PARAMSETS=none` for the methods'
   config variants), so it runs through in reasonable time: with the configs' defaults DenoIST
