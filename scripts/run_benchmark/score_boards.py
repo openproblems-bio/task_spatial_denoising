@@ -52,7 +52,10 @@ Runtime and peak memory: the mean over the board's datasets of each method's `re
 `peak_rss` in Nextflow's trace (`--trace`; by default `<run dir>/trace.txt` and
 `<run dir>/temp/results/*/trace.txt`), also written to `runtime_memory.tsv`. A method's task is
 matched by its tag `<dataset>/<component>/<paramset>` (paramset `default` means the component's
-name), so paramset variants are told apart; of reruns, the newest counts.
+name), so paramset variants are told apart; of reruns, the newest counts. With `--keep-resources`,
+the methods that the traces don't cover keep their rows of the existing
+`<out dir>/runtime_memory.tsv` (for adding a method to a board whose traces are gone, with
+`--from-raw`; a method without a trace gets blank columns).
 
 Experimental: with `--heldout-target replicate` (or `HELDOUT_TARGET=replicate`), the truth is instead
 the replicate-informed held-out target (docs/replicate_heldout_target.md), made from the replicate
@@ -166,6 +169,9 @@ parser.add_argument("--from-raw", default=None,
                     help="scale and draw from this raw score table (e.g. the existing raw_scores.tsv with new "
                     "methods' rows appended) instead of scoring predictions; run dirs are still used to look "
                     "up molecule positions for --subset molecules")
+parser.add_argument("--keep-resources", action="store_true",
+                    help="keep the runtime and memory of the methods that the traces don't cover from the "
+                    "existing <out dir>/runtime_memory.tsv (with the subset's suffix), instead of dropping them")
 args = parser.parse_args()
 run_dirs, out_dir = [Path(p) for p in args.run_dirs.split(",")], Path(args.out_dir)
 only = re.compile(args.only) if args.only else None  # optional: only datasets matching this
@@ -761,6 +767,14 @@ for board in ["reconstruction", "spillover"]:
                       "max_peak_rss_gb": g["peak_rss_bytes"].max() / 2 ** 30})
 resources = pd.DataFrame(resources, columns=["board", "method", "datasets", "mean_realtime_s", "max_realtime_s",
                                              "mean_peak_rss_gb", "max_peak_rss_gb"])
+kept_path = out_dir / f"runtime_memory{SUFFIX}.tsv"
+if args.keep_resources and kept_path.exists():
+  # the methods the traces don't cover keep their earlier rows; the traces' rows replace the others
+  kept = pd.read_csv(kept_path, sep="\t")
+  covered = set(zip(resources["board"], resources["method"]))
+  kept = kept[[(b, m) not in covered for b, m in zip(kept["board"], kept["method"])]]
+  print(f"runtime and memory kept from {kept_path} for {kept['method'].nunique()} methods", flush=True)
+  resources = pd.concat([kept, resources], ignore_index=True) if not resources.empty else kept
 if not resources.empty:
   resources.round(4).to_csv(out_dir / f"runtime_memory{SUFFIX}.tsv", sep="\t", index=False)
 

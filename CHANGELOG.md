@@ -21,6 +21,17 @@
 
 ## NEW FUNCTIONALITY
 
+* `score_boards.py --keep-resources`: methods that the given traces don't cover keep their runtime
+  and memory from the existing `runtime_memory*.tsv` in the output directory. Without the flag,
+  they are dropped. This lets a method be added with `--from-raw` to a board whose traces are gone.
+
+* Method: `spavae` (spaVAE: a variational autoencoder whose latent space is partly under a Gaussian
+  process prior over the spatial coordinates; posterior mean of its negative binomial decoder, on the
+  scale of the training counts; source downloaded at a fixed commit). Run on all 200 test datasets
+  and added to the boards in `results/latest`, scaled against the published controls: 0.59 in
+  reconstruction and in spillover removal, 11th of 27 methods on both. No published score changes.
+  It has no runtime or memory columns (see `results/latest/README.md`).
+
 * `run_test_local.sh` uses `ci_paramsets.yaml` by default (`PARAMSETS=none` for the methods'
   config variants), so it runs through in reasonable time: with the configs' defaults DenoIST
   modelled all ~18,000 genes of whole-transcriptome datasets for hours. DenoIST's cap on

@@ -41702,3 +41702,1371 @@ xenium_ovarian_cancer_spillover20	spillover	sedr	cell_geometry	0.0	0.0	Xenium Pr
 xenium_ovarian_cancer_spillover20	spillover	spotclean	cell_geometry	0.4999999999999993	0.0	Xenium Prime 5K
 xenium_ovarian_cancer_spillover20	spillover	original_counts	cell_geometry	0.5121130098152984	0.0	Xenium Prime 5K
 xenium_ovarian_cancer_spillover20	spillover	sanity	cell_geometry	0.5138903763075667	0.0	Xenium Prime 5K
+atera_human_cervical_cancer	reconstruction	spavae	mcv_poisson	0.7738663803729198	0.0	Atera WTA
+atera_human_cervical_cancer	reconstruction	spavae	mcv_knn15	0.7512287929324798	0.0	Atera WTA
+atera_human_cervical_cancer	reconstruction	spavae	spatial_contrast	0.9167166553298215	-1.0	Atera WTA
+atera_human_cervical_cancer	reconstruction	spavae	within_type_contrast	0.8223667643888372	1.0	Atera WTA
+atera_human_cervical_cancer	reconstruction	spavae	marker_leakage	0.3890753503438152	1.0	Atera WTA
+atera_human_cervical_cancer	reconstruction	spavae	own_marker_retention	0.09683699814244101	-1.0	Atera WTA
+atera_human_cervical_cancer	reconstruction	spavae	cell_geometry	0.30765977058936383	0.0	Atera WTA
+atera_human_cervical_cancer_spillover20	spillover	spavae	mcv_poisson	0.7819714203459496	0.0	Atera WTA
+atera_human_cervical_cancer_spillover20	spillover	spavae	mcv_knn15	0.7520538557920355	0.0	Atera WTA
+atera_human_cervical_cancer_spillover20	spillover	spavae	spatial_contrast	0.878375830641728	-1.0	Atera WTA
+atera_human_cervical_cancer_spillover20	spillover	spavae	within_type_contrast	0.7762393755341553	1.0	Atera WTA
+atera_human_cervical_cancer_spillover20	spillover	spavae	marker_leakage	0.3844761205561279	1.0	Atera WTA
+atera_human_cervical_cancer_spillover20	spillover	spavae	own_marker_retention	0.05169142441578495	-1.0	Atera WTA
+atera_human_cervical_cancer_spillover20	spillover	spavae	cell_geometry	0.32664327985521846	0.0	Atera WTA
+cosmx_colorectal_cancer_120	reconstruction	spavae	mcv_poisson	0.7764559713153734	0.0	CosMx
+cosmx_colorectal_cancer_120	reconstruction	spavae	mcv_knn15	0.6363671190832358	0.0	CosMx
+cosmx_colorectal_cancer_120	reconstruction	spavae	spatial_contrast	0.9188615888987928	-1.0	CosMx
+cosmx_colorectal_cancer_120	reconstruction	spavae	within_type_contrast	0.8702257041214835	1.0	CosMx
+cosmx_colorectal_cancer_120	reconstruction	spavae	marker_leakage	0.3694827493315461	1.0	CosMx
+cosmx_colorectal_cancer_120	reconstruction	spavae	own_marker_retention	0.4688356215716993	-1.0	CosMx
+cosmx_colorectal_cancer_120	reconstruction	spavae	cell_geometry	0.41944820590361964	0.0	CosMx
+cosmx_colorectal_cancer_120_spillover20	spillover	spavae	mcv_poisson	0.7838400202879445	0.0	CosMx
+cosmx_colorectal_cancer_120_spillover20	spillover	spavae	mcv_knn15	0.6342366972548672	0.0	CosMx
+cosmx_colorectal_cancer_120_spillover20	spillover	spavae	spatial_contrast	0.9150665502477958	-1.0	CosMx
+cosmx_colorectal_cancer_120_spillover20	spillover	spavae	within_type_contrast	0.888263175827557	1.0	CosMx
+cosmx_colorectal_cancer_120_spillover20	spillover	spavae	marker_leakage	0.3516616436595688	1.0	CosMx
+cosmx_colorectal_cancer_120_spillover20	spillover	spavae	own_marker_retention	0.46010629479286674	-1.0	CosMx
+cosmx_colorectal_cancer_120_spillover20	spillover	spavae	cell_geometry	0.40973195433872217	0.0	CosMx
+cosmx_colorectal_cancer_210	reconstruction	spavae	mcv_poisson	0.7675693823711053	0.0	CosMx
+cosmx_colorectal_cancer_210	reconstruction	spavae	mcv_knn15	0.6959904427143264	0.0	CosMx
+cosmx_colorectal_cancer_210	reconstruction	spavae	spatial_contrast	0.9496844932803113	1.0	CosMx
+cosmx_colorectal_cancer_210	reconstruction	spavae	within_type_contrast	0.7358318940621354	1.0	CosMx
+cosmx_colorectal_cancer_210	reconstruction	spavae	cell_geometry	0.07649770156554514	0.0	CosMx
+cosmx_colorectal_cancer_210_spillover20	spillover	spavae	mcv_poisson	0.7803107282558669	0.0	CosMx
+cosmx_colorectal_cancer_210_spillover20	spillover	spavae	mcv_knn15	0.6982881449793945	0.0	CosMx
+cosmx_colorectal_cancer_210_spillover20	spillover	spavae	spatial_contrast	0.8750308336711939	1.0	CosMx
+cosmx_colorectal_cancer_210_spillover20	spillover	spavae	within_type_contrast	0.7282229572660748	1.0	CosMx
+cosmx_colorectal_cancer_210_spillover20	spillover	spavae	cell_geometry	0.08067864372659966	0.0	CosMx
+cosmx_colorectal_cancer_221	reconstruction	spavae	mcv_poisson	0.759217539434173	0.0	CosMx
+cosmx_colorectal_cancer_221	reconstruction	spavae	mcv_knn15	0.7049171633549227	0.0	CosMx
+cosmx_colorectal_cancer_221	reconstruction	spavae	spatial_contrast	0.8752690086465532	1.0	CosMx
+cosmx_colorectal_cancer_221	reconstruction	spavae	within_type_contrast	0.7385988204956094	1.0	CosMx
+cosmx_colorectal_cancer_221	reconstruction	spavae	marker_leakage	0.35656751317542734	1.0	CosMx
+cosmx_colorectal_cancer_221	reconstruction	spavae	own_marker_retention	0.46330578107007286	-1.0	CosMx
+cosmx_colorectal_cancer_221	reconstruction	spavae	cell_geometry	0.43173884346390734	0.0	CosMx
+cosmx_colorectal_cancer_221_spillover20	spillover	spavae	mcv_poisson	0.776744917272214	0.0	CosMx
+cosmx_colorectal_cancer_221_spillover20	spillover	spavae	mcv_knn15	0.706180925427329	0.0	CosMx
+cosmx_colorectal_cancer_221_spillover20	spillover	spavae	spatial_contrast	0.9187882478141622	1.0	CosMx
+cosmx_colorectal_cancer_221_spillover20	spillover	spavae	within_type_contrast	0.8088933663162163	1.0	CosMx
+cosmx_colorectal_cancer_221_spillover20	spillover	spavae	marker_leakage	0.3498302670525835	1.0	CosMx
+cosmx_colorectal_cancer_221_spillover20	spillover	spavae	own_marker_retention	0.46431648394938096	-1.0	CosMx
+cosmx_colorectal_cancer_221_spillover20	spillover	spavae	cell_geometry	0.47902347745809737	0.0	CosMx
+cosmx_colorectal_cancer_231	reconstruction	spavae	mcv_poisson	0.7506061456478932	0.0	CosMx
+cosmx_colorectal_cancer_231	reconstruction	spavae	mcv_knn15	0.6890167874605866	0.0	CosMx
+cosmx_colorectal_cancer_231	reconstruction	spavae	spatial_contrast	0.9914061190244656	-1.0	CosMx
+cosmx_colorectal_cancer_231	reconstruction	spavae	within_type_contrast	0.8035433326996974	1.0	CosMx
+cosmx_colorectal_cancer_231	reconstruction	spavae	marker_leakage	0.3770347070261238	1.0	CosMx
+cosmx_colorectal_cancer_231	reconstruction	spavae	own_marker_retention	0.4468901288264041	-1.0	CosMx
+cosmx_colorectal_cancer_231	reconstruction	spavae	cell_geometry	0.3512803671584138	0.0	CosMx
+cosmx_colorectal_cancer_231_spillover20	spillover	spavae	mcv_poisson	0.7695418022846459	0.0	CosMx
+cosmx_colorectal_cancer_231_spillover20	spillover	spavae	mcv_knn15	0.690273026740688	0.0	CosMx
+cosmx_colorectal_cancer_231_spillover20	spillover	spavae	spatial_contrast	0.9062782042957588	-1.0	CosMx
+cosmx_colorectal_cancer_231_spillover20	spillover	spavae	within_type_contrast	0.9775248286020111	1.0	CosMx
+cosmx_colorectal_cancer_231_spillover20	spillover	spavae	marker_leakage	0.3638709325061318	1.0	CosMx
+cosmx_colorectal_cancer_231_spillover20	spillover	spavae	own_marker_retention	0.4503664467245655	-1.0	CosMx
+cosmx_colorectal_cancer_231_spillover20	spillover	spavae	cell_geometry	0.34037434586700455	0.0	CosMx
+cosmx_colorectal_cancer_232	reconstruction	spavae	mcv_poisson	0.72470652331317	0.0	CosMx
+cosmx_colorectal_cancer_232	reconstruction	spavae	mcv_knn15	0.7785601895950973	0.0	CosMx
+cosmx_colorectal_cancer_232	reconstruction	spavae	spatial_contrast	0.6674908558704886	1.0	CosMx
+cosmx_colorectal_cancer_232	reconstruction	spavae	within_type_contrast	0.6680802827494687	1.0	CosMx
+cosmx_colorectal_cancer_232	reconstruction	spavae	marker_leakage	0.4450790073336325	1.0	CosMx
+cosmx_colorectal_cancer_232	reconstruction	spavae	own_marker_retention	0.19577296267125327	-1.0	CosMx
+cosmx_colorectal_cancer_232	reconstruction	spavae	cell_geometry	0.0	0.0	CosMx
+cosmx_colorectal_cancer_232_spillover20	spillover	spavae	mcv_poisson	0.740753610430436	0.0	CosMx
+cosmx_colorectal_cancer_232_spillover20	spillover	spavae	mcv_knn15	0.781385399122579	0.0	CosMx
+cosmx_colorectal_cancer_232_spillover20	spillover	spavae	spatial_contrast	0.7792327548725271	1.0	CosMx
+cosmx_colorectal_cancer_232_spillover20	spillover	spavae	within_type_contrast	0.6788029376194467	1.0	CosMx
+cosmx_colorectal_cancer_232_spillover20	spillover	spavae	marker_leakage	0.44179873153908056	1.0	CosMx
+cosmx_colorectal_cancer_232_spillover20	spillover	spavae	own_marker_retention	0.183443498490727	-1.0	CosMx
+cosmx_colorectal_cancer_232_spillover20	spillover	spavae	cell_geometry	0.0	0.0	CosMx
+cosmx_colorectal_cancer_242	reconstruction	spavae	mcv_poisson	0.7748395064527933	0.0	CosMx
+cosmx_colorectal_cancer_242	reconstruction	spavae	mcv_knn15	0.6728994125323553	0.0	CosMx
+cosmx_colorectal_cancer_242	reconstruction	spavae	spatial_contrast	0.88150639221674	1.0	CosMx
+cosmx_colorectal_cancer_242	reconstruction	spavae	within_type_contrast	0.7958071247366255	1.0	CosMx
+cosmx_colorectal_cancer_242	reconstruction	spavae	cell_geometry	0.4798477373721445	0.0	CosMx
+cosmx_colorectal_cancer_242_spillover20	spillover	spavae	mcv_poisson	0.7873666545843402	0.0	CosMx
+cosmx_colorectal_cancer_242_spillover20	spillover	spavae	mcv_knn15	0.6766866888165151	0.0	CosMx
+cosmx_colorectal_cancer_242_spillover20	spillover	spavae	spatial_contrast	0.9077250211260506	1.0	CosMx
+cosmx_colorectal_cancer_242_spillover20	spillover	spavae	within_type_contrast	0.9336860023451053	1.0	CosMx
+cosmx_colorectal_cancer_242_spillover20	spillover	spavae	cell_geometry	0.46531537900013814	0.0	CosMx
+cosmx_human_liver_cancer	reconstruction	spavae	mcv_poisson	0.7568781152682419	0.0	CosMx
+cosmx_human_liver_cancer	reconstruction	spavae	mcv_knn15	0.687118557158089	0.0	CosMx
+cosmx_human_liver_cancer	reconstruction	spavae	spatial_contrast	0.9580398121290161	-1.0	CosMx
+cosmx_human_liver_cancer	reconstruction	spavae	within_type_contrast	0.8704027545948799	1.0	CosMx
+cosmx_human_liver_cancer	reconstruction	spavae	marker_leakage	0.40312604636889215	1.0	CosMx
+cosmx_human_liver_cancer	reconstruction	spavae	own_marker_retention	0.3144229072238828	-1.0	CosMx
+cosmx_human_liver_cancer	reconstruction	spavae	cell_geometry	0.29844099899319676	0.0	CosMx
+cosmx_human_liver_cancer_spillover20	spillover	spavae	mcv_poisson	0.7499539067053862	0.0	CosMx
+cosmx_human_liver_cancer_spillover20	spillover	spavae	mcv_knn15	0.685512417738907	0.0	CosMx
+cosmx_human_liver_cancer_spillover20	spillover	spavae	spatial_contrast	0.9205372033771654	-1.0	CosMx
+cosmx_human_liver_cancer_spillover20	spillover	spavae	within_type_contrast	0.9201459963239613	1.0	CosMx
+cosmx_human_liver_cancer_spillover20	spillover	spavae	marker_leakage	0.4141468043701214	1.0	CosMx
+cosmx_human_liver_cancer_spillover20	spillover	spavae	own_marker_retention	0.3050208212688784	-1.0	CosMx
+cosmx_human_liver_cancer_spillover20	spillover	spavae	cell_geometry	0.2977409182745095	0.0	CosMx
+cosmx_human_liver_normal	reconstruction	spavae	mcv_poisson	0.7812581542691596	0.0	CosMx
+cosmx_human_liver_normal	reconstruction	spavae	mcv_knn15	0.764601581004304	0.0	CosMx
+cosmx_human_liver_normal	reconstruction	spavae	spatial_contrast	0.8346817454943931	-1.0	CosMx
+cosmx_human_liver_normal	reconstruction	spavae	within_type_contrast	0.9292496601282209	1.0	CosMx
+cosmx_human_liver_normal	reconstruction	spavae	marker_leakage	0.44957251169357887	1.0	CosMx
+cosmx_human_liver_normal	reconstruction	spavae	own_marker_retention	0.04180289949746224	-1.0	CosMx
+cosmx_human_liver_normal	reconstruction	spavae	cell_geometry	0.2921272227805921	0.0	CosMx
+cosmx_human_liver_normal_spillover20	spillover	spavae	mcv_poisson	0.7796032445655878	0.0	CosMx
+cosmx_human_liver_normal_spillover20	spillover	spavae	mcv_knn15	0.7643731314729137	0.0	CosMx
+cosmx_human_liver_normal_spillover20	spillover	spavae	spatial_contrast	0.8786642486598862	-1.0	CosMx
+cosmx_human_liver_normal_spillover20	spillover	spavae	within_type_contrast	0.7905237283986454	1.0	CosMx
+cosmx_human_liver_normal_spillover20	spillover	spavae	marker_leakage	0.44403205729755013	-1.0	CosMx
+cosmx_human_liver_normal_spillover20	spillover	spavae	own_marker_retention	0.051551158889007964	-1.0	CosMx
+cosmx_human_liver_normal_spillover20	spillover	spavae	cell_geometry	0.3219002337526411	0.0	CosMx
+dbitseq_mouse_embryo	reconstruction	spavae	mcv_poisson	0.772324191000978	0.0	DBiT-seq
+dbitseq_mouse_embryo	reconstruction	spavae	mcv_knn15	0.648527182268485	0.0	DBiT-seq
+dbitseq_mouse_embryo	reconstruction	spavae	spatial_contrast	0.7824859109255031	1.0	DBiT-seq
+dbitseq_mouse_embryo	reconstruction	spavae	within_type_contrast	0.7397045589618578	1.0	DBiT-seq
+dbitseq_mouse_embryo	reconstruction	spavae	marker_leakage	0.4963772255989181	1.0	DBiT-seq
+dbitseq_mouse_embryo	reconstruction	spavae	own_marker_retention	0.4763232169822332	1.0	DBiT-seq
+dbitseq_mouse_embryo	reconstruction	spavae	cell_geometry	0.39425598309180565	0.0	DBiT-seq
+dbitseq_mouse_embryo_spillover20	spillover	spavae	mcv_poisson	0.7738188293256842	0.0	DBiT-seq
+dbitseq_mouse_embryo_spillover20	spillover	spavae	mcv_knn15	0.6473024572274289	0.0	DBiT-seq
+dbitseq_mouse_embryo_spillover20	spillover	spavae	spatial_contrast	0.8111811185269867	1.0	DBiT-seq
+dbitseq_mouse_embryo_spillover20	spillover	spavae	within_type_contrast	0.7578807864499361	1.0	DBiT-seq
+dbitseq_mouse_embryo_spillover20	spillover	spavae	marker_leakage	0.4932617702648748	1.0	DBiT-seq
+dbitseq_mouse_embryo_spillover20	spillover	spavae	own_marker_retention	0.4806863782531456	-1.0	DBiT-seq
+dbitseq_mouse_embryo_spillover20	spillover	spavae	cell_geometry	0.41102306244718256	0.0	DBiT-seq
+greenwald2024_glioblastoma_zh1007inf	reconstruction	spavae	mcv_poisson	0.7944527340980878	0.0	Visium
+greenwald2024_glioblastoma_zh1007inf	reconstruction	spavae	mcv_knn15	0.6999891277019199	0.0	Visium
+greenwald2024_glioblastoma_zh1007inf	reconstruction	spavae	spatial_contrast	0.8453386774167967	1.0	Visium
+greenwald2024_glioblastoma_zh1007inf	reconstruction	spavae	within_type_contrast	0.8568956177070686	1.0	Visium
+greenwald2024_glioblastoma_zh1007inf	reconstruction	spavae	marker_leakage	0.4608050559580625	1.0	Visium
+greenwald2024_glioblastoma_zh1007inf	reconstruction	spavae	own_marker_retention	0.3435244374249842	-1.0	Visium
+greenwald2024_glioblastoma_zh1007inf	reconstruction	spavae	cell_geometry	0.3924247679390236	0.0	Visium
+greenwald2024_glioblastoma_zh1007inf_spillover20	spillover	spavae	mcv_poisson	0.7958189447527676	0.0	Visium
+greenwald2024_glioblastoma_zh1007inf_spillover20	spillover	spavae	mcv_knn15	0.6991230533791171	0.0	Visium
+greenwald2024_glioblastoma_zh1007inf_spillover20	spillover	spavae	spatial_contrast	0.8500604744953946	1.0	Visium
+greenwald2024_glioblastoma_zh1007inf_spillover20	spillover	spavae	within_type_contrast	0.8579172277440379	1.0	Visium
+greenwald2024_glioblastoma_zh1007inf_spillover20	spillover	spavae	marker_leakage	0.5150444632650433	1.0	Visium
+greenwald2024_glioblastoma_zh1007inf_spillover20	spillover	spavae	own_marker_retention	0.21943286723859207	-1.0	Visium
+greenwald2024_glioblastoma_zh1007inf_spillover20	spillover	spavae	cell_geometry	0.38203701590673744	0.0	Visium
+greenwald2024_glioblastoma_zh1007nec	reconstruction	spavae	mcv_poisson	0.7795146294642549	0.0	Visium
+greenwald2024_glioblastoma_zh1007nec	reconstruction	spavae	mcv_knn15	0.610596816369652	0.0	Visium
+greenwald2024_glioblastoma_zh1007nec	reconstruction	spavae	spatial_contrast	0.7025657219225829	1.0	Visium
+greenwald2024_glioblastoma_zh1007nec	reconstruction	spavae	within_type_contrast	0.7192638435444216	1.0	Visium
+greenwald2024_glioblastoma_zh1007nec	reconstruction	spavae	marker_leakage	0.5105140190312418	1.0	Visium
+greenwald2024_glioblastoma_zh1007nec	reconstruction	spavae	own_marker_retention	0.5406895251556313	-1.0	Visium
+greenwald2024_glioblastoma_zh1007nec	reconstruction	spavae	cell_geometry	0.3365515694746422	0.0	Visium
+greenwald2024_glioblastoma_zh1007nec_spillover20	spillover	spavae	mcv_poisson	0.7809194933521508	0.0	Visium
+greenwald2024_glioblastoma_zh1007nec_spillover20	spillover	spavae	mcv_knn15	0.6164196192263501	0.0	Visium
+greenwald2024_glioblastoma_zh1007nec_spillover20	spillover	spavae	spatial_contrast	0.6862622585153411	1.0	Visium
+greenwald2024_glioblastoma_zh1007nec_spillover20	spillover	spavae	within_type_contrast	0.7038066110321631	1.0	Visium
+greenwald2024_glioblastoma_zh1007nec_spillover20	spillover	spavae	marker_leakage	0.5406356543169826	1.0	Visium
+greenwald2024_glioblastoma_zh1007nec_spillover20	spillover	spavae	own_marker_retention	0.5429434243089271	-1.0	Visium
+greenwald2024_glioblastoma_zh1007nec_spillover20	spillover	spavae	cell_geometry	0.3234723393415645	0.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk	reconstruction	spavae	mcv_poisson	0.7889840560677068	0.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk	reconstruction	spavae	mcv_knn15	0.656058626241661	0.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk	reconstruction	spavae	spatial_contrast	0.8168640430337996	1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk	reconstruction	spavae	within_type_contrast	0.8180209865449196	1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk	reconstruction	spavae	marker_leakage	0.33941219472629647	1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk	reconstruction	spavae	own_marker_retention	0.4904779578184778	-1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk	reconstruction	spavae	cell_geometry	0.43531992632613054	0.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk_spillover20	spillover	spavae	mcv_poisson	0.7884902178854423	0.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk_spillover20	spillover	spavae	mcv_knn15	0.6539369705195349	0.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk_spillover20	spillover	spavae	spatial_contrast	0.8081133205272354	1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk_spillover20	spillover	spavae	within_type_contrast	0.8096789532600412	1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk_spillover20	spillover	spavae	marker_leakage	0.32085964048087556	1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk_spillover20	spillover	spavae	own_marker_retention	0.48627072082090983	-1.0	Visium
+greenwald2024_glioblastoma_zh8811bbulk_spillover20	spillover	spavae	cell_geometry	0.43380558948477804	0.0	Visium
+greenwald2024_glioblastoma_zh881t1	reconstruction	spavae	mcv_poisson	0.7986163654882805	0.0	Visium
+greenwald2024_glioblastoma_zh881t1	reconstruction	spavae	mcv_knn15	0.6730625212968484	0.0	Visium
+greenwald2024_glioblastoma_zh881t1	reconstruction	spavae	spatial_contrast	0.8414411420775247	1.0	Visium
+greenwald2024_glioblastoma_zh881t1	reconstruction	spavae	within_type_contrast	0.8345361716418765	1.0	Visium
+greenwald2024_glioblastoma_zh881t1	reconstruction	spavae	marker_leakage	0.5044562838840994	1.0	Visium
+greenwald2024_glioblastoma_zh881t1	reconstruction	spavae	own_marker_retention	0.24529151932628518	-1.0	Visium
+greenwald2024_glioblastoma_zh881t1	reconstruction	spavae	cell_geometry	0.41496478022507427	0.0	Visium
+greenwald2024_glioblastoma_zh881t1_spillover20	spillover	spavae	mcv_poisson	0.7999598725933202	0.0	Visium
+greenwald2024_glioblastoma_zh881t1_spillover20	spillover	spavae	mcv_knn15	0.6741064829981684	0.0	Visium
+greenwald2024_glioblastoma_zh881t1_spillover20	spillover	spavae	spatial_contrast	0.8854631333628309	1.0	Visium
+greenwald2024_glioblastoma_zh881t1_spillover20	spillover	spavae	within_type_contrast	0.8813136418036043	1.0	Visium
+greenwald2024_glioblastoma_zh881t1_spillover20	spillover	spavae	marker_leakage	0.5431856275101372	1.0	Visium
+greenwald2024_glioblastoma_zh881t1_spillover20	spillover	spavae	own_marker_retention	0.2454823272035243	-1.0	Visium
+greenwald2024_glioblastoma_zh881t1_spillover20	spillover	spavae	cell_geometry	0.4028028590359221	0.0	Visium
+greenwald2024_glioblastoma_zh916t1	reconstruction	spavae	mcv_poisson	0.7875610487558254	0.0	Visium
+greenwald2024_glioblastoma_zh916t1	reconstruction	spavae	mcv_knn15	0.6650135056362756	0.0	Visium
+greenwald2024_glioblastoma_zh916t1	reconstruction	spavae	spatial_contrast	0.9076172295333146	1.0	Visium
+greenwald2024_glioblastoma_zh916t1	reconstruction	spavae	within_type_contrast	0.9161270045486456	1.0	Visium
+greenwald2024_glioblastoma_zh916t1	reconstruction	spavae	marker_leakage	0.5137408004256785	1.0	Visium
+greenwald2024_glioblastoma_zh916t1	reconstruction	spavae	own_marker_retention	0.3498710853125693	-1.0	Visium
+greenwald2024_glioblastoma_zh916t1	reconstruction	spavae	cell_geometry	0.4700695974305483	0.0	Visium
+greenwald2024_glioblastoma_zh916t1_spillover20	spillover	spavae	mcv_poisson	0.7879129077240974	0.0	Visium
+greenwald2024_glioblastoma_zh916t1_spillover20	spillover	spavae	mcv_knn15	0.6627420222496645	0.0	Visium
+greenwald2024_glioblastoma_zh916t1_spillover20	spillover	spavae	spatial_contrast	0.9379953514666028	1.0	Visium
+greenwald2024_glioblastoma_zh916t1_spillover20	spillover	spavae	within_type_contrast	0.9475737894254367	1.0	Visium
+greenwald2024_glioblastoma_zh916t1_spillover20	spillover	spavae	marker_leakage	0.5634123522953557	1.0	Visium
+greenwald2024_glioblastoma_zh916t1_spillover20	spillover	spavae	own_marker_retention	0.3717890503235812	-1.0	Visium
+greenwald2024_glioblastoma_zh916t1_spillover20	spillover	spavae	cell_geometry	0.4632369368535124	0.0	Visium
+merfish_human_cortex	reconstruction	spavae	mcv_poisson	0.604595820887602	0.0	MERFISH
+merfish_human_cortex	reconstruction	spavae	mcv_knn15	0.5028118081407815	0.0	MERFISH
+merfish_human_cortex	reconstruction	spavae	spatial_contrast	0.8176552116448819	-1.0	MERFISH
+merfish_human_cortex	reconstruction	spavae	within_type_contrast	0.7175336979616975	1.0	MERFISH
+merfish_human_cortex	reconstruction	spavae	marker_leakage	0.28574925966794795	1.0	MERFISH
+merfish_human_cortex	reconstruction	spavae	own_marker_retention	0.2625338708536249	-1.0	MERFISH
+merfish_human_cortex	reconstruction	spavae	cell_geometry	0.12356272867996548	0.0	MERFISH
+merfish_human_cortex_spillover20	spillover	spavae	mcv_poisson	0.6210596687537625	0.0	MERFISH
+merfish_human_cortex_spillover20	spillover	spavae	mcv_knn15	0.5196474378430886	0.0	MERFISH
+merfish_human_cortex_spillover20	spillover	spavae	spatial_contrast	0.7114603153711171	-1.0	MERFISH
+merfish_human_cortex_spillover20	spillover	spavae	within_type_contrast	0.8154875282626435	1.0	MERFISH
+merfish_human_cortex_spillover20	spillover	spavae	marker_leakage	0.2872873909983053	1.0	MERFISH
+merfish_human_cortex_spillover20	spillover	spavae	own_marker_retention	0.24363426080845235	-1.0	MERFISH
+merfish_human_cortex_spillover20	spillover	spavae	cell_geometry	0.1445932810504671	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036	reconstruction	spavae	mcv_poisson	0.7131581198100982	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036	reconstruction	spavae	mcv_knn15	0.6807653112476248	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036	reconstruction	spavae	spatial_contrast	0.7099787231445098	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036	reconstruction	spavae	within_type_contrast	0.7255774141910012	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036	reconstruction	spavae	marker_leakage	0.40249316403720714	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036	reconstruction	spavae	own_marker_retention	0.4008844535482623	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036	reconstruction	spavae	cell_geometry	0.3467767372502597	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036_spillover20	spillover	spavae	mcv_poisson	0.7049453939482917	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036_spillover20	spillover	spavae	mcv_knn15	0.674564041577889	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036_spillover20	spillover	spavae	spatial_contrast	0.5398516963618814	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036_spillover20	spillover	spavae	within_type_contrast	0.8311251900241974	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036_spillover20	spillover	spavae	marker_leakage	0.329433001494306	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036_spillover20	spillover	spavae	own_marker_retention	0.3154510940595988	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_036_spillover20	spillover	spavae	cell_geometry	0.25190519645493903	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039	reconstruction	spavae	mcv_poisson	0.7493583167710411	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039	reconstruction	spavae	mcv_knn15	0.7205249742062139	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039	reconstruction	spavae	spatial_contrast	0.8600826130500347	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039	reconstruction	spavae	within_type_contrast	0.5297040100209551	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039	reconstruction	spavae	marker_leakage	0.40179481609817647	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039	reconstruction	spavae	own_marker_retention	0.4380747947000678	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039	reconstruction	spavae	cell_geometry	0.3464545622550468	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039_spillover20	spillover	spavae	mcv_poisson	0.7522689761490067	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039_spillover20	spillover	spavae	mcv_knn15	0.719519235578345	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039_spillover20	spillover	spavae	spatial_contrast	0.8135794631478692	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039_spillover20	spillover	spavae	within_type_contrast	0.7238539830559494	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039_spillover20	spillover	spavae	marker_leakage	0.37285513519282454	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039_spillover20	spillover	spavae	own_marker_retention	0.3815758294663698	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_039_spillover20	spillover	spavae	cell_geometry	0.31347663830628814	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041	reconstruction	spavae	mcv_poisson	0.7096168624801779	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041	reconstruction	spavae	mcv_knn15	0.6916782876631222	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041	reconstruction	spavae	spatial_contrast	0.6869918010600446	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041	reconstruction	spavae	within_type_contrast	0.8247604826001286	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041	reconstruction	spavae	marker_leakage	0.3352677565188664	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041	reconstruction	spavae	own_marker_retention	0.36321910677539804	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041	reconstruction	spavae	cell_geometry	0.3053756647483864	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041_spillover20	spillover	spavae	mcv_poisson	0.7062707888706872	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041_spillover20	spillover	spavae	mcv_knn15	0.6917566300737332	0.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041_spillover20	spillover	spavae	spatial_contrast	0.5831040667232716	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041_spillover20	spillover	spavae	within_type_contrast	0.865727568022746	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041_spillover20	spillover	spavae	marker_leakage	0.306455749138118	1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041_spillover20	spillover	spavae	own_marker_retention	0.3064445281265157	-1.0	MERFISH
+merfish_mouse_brain_c57bl6j_2_041_spillover20	spillover	spavae	cell_geometry	0.26124784205592533	0.0	MERFISH
+mouse_brain_coronal	reconstruction	spavae	mcv_poisson	0.7528439798288271	0.0	Visium
+mouse_brain_coronal	reconstruction	spavae	mcv_knn15	0.5981292108800111	0.0	Visium
+mouse_brain_coronal	reconstruction	spavae	spatial_contrast	0.8731747342969511	1.0	Visium
+mouse_brain_coronal	reconstruction	spavae	within_type_contrast	0.8371952382110102	1.0	Visium
+mouse_brain_coronal	reconstruction	spavae	marker_leakage	0.6356077768363535	1.0	Visium
+mouse_brain_coronal	reconstruction	spavae	own_marker_retention	0.44533480800883046	1.0	Visium
+mouse_brain_coronal	reconstruction	spavae	cell_geometry	0.6627755782571867	0.0	Visium
+mouse_brain_coronal_spillover20	spillover	spavae	mcv_poisson	0.7489063643134873	0.0	Visium
+mouse_brain_coronal_spillover20	spillover	spavae	mcv_knn15	0.5980469072533907	0.0	Visium
+mouse_brain_coronal_spillover20	spillover	spavae	spatial_contrast	0.8901484803741757	1.0	Visium
+mouse_brain_coronal_spillover20	spillover	spavae	within_type_contrast	0.8405337186871086	1.0	Visium
+mouse_brain_coronal_spillover20	spillover	spavae	marker_leakage	0.49829566933003394	1.0	Visium
+mouse_brain_coronal_spillover20	spillover	spavae	own_marker_retention	0.4397665944540136	1.0	Visium
+mouse_brain_coronal_spillover20	spillover	spavae	cell_geometry	0.48986834946462193	0.0	Visium
+mouse_brain_xenium	reconstruction	spavae	mcv_poisson	0.7210846126834576	0.0	Xenium
+mouse_brain_xenium	reconstruction	spavae	mcv_knn15	0.5839418489878337	0.0	Xenium
+mouse_brain_xenium	reconstruction	spavae	spatial_contrast	0.7484787324756136	-1.0	Xenium
+mouse_brain_xenium	reconstruction	spavae	within_type_contrast	0.7928287432988849	1.0	Xenium
+mouse_brain_xenium	reconstruction	spavae	marker_leakage	0.448613622117806	1.0	Xenium
+mouse_brain_xenium	reconstruction	spavae	own_marker_retention	0.25505292199865437	-1.0	Xenium
+mouse_brain_xenium	reconstruction	spavae	cell_geometry	0.35334115071053196	0.0	Xenium
+mouse_brain_xenium_spillover20	spillover	spavae	mcv_poisson	0.7239653338197077	0.0	Xenium
+mouse_brain_xenium_spillover20	spillover	spavae	mcv_knn15	0.5875162083962499	0.0	Xenium
+mouse_brain_xenium_spillover20	spillover	spavae	spatial_contrast	0.7141791195718766	-1.0	Xenium
+mouse_brain_xenium_spillover20	spillover	spavae	within_type_contrast	0.8498698649144307	1.0	Xenium
+mouse_brain_xenium_spillover20	spillover	spavae	marker_leakage	0.44876148435903557	1.0	Xenium
+mouse_brain_xenium_spillover20	spillover	spavae	own_marker_retention	0.2437182189172642	-1.0	Xenium
+mouse_brain_xenium_spillover20	spillover	spavae	cell_geometry	0.3479643215744692	0.0	Xenium
+seqfish_mouse_organogenesis	reconstruction	spavae	mcv_poisson	0.803855596087361	0.0	seqFISH
+seqfish_mouse_organogenesis	reconstruction	spavae	mcv_knn15	0.6507788377214095	0.0	seqFISH
+seqfish_mouse_organogenesis	reconstruction	spavae	spatial_contrast	0.9807503645625396	-1.0	seqFISH
+seqfish_mouse_organogenesis	reconstruction	spavae	within_type_contrast	0.9322071224155049	1.0	seqFISH
+seqfish_mouse_organogenesis	reconstruction	spavae	marker_leakage	0.45473727330690294	1.0	seqFISH
+seqfish_mouse_organogenesis	reconstruction	spavae	own_marker_retention	0.4556101691625213	-1.0	seqFISH
+seqfish_mouse_organogenesis	reconstruction	spavae	cell_geometry	0.5487968646061883	0.0	seqFISH
+seqfish_mouse_organogenesis_spillover20	spillover	spavae	mcv_poisson	0.8049509941437101	0.0	seqFISH
+seqfish_mouse_organogenesis_spillover20	spillover	spavae	mcv_knn15	0.6497619338000118	0.0	seqFISH
+seqfish_mouse_organogenesis_spillover20	spillover	spavae	spatial_contrast	0.9603369643899167	-1.0	seqFISH
+seqfish_mouse_organogenesis_spillover20	spillover	spavae	within_type_contrast	0.9612853289332666	1.0	seqFISH
+seqfish_mouse_organogenesis_spillover20	spillover	spavae	marker_leakage	0.473668969915053	1.0	seqFISH
+seqfish_mouse_organogenesis_spillover20	spillover	spavae	own_marker_retention	0.4702200938389088	-1.0	seqFISH
+seqfish_mouse_organogenesis_spillover20	spillover	spavae	cell_geometry	0.5557268909122539	0.0	seqFISH
+slideseqv2_mouse_hippocampus	reconstruction	spavae	mcv_poisson	0.782668955183626	0.0	Slide-seqV2
+slideseqv2_mouse_hippocampus	reconstruction	spavae	mcv_knn15	0.7833952523325496	0.0	Slide-seqV2
+slideseqv2_mouse_hippocampus	reconstruction	spavae	spatial_contrast	0.9204163131556808	1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus	reconstruction	spavae	within_type_contrast	0.8414816959890145	1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus	reconstruction	spavae	marker_leakage	0.42170074049537554	1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus	reconstruction	spavae	own_marker_retention	0.4414187858300066	-1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus	reconstruction	spavae	cell_geometry	0.14080978345325906	0.0	Slide-seqV2
+slideseqv2_mouse_hippocampus_spillover20	spillover	spavae	mcv_poisson	0.7849012894227606	0.0	Slide-seqV2
+slideseqv2_mouse_hippocampus_spillover20	spillover	spavae	mcv_knn15	0.782619517337476	0.0	Slide-seqV2
+slideseqv2_mouse_hippocampus_spillover20	spillover	spavae	spatial_contrast	0.8363779978351555	1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus_spillover20	spillover	spavae	within_type_contrast	0.7557898880676981	1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus_spillover20	spillover	spavae	marker_leakage	0.3749435999348223	1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus_spillover20	spillover	spavae	own_marker_retention	0.24441557163799454	-1.0	Slide-seqV2
+slideseqv2_mouse_hippocampus_spillover20	spillover	spavae	cell_geometry	0.08631552457934516	0.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb	reconstruction	spavae	mcv_poisson	0.7727951994253786	0.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb	reconstruction	spavae	mcv_knn15	0.7902209486247305	0.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb	reconstruction	spavae	spatial_contrast	0.8845136593790938	1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb	reconstruction	spavae	within_type_contrast	0.8148353276739722	1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb	reconstruction	spavae	marker_leakage	0.3933510700320092	1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb	reconstruction	spavae	own_marker_retention	0.29381840375369705	-1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb	reconstruction	spavae	cell_geometry	0.07741759339018861	0.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb_spillover20	spillover	spavae	mcv_poisson	0.7742810228150881	0.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb_spillover20	spillover	spavae	mcv_knn15	0.7878185353667408	0.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb_spillover20	spillover	spavae	spatial_contrast	0.8949285843001881	1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb_spillover20	spillover	spavae	within_type_contrast	0.780116239763842	1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb_spillover20	spillover	spavae	marker_leakage	0.49671474795436077	1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb_spillover20	spillover	spavae	own_marker_retention	0.20627008488632764	-1.0	Slide-seqV2
+slideseqv2_mouse_olfactory_bulb_spillover20	spillover	spavae	cell_geometry	0.33354302572094585	0.0	Slide-seqV2
+slidetags_human_cortex	reconstruction	spavae	mcv_poisson	0.7908095128819606	0.0	Slide-tags
+slidetags_human_cortex	reconstruction	spavae	mcv_knn15	0.7061204714233127	0.0	Slide-tags
+slidetags_human_cortex	reconstruction	spavae	spatial_contrast	0.9491313251760511	1.0	Slide-tags
+slidetags_human_cortex	reconstruction	spavae	within_type_contrast	0.7570048178188582	1.0	Slide-tags
+slidetags_human_cortex	reconstruction	spavae	marker_leakage	0.5374687152559041	1.0	Slide-tags
+slidetags_human_cortex	reconstruction	spavae	own_marker_retention	0.47902523874784514	-1.0	Slide-tags
+slidetags_human_cortex	reconstruction	spavae	cell_geometry	0.6031906296504059	0.0	Slide-tags
+slidetags_human_cortex_spillover20	spillover	spavae	mcv_poisson	0.7930936064588422	0.0	Slide-tags
+slidetags_human_cortex_spillover20	spillover	spavae	mcv_knn15	0.704895681954862	0.0	Slide-tags
+slidetags_human_cortex_spillover20	spillover	spavae	spatial_contrast	0.9549055008515616	-1.0	Slide-tags
+slidetags_human_cortex_spillover20	spillover	spavae	within_type_contrast	0.8474504294631566	1.0	Slide-tags
+slidetags_human_cortex_spillover20	spillover	spavae	marker_leakage	0.4748018248111141	1.0	Slide-tags
+slidetags_human_cortex_spillover20	spillover	spavae	own_marker_retention	0.47975585462551745	-1.0	Slide-tags
+slidetags_human_cortex_spillover20	spillover	spavae	cell_geometry	0.4980639629042285	0.0	Slide-tags
+slidetags_human_melanoma	reconstruction	spavae	mcv_poisson	0.7792961430518259	0.0	Slide-tags
+slidetags_human_melanoma	reconstruction	spavae	mcv_knn15	0.7200161139624393	0.0	Slide-tags
+slidetags_human_melanoma	reconstruction	spavae	spatial_contrast	0.993389516845992	-1.0	Slide-tags
+slidetags_human_melanoma	reconstruction	spavae	within_type_contrast	0.7198089039204971	1.0	Slide-tags
+slidetags_human_melanoma	reconstruction	spavae	marker_leakage	0.693709737390373	1.0	Slide-tags
+slidetags_human_melanoma	reconstruction	spavae	own_marker_retention	0.6810961844978427	-1.0	Slide-tags
+slidetags_human_melanoma	reconstruction	spavae	cell_geometry	0.4874500554404967	0.0	Slide-tags
+slidetags_human_melanoma_spillover20	spillover	spavae	mcv_poisson	0.782629575098878	0.0	Slide-tags
+slidetags_human_melanoma_spillover20	spillover	spavae	mcv_knn15	0.7175760936314685	0.0	Slide-tags
+slidetags_human_melanoma_spillover20	spillover	spavae	spatial_contrast	0.9187271008848095	-1.0	Slide-tags
+slidetags_human_melanoma_spillover20	spillover	spavae	within_type_contrast	0.7166209073572292	1.0	Slide-tags
+slidetags_human_melanoma_spillover20	spillover	spavae	marker_leakage	0.5551991791838284	1.0	Slide-tags
+slidetags_human_melanoma_spillover20	spillover	spavae	own_marker_retention	0.4976168464347089	-1.0	Slide-tags
+slidetags_human_melanoma_spillover20	spillover	spavae	cell_geometry	0.48944775250055145	0.0	Slide-tags
+slidetags_human_tonsil	reconstruction	spavae	mcv_poisson	0.7664539975032996	0.0	Slide-tags
+slidetags_human_tonsil	reconstruction	spavae	mcv_knn15	0.6816847587146045	0.0	Slide-tags
+slidetags_human_tonsil	reconstruction	spavae	spatial_contrast	0.9458611913224751	1.0	Slide-tags
+slidetags_human_tonsil	reconstruction	spavae	within_type_contrast	0.8561608588506477	1.0	Slide-tags
+slidetags_human_tonsil	reconstruction	spavae	marker_leakage	0.49361136224582636	1.0	Slide-tags
+slidetags_human_tonsil	reconstruction	spavae	own_marker_retention	0.7453096900686652	-1.0	Slide-tags
+slidetags_human_tonsil	reconstruction	spavae	cell_geometry	0.4539714897690526	0.0	Slide-tags
+slidetags_human_tonsil_spillover20	spillover	spavae	mcv_poisson	0.7691250775837977	0.0	Slide-tags
+slidetags_human_tonsil_spillover20	spillover	spavae	mcv_knn15	0.6805034434251955	0.0	Slide-tags
+slidetags_human_tonsil_spillover20	spillover	spavae	spatial_contrast	0.9905975420808713	1.0	Slide-tags
+slidetags_human_tonsil_spillover20	spillover	spavae	within_type_contrast	0.8682212795111572	1.0	Slide-tags
+slidetags_human_tonsil_spillover20	spillover	spavae	marker_leakage	0.4967021049155865	1.0	Slide-tags
+slidetags_human_tonsil_spillover20	spillover	spavae	own_marker_retention	0.49328709401986165	-1.0	Slide-tags
+slidetags_human_tonsil_spillover20	spillover	spavae	cell_geometry	0.4686571900400113	0.0	Slide-tags
+slidetags_mouse_embryo	reconstruction	spavae	mcv_poisson	0.777357591613408	0.0	Slide-tags
+slidetags_mouse_embryo	reconstruction	spavae	mcv_knn15	0.7055716736806827	0.0	Slide-tags
+slidetags_mouse_embryo	reconstruction	spavae	spatial_contrast	0.9834133452340877	-1.0	Slide-tags
+slidetags_mouse_embryo	reconstruction	spavae	within_type_contrast	0.841258262482243	1.0	Slide-tags
+slidetags_mouse_embryo	reconstruction	spavae	marker_leakage	0.411001444613315	1.0	Slide-tags
+slidetags_mouse_embryo	reconstruction	spavae	own_marker_retention	0.3876861485963203	-1.0	Slide-tags
+slidetags_mouse_embryo	reconstruction	spavae	cell_geometry	0.3295477728615416	0.0	Slide-tags
+slidetags_mouse_embryo_spillover20	spillover	spavae	mcv_poisson	0.7810527418114365	0.0	Slide-tags
+slidetags_mouse_embryo_spillover20	spillover	spavae	mcv_knn15	0.7054114517362755	0.0	Slide-tags
+slidetags_mouse_embryo_spillover20	spillover	spavae	spatial_contrast	0.8914323472851817	-1.0	Slide-tags
+slidetags_mouse_embryo_spillover20	spillover	spavae	within_type_contrast	0.9742162128765314	1.0	Slide-tags
+slidetags_mouse_embryo_spillover20	spillover	spavae	marker_leakage	0.43037513403410615	1.0	Slide-tags
+slidetags_mouse_embryo_spillover20	spillover	spavae	own_marker_retention	0.4183955934145288	-1.0	Slide-tags
+slidetags_mouse_embryo_spillover20	spillover	spavae	cell_geometry	0.3779149153426493	0.0	Slide-tags
+spamosaic_human_lymph_node_s1	reconstruction	spavae	mcv_poisson	0.8181924998754793	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s1	reconstruction	spavae	mcv_knn15	0.7349906923154783	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s1	reconstruction	spavae	spatial_contrast	0.7586225989745314	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1	reconstruction	spavae	within_type_contrast	0.7571015221489001	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1	reconstruction	spavae	marker_leakage	0.47685689980851664	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1	reconstruction	spavae	own_marker_retention	0.3612477912424179	-1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1	reconstruction	spavae	cell_geometry	0.336158640138984	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s1_spillover20	spillover	spavae	mcv_poisson	0.8182691923159546	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s1_spillover20	spillover	spavae	mcv_knn15	0.7345146229427665	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s1_spillover20	spillover	spavae	spatial_contrast	0.7674528532657128	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1_spillover20	spillover	spavae	within_type_contrast	0.7628361702048146	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1_spillover20	spillover	spavae	marker_leakage	0.48451323376093447	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1_spillover20	spillover	spavae	own_marker_retention	0.3310584220205626	-1.0	Visium CytAssist
+spamosaic_human_lymph_node_s1_spillover20	spillover	spavae	cell_geometry	0.3229958615730641	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s2	reconstruction	spavae	mcv_poisson	0.8057641893158423	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s2	reconstruction	spavae	mcv_knn15	0.7960469329072978	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s2	reconstruction	spavae	spatial_contrast	0.728768905302208	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2	reconstruction	spavae	within_type_contrast	0.7513834689271292	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2	reconstruction	spavae	marker_leakage	0.4531890386283304	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2	reconstruction	spavae	own_marker_retention	0.65818177226651	-1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2	reconstruction	spavae	cell_geometry	0.06934503819545867	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s2_spillover20	spillover	spavae	mcv_poisson	0.8043875403099822	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s2_spillover20	spillover	spavae	mcv_knn15	0.7918119552492687	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s2_spillover20	spillover	spavae	spatial_contrast	0.6716083832198076	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2_spillover20	spillover	spavae	within_type_contrast	0.671750586692383	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2_spillover20	spillover	spavae	marker_leakage	0.47623363973731914	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2_spillover20	spillover	spavae	own_marker_retention	0.6615122036356201	-1.0	Visium CytAssist
+spamosaic_human_lymph_node_s2_spillover20	spillover	spavae	cell_geometry	0.0	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s3	reconstruction	spavae	mcv_poisson	0.8042966498676278	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s3	reconstruction	spavae	mcv_knn15	0.7656939471807931	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s3	reconstruction	spavae	spatial_contrast	0.5530826753979423	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3	reconstruction	spavae	within_type_contrast	0.6169869796842865	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3	reconstruction	spavae	marker_leakage	0.5356910088249651	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3	reconstruction	spavae	own_marker_retention	0.5339370479108271	-1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3	reconstruction	spavae	cell_geometry	0.08989498646535476	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s3_spillover20	spillover	spavae	mcv_poisson	0.803024422882003	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s3_spillover20	spillover	spavae	mcv_knn15	0.7571109358590044	0.0	Visium CytAssist
+spamosaic_human_lymph_node_s3_spillover20	spillover	spavae	spatial_contrast	0.3659035552345127	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3_spillover20	spillover	spavae	within_type_contrast	0.34986193683726485	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3_spillover20	spillover	spavae	marker_leakage	0.5448505533976531	1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3_spillover20	spillover	spavae	own_marker_retention	0.5275403703509322	-1.0	Visium CytAssist
+spamosaic_human_lymph_node_s3_spillover20	spillover	spavae	cell_geometry	0.029778567875284268	0.0	Visium CytAssist
+spamosaic_human_tonsil_s1	reconstruction	spavae	mcv_poisson	0.797077476400831	0.0	Visium CytAssist
+spamosaic_human_tonsil_s1	reconstruction	spavae	mcv_knn15	0.6216716955072431	0.0	Visium CytAssist
+spamosaic_human_tonsil_s1	reconstruction	spavae	spatial_contrast	0.7944274888582409	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1	reconstruction	spavae	within_type_contrast	0.7904412972097575	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1	reconstruction	spavae	marker_leakage	0.8447417120324034	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1	reconstruction	spavae	own_marker_retention	0.4811257103272247	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1	reconstruction	spavae	cell_geometry	0.49332802770624345	0.0	Visium CytAssist
+spamosaic_human_tonsil_s1_spillover20	spillover	spavae	mcv_poisson	0.79868362345253	0.0	Visium CytAssist
+spamosaic_human_tonsil_s1_spillover20	spillover	spavae	mcv_knn15	0.6326463114530725	0.0	Visium CytAssist
+spamosaic_human_tonsil_s1_spillover20	spillover	spavae	spatial_contrast	0.8673475516369302	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1_spillover20	spillover	spavae	within_type_contrast	0.8601423196852754	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1_spillover20	spillover	spavae	marker_leakage	0.7458331966500925	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1_spillover20	spillover	spavae	own_marker_retention	0.44058219843055174	1.0	Visium CytAssist
+spamosaic_human_tonsil_s1_spillover20	spillover	spavae	cell_geometry	0.49337400734451486	0.0	Visium CytAssist
+spamosaic_human_tonsil_s2	reconstruction	spavae	mcv_poisson	0.8030048640660032	0.0	Visium CytAssist
+spamosaic_human_tonsil_s2	reconstruction	spavae	mcv_knn15	0.6340064072201776	0.0	Visium CytAssist
+spamosaic_human_tonsil_s2	reconstruction	spavae	spatial_contrast	0.86570492586152	1.0	Visium CytAssist
+spamosaic_human_tonsil_s2	reconstruction	spavae	within_type_contrast	0.8598374783519372	1.0	Visium CytAssist
+spamosaic_human_tonsil_s2	reconstruction	spavae	marker_leakage	0.9071733885241746	-1.0	Visium CytAssist
+spamosaic_human_tonsil_s2	reconstruction	spavae	own_marker_retention	0.44805527770936976	1.0	Visium CytAssist
+spamosaic_human_tonsil_s2	reconstruction	spavae	cell_geometry	0.4997221186417717	0.0	Visium CytAssist
+spamosaic_human_tonsil_s2_spillover20	spillover	spavae	mcv_poisson	0.8019139329758481	0.0	Visium CytAssist
+spamosaic_human_tonsil_s2_spillover20	spillover	spavae	mcv_knn15	0.6257395598403237	0.0	Visium CytAssist
+spamosaic_human_tonsil_s2_spillover20	spillover	spavae	spatial_contrast	0.9118966762882862	1.0	Visium CytAssist
+spamosaic_human_tonsil_s2_spillover20	spillover	spavae	within_type_contrast	0.8952038257849805	1.0	Visium CytAssist
+spamosaic_human_tonsil_s2_spillover20	spillover	spavae	marker_leakage	0.8217958621358561	1.0	Visium CytAssist
+spamosaic_human_tonsil_s2_spillover20	spillover	spavae	own_marker_retention	0.44417513741450276	1.0	Visium CytAssist
+spamosaic_human_tonsil_s2_spillover20	spillover	spavae	cell_geometry	0.4927158026356921	0.0	Visium CytAssist
+spamosaic_human_tonsil_s3	reconstruction	spavae	mcv_poisson	0.7630112937052993	0.0	Visium CytAssist
+spamosaic_human_tonsil_s3	reconstruction	spavae	mcv_knn15	0.48442322132480553	0.0	Visium CytAssist
+spamosaic_human_tonsil_s3	reconstruction	spavae	spatial_contrast	0.7389452813965289	1.0	Visium CytAssist
+spamosaic_human_tonsil_s3	reconstruction	spavae	within_type_contrast	0.7408167225302653	1.0	Visium CytAssist
+spamosaic_human_tonsil_s3	reconstruction	spavae	marker_leakage	0.4901927768762038	-1.0	Visium CytAssist
+spamosaic_human_tonsil_s3	reconstruction	spavae	own_marker_retention	0.49981337198085657	-1.0	Visium CytAssist
+spamosaic_human_tonsil_s3	reconstruction	spavae	cell_geometry	0.4789477249153393	0.0	Visium CytAssist
+spamosaic_human_tonsil_s3_spillover20	spillover	spavae	mcv_poisson	0.758477224492278	0.0	Visium CytAssist
+spamosaic_human_tonsil_s3_spillover20	spillover	spavae	mcv_knn15	0.39117918095975146	0.0	Visium CytAssist
+spamosaic_human_tonsil_s3_spillover20	spillover	spavae	spatial_contrast	0.6800239383718482	1.0	Visium CytAssist
+spamosaic_human_tonsil_s3_spillover20	spillover	spavae	within_type_contrast	0.6747063379072469	1.0	Visium CytAssist
+spamosaic_human_tonsil_s3_spillover20	spillover	spavae	marker_leakage	0.48057480307912825	-1.0	Visium CytAssist
+spamosaic_human_tonsil_s3_spillover20	spillover	spavae	own_marker_retention	0.7279012466518178	-1.0	Visium CytAssist
+spamosaic_human_tonsil_s3_spillover20	spillover	spavae	cell_geometry	0.483527730345954	0.0	Visium CytAssist
+spatialsimbench_mobnew	reconstruction	spavae	mcv_poisson	0.7195627039221083	0.0	Visium
+spatialsimbench_mobnew	reconstruction	spavae	mcv_knn15	0.5495578552967937	0.0	Visium
+spatialsimbench_mobnew	reconstruction	spavae	spatial_contrast	0.9456237259338521	-1.0	Visium
+spatialsimbench_mobnew	reconstruction	spavae	within_type_contrast	0.8835316819225115	1.0	Visium
+spatialsimbench_mobnew	reconstruction	spavae	cell_geometry	0.4331851376879624	0.0	Visium
+spatialsimbench_mobnew_spillover20	spillover	spavae	mcv_poisson	0.7207505063942712	0.0	Visium
+spatialsimbench_mobnew_spillover20	spillover	spavae	mcv_knn15	0.5487338597758379	0.0	Visium
+spatialsimbench_mobnew_spillover20	spillover	spavae	spatial_contrast	0.9034959002581878	-1.0	Visium
+spatialsimbench_mobnew_spillover20	spillover	spavae	within_type_contrast	0.8941544025486852	1.0	Visium
+spatialsimbench_mobnew_spillover20	spillover	spavae	cell_geometry	0.4366037375381633	0.0	Visium
+st_human_melanoma_mel1_rep1	reconstruction	spavae	mcv_poisson	0.7895766717538848	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1	reconstruction	spavae	mcv_knn15	0.6900524266879429	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1	reconstruction	spavae	spatial_contrast	0.8271489159998217	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1	reconstruction	spavae	within_type_contrast	0.7576835833962127	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1	reconstruction	spavae	marker_leakage	0.46552008604784856	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1	reconstruction	spavae	own_marker_retention	0.41715590242413025	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1	reconstruction	spavae	cell_geometry	0.3894160552699193	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1_spillover20	spillover	spavae	mcv_poisson	0.7936675636208866	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1_spillover20	spillover	spavae	mcv_knn15	0.6969665624390776	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1_spillover20	spillover	spavae	spatial_contrast	0.8874700417092836	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1_spillover20	spillover	spavae	within_type_contrast	0.7645897230932153	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1_spillover20	spillover	spavae	marker_leakage	0.4586206094293907	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1_spillover20	spillover	spavae	own_marker_retention	0.3971984992012667	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep1_spillover20	spillover	spavae	cell_geometry	0.40951357729888727	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2	reconstruction	spavae	mcv_poisson	0.791821863379698	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2	reconstruction	spavae	mcv_knn15	0.6885297280267697	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2	reconstruction	spavae	spatial_contrast	0.8349978927165034	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2	reconstruction	spavae	within_type_contrast	0.8089173627355847	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2	reconstruction	spavae	marker_leakage	0.4900096124936061	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2	reconstruction	spavae	own_marker_retention	0.4661915348375226	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2	reconstruction	spavae	cell_geometry	0.43585652384398954	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2_spillover20	spillover	spavae	mcv_poisson	0.7930237232650637	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2_spillover20	spillover	spavae	mcv_knn15	0.688666321897329	0.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2_spillover20	spillover	spavae	spatial_contrast	0.8821775501313933	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2_spillover20	spillover	spavae	within_type_contrast	0.8493436053444698	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2_spillover20	spillover	spavae	marker_leakage	0.48969062981902867	1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2_spillover20	spillover	spavae	own_marker_retention	0.4889023351736494	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel1_rep2_spillover20	spillover	spavae	cell_geometry	0.4426922728453066	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1	reconstruction	spavae	mcv_poisson	0.8062382706582972	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1	reconstruction	spavae	mcv_knn15	0.7240069221770042	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1	reconstruction	spavae	spatial_contrast	0.8384069900927622	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1	reconstruction	spavae	within_type_contrast	0.7882963310750497	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1	reconstruction	spavae	marker_leakage	0.47248661983484896	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1	reconstruction	spavae	own_marker_retention	0.5253625016287294	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1	reconstruction	spavae	cell_geometry	0.4390540318921247	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1_spillover20	spillover	spavae	mcv_poisson	0.806464175888453	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1_spillover20	spillover	spavae	mcv_knn15	0.7231162592351363	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1_spillover20	spillover	spavae	spatial_contrast	0.8695726717303871	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1_spillover20	spillover	spavae	within_type_contrast	0.8359266524811211	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1_spillover20	spillover	spavae	marker_leakage	0.4976199496771121	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1_spillover20	spillover	spavae	own_marker_retention	0.5094299451757649	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep1_spillover20	spillover	spavae	cell_geometry	0.4565857171312051	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2	reconstruction	spavae	mcv_poisson	0.8015044673457195	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2	reconstruction	spavae	mcv_knn15	0.7297988512290337	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2	reconstruction	spavae	spatial_contrast	0.8788716409101552	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2	reconstruction	spavae	within_type_contrast	0.8206725713905507	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2	reconstruction	spavae	marker_leakage	0.5328266508857331	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2	reconstruction	spavae	own_marker_retention	0.5857541982530965	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2	reconstruction	spavae	cell_geometry	0.20106470018356903	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2_spillover20	spillover	spavae	mcv_poisson	0.8048317459213487	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2_spillover20	spillover	spavae	mcv_knn15	0.7321421924027038	0.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2_spillover20	spillover	spavae	spatial_contrast	0.8903577237993002	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2_spillover20	spillover	spavae	within_type_contrast	0.8334097714653932	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2_spillover20	spillover	spavae	marker_leakage	0.5523622384422378	1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2_spillover20	spillover	spavae	own_marker_retention	0.5773935224431219	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel2_rep2_spillover20	spillover	spavae	cell_geometry	0.4755107735878784	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1	reconstruction	spavae	mcv_poisson	0.7845782492251854	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1	reconstruction	spavae	mcv_knn15	0.6423231282949153	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1	reconstruction	spavae	spatial_contrast	0.6352207064612567	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1	reconstruction	spavae	within_type_contrast	0.41895144004165114	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1	reconstruction	spavae	marker_leakage	0.4686618005807299	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1	reconstruction	spavae	own_marker_retention	0.32900394945323963	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1	reconstruction	spavae	cell_geometry	0.11040446931721604	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1_spillover20	spillover	spavae	mcv_poisson	0.7875094151626751	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1_spillover20	spillover	spavae	mcv_knn15	0.6515795517327425	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1_spillover20	spillover	spavae	spatial_contrast	0.6097459126359112	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1_spillover20	spillover	spavae	within_type_contrast	0.4661109643698338	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1_spillover20	spillover	spavae	marker_leakage	0.44798278145352877	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1_spillover20	spillover	spavae	own_marker_retention	0.23108151599820154	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep1_spillover20	spillover	spavae	cell_geometry	0.11577499302984429	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2	reconstruction	spavae	mcv_poisson	0.8027687237879784	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2	reconstruction	spavae	mcv_knn15	0.713308581417639	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2	reconstruction	spavae	spatial_contrast	0.8667929551829308	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2	reconstruction	spavae	within_type_contrast	0.7648303110047463	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2	reconstruction	spavae	marker_leakage	0.5453209239832686	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2	reconstruction	spavae	own_marker_retention	0.3445634872173494	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2	reconstruction	spavae	cell_geometry	0.13197410377228108	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2_spillover20	spillover	spavae	mcv_poisson	0.8029714218886486	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2_spillover20	spillover	spavae	mcv_knn15	0.7124948887942277	0.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2_spillover20	spillover	spavae	spatial_contrast	0.8365709112080176	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2_spillover20	spillover	spavae	within_type_contrast	0.7723367498361422	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2_spillover20	spillover	spavae	marker_leakage	0.5585635956822882	1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2_spillover20	spillover	spavae	own_marker_retention	0.33516489080497025	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel3_rep2_spillover20	spillover	spavae	cell_geometry	0.16626082444215523	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1	reconstruction	spavae	mcv_poisson	0.7892389856329841	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1	reconstruction	spavae	mcv_knn15	0.6853609189630585	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1	reconstruction	spavae	spatial_contrast	0.4869563664233581	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1	reconstruction	spavae	within_type_contrast	0.4540193944912198	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1	reconstruction	spavae	marker_leakage	0.484963929798621	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1	reconstruction	spavae	own_marker_retention	0.5040513545075429	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1	reconstruction	spavae	cell_geometry	0.10457062385185623	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1_spillover20	spillover	spavae	mcv_poisson	0.7875466448166202	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1_spillover20	spillover	spavae	mcv_knn15	0.6724364727712353	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1_spillover20	spillover	spavae	spatial_contrast	0.4912518404616608	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1_spillover20	spillover	spavae	within_type_contrast	0.4662981030987558	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1_spillover20	spillover	spavae	marker_leakage	0.47173485789565694	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1_spillover20	spillover	spavae	own_marker_retention	0.2074444465005037	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep1_spillover20	spillover	spavae	cell_geometry	0.16148276047876797	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2	reconstruction	spavae	mcv_poisson	0.775216939211909	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2	reconstruction	spavae	mcv_knn15	0.5474401763525278	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2	reconstruction	spavae	spatial_contrast	0.38933804825013085	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2	reconstruction	spavae	within_type_contrast	0.3792759313951097	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2	reconstruction	spavae	marker_leakage	0.49583396114757317	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2	reconstruction	spavae	own_marker_retention	0.42675486426202236	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2	reconstruction	spavae	cell_geometry	0.0	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2_spillover20	spillover	spavae	mcv_poisson	0.7479679660672702	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2_spillover20	spillover	spavae	mcv_knn15	0.0	0.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2_spillover20	spillover	spavae	spatial_contrast	0.3806678147975351	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2_spillover20	spillover	spavae	within_type_contrast	0.38882052365844466	1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2_spillover20	spillover	spavae	marker_leakage	0.49988476888727706	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2_spillover20	spillover	spavae	own_marker_retention	0.44383244564449426	-1.0	Spatial Transcriptomics
+st_human_melanoma_mel4_rep2_spillover20	spillover	spavae	cell_geometry	0.01514936656305349	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1	reconstruction	spavae	mcv_poisson	0.7316040010605325	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1	reconstruction	spavae	mcv_knn15	0.5581525937461755	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1	reconstruction	spavae	spatial_contrast	0.7232974719713338	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1	reconstruction	spavae	within_type_contrast	0.6031635740850387	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1	reconstruction	spavae	marker_leakage	0.4812611058065007	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1	reconstruction	spavae	own_marker_retention	0.5393960561408848	-1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1	reconstruction	spavae	cell_geometry	0.3101627545546837	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1_spillover20	spillover	spavae	mcv_poisson	0.7449529658302428	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1_spillover20	spillover	spavae	mcv_knn15	0.6117417928834235	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1_spillover20	spillover	spavae	spatial_contrast	0.5190433480441027	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1_spillover20	spillover	spavae	within_type_contrast	0.46940423953704635	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1_spillover20	spillover	spavae	marker_leakage	0.47365391919775846	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1_spillover20	spillover	spavae	own_marker_retention	0.4252456962404757	-1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_b06_e1_spillover20	spillover	spavae	cell_geometry	0.3096823861508895	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2	reconstruction	spavae	mcv_poisson	0.7519288598083063	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2	reconstruction	spavae	mcv_knn15	0.630066040840021	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2	reconstruction	spavae	spatial_contrast	0.44966607446237683	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2	reconstruction	spavae	within_type_contrast	0.45360677984781933	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2	reconstruction	spavae	marker_leakage	0.493971740101043	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2	reconstruction	spavae	own_marker_retention	0.2974260724821698	-1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2	reconstruction	spavae	cell_geometry	0.0	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2_spillover20	spillover	spavae	mcv_poisson	0.7565386865868332	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2_spillover20	spillover	spavae	mcv_knn15	0.6362240997317115	0.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2_spillover20	spillover	spavae	spatial_contrast	0.4870034844304761	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2_spillover20	spillover	spavae	within_type_contrast	0.4678930213919272	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2_spillover20	spillover	spavae	marker_leakage	0.5316851660279935	1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2_spillover20	spillover	spavae	own_marker_retention	0.3328616038280485	-1.0	Spatial Transcriptomics
+st_mouse_brain_alzheimer_n06_d2_spillover20	spillover	spavae	cell_geometry	0.03422197057506343	0.0	Spatial Transcriptomics
+starmap_mouse_visual_cortex	reconstruction	spavae	mcv_poisson	0.7915644694998064	0.0	STARmap
+starmap_mouse_visual_cortex	reconstruction	spavae	mcv_knn15	0.6467532059453716	0.0	STARmap
+starmap_mouse_visual_cortex	reconstruction	spavae	spatial_contrast	0.8603589955623443	-1.0	STARmap
+starmap_mouse_visual_cortex	reconstruction	spavae	within_type_contrast	0.8975208952930112	1.0	STARmap
+starmap_mouse_visual_cortex	reconstruction	spavae	marker_leakage	0.46438526870010155	1.0	STARmap
+starmap_mouse_visual_cortex	reconstruction	spavae	own_marker_retention	0.22337110117219872	-1.0	STARmap
+starmap_mouse_visual_cortex	reconstruction	spavae	cell_geometry	0.23319558442013705	0.0	STARmap
+starmap_mouse_visual_cortex_spillover20	spillover	spavae	mcv_poisson	0.7942707456082582	0.0	STARmap
+starmap_mouse_visual_cortex_spillover20	spillover	spavae	mcv_knn15	0.645993493549017	0.0	STARmap
+starmap_mouse_visual_cortex_spillover20	spillover	spavae	spatial_contrast	0.9559919117721191	-1.0	STARmap
+starmap_mouse_visual_cortex_spillover20	spillover	spavae	within_type_contrast	0.7510841772852138	1.0	STARmap
+starmap_mouse_visual_cortex_spillover20	spillover	spavae	marker_leakage	0.46360267386677495	1.0	STARmap
+starmap_mouse_visual_cortex_spillover20	spillover	spavae	own_marker_retention	0.19258065725774604	-1.0	STARmap
+starmap_mouse_visual_cortex_spillover20	spillover	spavae	cell_geometry	0.24232209420570605	0.0	STARmap
+stereoseq_drosophila_embryo	reconstruction	spavae	mcv_poisson	0.71078920123273	0.0	Stereo-seq
+stereoseq_drosophila_embryo	reconstruction	spavae	mcv_knn15	0.7252822168356889	0.0	Stereo-seq
+stereoseq_drosophila_embryo	reconstruction	spavae	spatial_contrast	0.6824026426045418	1.0	Stereo-seq
+stereoseq_drosophila_embryo	reconstruction	spavae	within_type_contrast	0.5623775393869628	1.0	Stereo-seq
+stereoseq_drosophila_embryo	reconstruction	spavae	marker_leakage	0.46221729310378795	1.0	Stereo-seq
+stereoseq_drosophila_embryo	reconstruction	spavae	own_marker_retention	0.25815635075047316	-1.0	Stereo-seq
+stereoseq_drosophila_embryo	reconstruction	spavae	cell_geometry	0.3023100369079468	0.0	Stereo-seq
+stereoseq_drosophila_embryo_spillover20	spillover	spavae	mcv_poisson	0.721589230175006	0.0	Stereo-seq
+stereoseq_drosophila_embryo_spillover20	spillover	spavae	mcv_knn15	0.7279853846191524	0.0	Stereo-seq
+stereoseq_drosophila_embryo_spillover20	spillover	spavae	spatial_contrast	0.7812906743880496	1.0	Stereo-seq
+stereoseq_drosophila_embryo_spillover20	spillover	spavae	within_type_contrast	0.6420736271520153	1.0	Stereo-seq
+stereoseq_drosophila_embryo_spillover20	spillover	spavae	marker_leakage	0.44721247988368557	1.0	Stereo-seq
+stereoseq_drosophila_embryo_spillover20	spillover	spavae	own_marker_retention	0.3280384784266135	-1.0	Stereo-seq
+stereoseq_drosophila_embryo_spillover20	spillover	spavae	cell_geometry	0.3280624798550909	0.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5	reconstruction	spavae	mcv_poisson	0.7590374734271209	0.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5	reconstruction	spavae	mcv_knn15	0.6386361250906902	0.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5	reconstruction	spavae	spatial_contrast	0.4041648879479566	1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5	reconstruction	spavae	within_type_contrast	0.4063135666588847	1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5	reconstruction	spavae	marker_leakage	0.39809871115680506	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5	reconstruction	spavae	own_marker_retention	0.3345668958962462	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5	reconstruction	spavae	cell_geometry	0.1737182387754712	0.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5_spillover20	spillover	spavae	mcv_poisson	0.7622490185741257	0.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5_spillover20	spillover	spavae	mcv_knn15	0.6435565028218132	0.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5_spillover20	spillover	spavae	spatial_contrast	0.39526738970358444	1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5_spillover20	spillover	spavae	within_type_contrast	0.40032130575507985	1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5_spillover20	spillover	spavae	marker_leakage	0.38697471175438564	1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5_spillover20	spillover	spavae	own_marker_retention	0.33188818956623	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e10_5_spillover20	spillover	spavae	cell_geometry	0.1805799934581161	0.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5	reconstruction	spavae	mcv_poisson	0.7361909261160187	0.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5	reconstruction	spavae	mcv_knn15	0.6561335058160558	0.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5	reconstruction	spavae	spatial_contrast	0.7973170742838294	1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5	reconstruction	spavae	within_type_contrast	0.6314169466046713	1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5	reconstruction	spavae	marker_leakage	0.4673469618717023	1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5	reconstruction	spavae	own_marker_retention	0.37099226779811134	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5	reconstruction	spavae	cell_geometry	0.372441025256919	0.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5_spillover20	spillover	spavae	mcv_poisson	0.7449971823037735	0.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5_spillover20	spillover	spavae	mcv_knn15	0.6565326291777919	0.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5_spillover20	spillover	spavae	spatial_contrast	0.914555611705684	1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5_spillover20	spillover	spavae	within_type_contrast	0.7411406310137676	1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5_spillover20	spillover	spavae	marker_leakage	0.4301731943011814	1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5_spillover20	spillover	spavae	own_marker_retention	0.4076305321528684	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e11_5_spillover20	spillover	spavae	cell_geometry	0.3628598861219883	0.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5	reconstruction	spavae	mcv_poisson	0.7225609067858376	0.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5	reconstruction	spavae	mcv_knn15	0.6430453908004449	0.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5	reconstruction	spavae	spatial_contrast	0.6962642992030776	1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5	reconstruction	spavae	within_type_contrast	0.6837756700790865	1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5	reconstruction	spavae	marker_leakage	0.45658093654116755	1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5	reconstruction	spavae	own_marker_retention	0.4554032064124097	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5	reconstruction	spavae	cell_geometry	0.41877452213653815	0.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5_spillover20	spillover	spavae	mcv_poisson	0.7353506700259224	0.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5_spillover20	spillover	spavae	mcv_knn15	0.6446417720402128	0.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5_spillover20	spillover	spavae	spatial_contrast	0.7364240708449741	1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5_spillover20	spillover	spavae	within_type_contrast	0.7102852365636722	1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5_spillover20	spillover	spavae	marker_leakage	0.4587689334546078	1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5_spillover20	spillover	spavae	own_marker_retention	0.44045230215975945	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e12_5_spillover20	spillover	spavae	cell_geometry	0.4228258781990572	0.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5	reconstruction	spavae	mcv_poisson	0.7630467193408315	0.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5	reconstruction	spavae	mcv_knn15	0.6601082346693369	0.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5	reconstruction	spavae	spatial_contrast	0.6084733263776275	1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5	reconstruction	spavae	within_type_contrast	0.4921925137084779	1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5	reconstruction	spavae	marker_leakage	0.17096546840501092	1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5	reconstruction	spavae	own_marker_retention	0.4016047996545442	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5	reconstruction	spavae	cell_geometry	0.09201123449234122	0.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5_spillover20	spillover	spavae	mcv_poisson	0.768931721529744	0.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5_spillover20	spillover	spavae	mcv_knn15	0.6585984148000529	0.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5_spillover20	spillover	spavae	spatial_contrast	0.6729250064480955	1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5_spillover20	spillover	spavae	within_type_contrast	0.5712438967657965	1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5_spillover20	spillover	spavae	marker_leakage	0.16911301769938736	1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5_spillover20	spillover	spavae	own_marker_retention	0.42005444729749636	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e13_5_spillover20	spillover	spavae	cell_geometry	0.08021267555193162	0.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5	reconstruction	spavae	mcv_poisson	0.7765765877531403	0.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5	reconstruction	spavae	mcv_knn15	0.6803391580325696	0.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5	reconstruction	spavae	spatial_contrast	0.5360276690258386	1.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5	reconstruction	spavae	within_type_contrast	0.537353617889305	1.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5	reconstruction	spavae	cell_geometry	0.24260651854423843	0.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5_spillover20	spillover	spavae	mcv_poisson	0.7778788341301481	0.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5_spillover20	spillover	spavae	mcv_knn15	0.6747016627579673	0.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5_spillover20	spillover	spavae	spatial_contrast	0.5184016819141268	1.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5_spillover20	spillover	spavae	within_type_contrast	0.5211898493246198	1.0	Stereo-seq
+stereoseq_mouse_embryo_e14_5_spillover20	spillover	spavae	cell_geometry	0.2809910188248764	0.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5	reconstruction	spavae	mcv_poisson	0.7615632468955666	0.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5	reconstruction	spavae	mcv_knn15	0.7193030361796771	0.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5	reconstruction	spavae	spatial_contrast	0.49759235376772254	1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5	reconstruction	spavae	within_type_contrast	0.5325606737125348	1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5	reconstruction	spavae	marker_leakage	0.5152581556087407	1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5	reconstruction	spavae	own_marker_retention	0.5237504923611151	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5	reconstruction	spavae	cell_geometry	0.460674008922972	0.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5_spillover20	spillover	spavae	mcv_poisson	0.768290983770463	0.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5_spillover20	spillover	spavae	mcv_knn15	0.7189209570240012	0.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5_spillover20	spillover	spavae	spatial_contrast	0.4928534845468685	1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5_spillover20	spillover	spavae	within_type_contrast	0.5336295824530681	1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5_spillover20	spillover	spavae	marker_leakage	0.5261792545328533	1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5_spillover20	spillover	spavae	own_marker_retention	0.515501588875777	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e15_5_spillover20	spillover	spavae	cell_geometry	0.4702360348016609	0.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5	reconstruction	spavae	mcv_poisson	0.7469689556669252	0.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5	reconstruction	spavae	mcv_knn15	0.7099488727577405	0.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5	reconstruction	spavae	spatial_contrast	0.4850923619781075	1.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5	reconstruction	spavae	within_type_contrast	0.4854904114405276	1.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5	reconstruction	spavae	cell_geometry	0.042522375141292035	0.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5_spillover20	spillover	spavae	mcv_poisson	0.7582493625156002	0.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5_spillover20	spillover	spavae	mcv_knn15	0.7219627498392185	0.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5_spillover20	spillover	spavae	spatial_contrast	0.4822136200600141	1.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5_spillover20	spillover	spavae	within_type_contrast	0.48175650366985506	1.0	Stereo-seq
+stereoseq_mouse_embryo_e16_5_spillover20	spillover	spavae	cell_geometry	0.0430624122457387	0.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5	reconstruction	spavae	mcv_poisson	0.7004176573216666	0.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5	reconstruction	spavae	mcv_knn15	0.6069063229212761	0.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5	reconstruction	spavae	spatial_contrast	0.48527588429443386	1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5	reconstruction	spavae	within_type_contrast	0.48433155780595855	1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5	reconstruction	spavae	marker_leakage	0.47454676913132704	1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5	reconstruction	spavae	own_marker_retention	0.5369244226908421	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5	reconstruction	spavae	cell_geometry	0.36315204188214634	0.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5_spillover20	spillover	spavae	mcv_poisson	0.7124574067710704	0.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5_spillover20	spillover	spavae	mcv_knn15	0.6102870302409487	0.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5_spillover20	spillover	spavae	spatial_contrast	0.49569084467620944	1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5_spillover20	spillover	spavae	within_type_contrast	0.4989248619314585	1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5_spillover20	spillover	spavae	marker_leakage	0.4756765553656558	1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5_spillover20	spillover	spavae	own_marker_retention	0.5189970296329031	-1.0	Stereo-seq
+stereoseq_mouse_embryo_e9_5_spillover20	spillover	spavae	cell_geometry	0.3533828804933369	0.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb	reconstruction	spavae	mcv_poisson	0.7450204017037323	0.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb	reconstruction	spavae	mcv_knn15	0.7734219182905187	0.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb	reconstruction	spavae	spatial_contrast	0.8065265939005208	1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb	reconstruction	spavae	within_type_contrast	0.7355955258449838	1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb	reconstruction	spavae	marker_leakage	0.48986437898519597	1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb	reconstruction	spavae	own_marker_retention	0.1549485757663458	-1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb	reconstruction	spavae	cell_geometry	0.0793995500870544	0.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb_spillover20	spillover	spavae	mcv_poisson	0.7570246853051222	0.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb_spillover20	spillover	spavae	mcv_knn15	0.7764405905946605	0.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb_spillover20	spillover	spavae	spatial_contrast	0.7650765626402757	1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb_spillover20	spillover	spavae	within_type_contrast	0.7274856089711108	1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb_spillover20	spillover	spavae	marker_leakage	0.5245066418739603	1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb_spillover20	spillover	spavae	own_marker_retention	0.20651272146741467	-1.0	Stereo-seq
+stereoseq_mouse_olfactory_bulb_spillover20	spillover	spavae	cell_geometry	0.02536597679657998	0.0	Stereo-seq
+vannan2025_lung_xenium	reconstruction	spavae	mcv_poisson	0.7418986817746529	0.0	Xenium
+vannan2025_lung_xenium	reconstruction	spavae	mcv_knn15	0.6261829053940885	0.0	Xenium
+vannan2025_lung_xenium	reconstruction	spavae	spatial_contrast	0.723116801172015	-1.0	Xenium
+vannan2025_lung_xenium	reconstruction	spavae	within_type_contrast	0.9787681628414399	1.0	Xenium
+vannan2025_lung_xenium	reconstruction	spavae	marker_leakage	0.3688109181326768	1.0	Xenium
+vannan2025_lung_xenium	reconstruction	spavae	own_marker_retention	0.23959430547828187	-1.0	Xenium
+vannan2025_lung_xenium	reconstruction	spavae	cell_geometry	0.3513103105352963	0.0	Xenium
+vannan2025_lung_xenium_spillover20	spillover	spavae	mcv_poisson	0.7442582676979971	0.0	Xenium
+vannan2025_lung_xenium_spillover20	spillover	spavae	mcv_knn15	0.6221798707590234	0.0	Xenium
+vannan2025_lung_xenium_spillover20	spillover	spavae	spatial_contrast	0.7192463556205055	-1.0	Xenium
+vannan2025_lung_xenium_spillover20	spillover	spavae	within_type_contrast	0.9508197457337799	1.0	Xenium
+vannan2025_lung_xenium_spillover20	spillover	spavae	marker_leakage	0.3718465215668284	1.0	Xenium
+vannan2025_lung_xenium_spillover20	spillover	spavae	own_marker_retention	0.21321557473871783	-1.0	Xenium
+vannan2025_lung_xenium_spillover20	spillover	spavae	cell_geometry	0.3398459178874749	0.0	Xenium
+visium_human_breast_cancer_block_a_section_1	reconstruction	spavae	mcv_poisson	0.7733597994399071	0.0	Visium
+visium_human_breast_cancer_block_a_section_1	reconstruction	spavae	mcv_knn15	0.5997079319015071	0.0	Visium
+visium_human_breast_cancer_block_a_section_1	reconstruction	spavae	spatial_contrast	0.6045613723991405	1.0	Visium
+visium_human_breast_cancer_block_a_section_1	reconstruction	spavae	within_type_contrast	0.527788015344069	1.0	Visium
+visium_human_breast_cancer_block_a_section_1	reconstruction	spavae	marker_leakage	0.48996099725785514	-1.0	Visium
+visium_human_breast_cancer_block_a_section_1	reconstruction	spavae	own_marker_retention	0.2694262437703683	-1.0	Visium
+visium_human_breast_cancer_block_a_section_1	reconstruction	spavae	cell_geometry	0.3263303623224627	0.0	Visium
+visium_human_breast_cancer_block_a_section_1_spillover20	spillover	spavae	mcv_poisson	0.7764199684844704	0.0	Visium
+visium_human_breast_cancer_block_a_section_1_spillover20	spillover	spavae	mcv_knn15	0.6183593804424231	0.0	Visium
+visium_human_breast_cancer_block_a_section_1_spillover20	spillover	spavae	spatial_contrast	0.6854182689405437	1.0	Visium
+visium_human_breast_cancer_block_a_section_1_spillover20	spillover	spavae	within_type_contrast	0.57646657380987	1.0	Visium
+visium_human_breast_cancer_block_a_section_1_spillover20	spillover	spavae	marker_leakage	0.4810376710045092	1.0	Visium
+visium_human_breast_cancer_block_a_section_1_spillover20	spillover	spavae	own_marker_retention	0.21424513219518354	-1.0	Visium
+visium_human_breast_cancer_block_a_section_1_spillover20	spillover	spavae	cell_geometry	0.31592922635784554	0.0	Visium
+visium_human_breast_cancer_block_a_section_2	reconstruction	spavae	mcv_poisson	0.78956418286822	0.0	Visium
+visium_human_breast_cancer_block_a_section_2	reconstruction	spavae	mcv_knn15	0.6694272039298799	0.0	Visium
+visium_human_breast_cancer_block_a_section_2	reconstruction	spavae	spatial_contrast	0.7916966200871047	1.0	Visium
+visium_human_breast_cancer_block_a_section_2	reconstruction	spavae	within_type_contrast	0.7623299759960316	1.0	Visium
+visium_human_breast_cancer_block_a_section_2	reconstruction	spavae	marker_leakage	0.4849018435490022	1.0	Visium
+visium_human_breast_cancer_block_a_section_2	reconstruction	spavae	own_marker_retention	0.43895478941799676	-1.0	Visium
+visium_human_breast_cancer_block_a_section_2	reconstruction	spavae	cell_geometry	0.32530610927988235	0.0	Visium
+visium_human_breast_cancer_block_a_section_2_spillover20	spillover	spavae	mcv_poisson	0.790314478523656	0.0	Visium
+visium_human_breast_cancer_block_a_section_2_spillover20	spillover	spavae	mcv_knn15	0.6693730125149167	0.0	Visium
+visium_human_breast_cancer_block_a_section_2_spillover20	spillover	spavae	spatial_contrast	0.8183491571979298	1.0	Visium
+visium_human_breast_cancer_block_a_section_2_spillover20	spillover	spavae	within_type_contrast	0.7875929210318426	1.0	Visium
+visium_human_breast_cancer_block_a_section_2_spillover20	spillover	spavae	marker_leakage	0.48826563746381674	1.0	Visium
+visium_human_breast_cancer_block_a_section_2_spillover20	spillover	spavae	own_marker_retention	0.3991032883760791	-1.0	Visium
+visium_human_breast_cancer_block_a_section_2_spillover20	spillover	spavae	cell_geometry	0.32516584512152125	0.0	Visium
+visium_human_breast_dcis_ffpe	reconstruction	spavae	mcv_poisson	0.7887713584931075	0.0	Visium
+visium_human_breast_dcis_ffpe	reconstruction	spavae	mcv_knn15	0.5969905346013931	0.0	Visium
+visium_human_breast_dcis_ffpe	reconstruction	spavae	spatial_contrast	0.7163313006812166	1.0	Visium
+visium_human_breast_dcis_ffpe	reconstruction	spavae	within_type_contrast	0.6809710665283328	1.0	Visium
+visium_human_breast_dcis_ffpe	reconstruction	spavae	marker_leakage	0.48829236847949314	1.0	Visium
+visium_human_breast_dcis_ffpe	reconstruction	spavae	own_marker_retention	0.45450864330160007	1.0	Visium
+visium_human_breast_dcis_ffpe	reconstruction	spavae	cell_geometry	0.46858643493082397	0.0	Visium
+visium_human_breast_dcis_ffpe_spillover20	spillover	spavae	mcv_poisson	0.7887303067838285	0.0	Visium
+visium_human_breast_dcis_ffpe_spillover20	spillover	spavae	mcv_knn15	0.5983043465654869	0.0	Visium
+visium_human_breast_dcis_ffpe_spillover20	spillover	spavae	spatial_contrast	0.8039813330914275	1.0	Visium
+visium_human_breast_dcis_ffpe_spillover20	spillover	spavae	within_type_contrast	0.7318818036454641	1.0	Visium
+visium_human_breast_dcis_ffpe_spillover20	spillover	spavae	marker_leakage	0.4937088271003488	1.0	Visium
+visium_human_breast_dcis_ffpe_spillover20	spillover	spavae	own_marker_retention	0.4516482451143459	1.0	Visium
+visium_human_breast_dcis_ffpe_spillover20	spillover	spavae	cell_geometry	0.4565620050912721	0.0	Visium
+visium_human_breast_idc_cd3	reconstruction	spavae	mcv_poisson	0.8013808314784281	0.0	Visium
+visium_human_breast_idc_cd3	reconstruction	spavae	mcv_knn15	0.6931212040150238	0.0	Visium
+visium_human_breast_idc_cd3	reconstruction	spavae	spatial_contrast	0.8938804834611979	1.0	Visium
+visium_human_breast_idc_cd3	reconstruction	spavae	within_type_contrast	0.9024192501237491	1.0	Visium
+visium_human_breast_idc_cd3	reconstruction	spavae	marker_leakage	0.46225906637337294	1.0	Visium
+visium_human_breast_idc_cd3	reconstruction	spavae	own_marker_retention	0.4040143166258314	-1.0	Visium
+visium_human_breast_idc_cd3	reconstruction	spavae	cell_geometry	0.3893560459888836	0.0	Visium
+visium_human_breast_idc_cd3_spillover20	spillover	spavae	mcv_poisson	0.802839119644888	0.0	Visium
+visium_human_breast_idc_cd3_spillover20	spillover	spavae	mcv_knn15	0.6938909063016713	0.0	Visium
+visium_human_breast_idc_cd3_spillover20	spillover	spavae	spatial_contrast	0.9843460682659281	-1.0	Visium
+visium_human_breast_idc_cd3_spillover20	spillover	spavae	within_type_contrast	0.9860457157219712	-1.0	Visium
+visium_human_breast_idc_cd3_spillover20	spillover	spavae	marker_leakage	0.44183223082027795	1.0	Visium
+visium_human_breast_idc_cd3_spillover20	spillover	spavae	own_marker_retention	0.4277312181192533	-1.0	Visium
+visium_human_breast_idc_cd3_spillover20	spillover	spavae	cell_geometry	0.3856501966779785	0.0	Visium
+visium_human_colorectal_cancer_wta	reconstruction	spavae	mcv_poisson	0.7970824134760639	0.0	Visium
+visium_human_colorectal_cancer_wta	reconstruction	spavae	mcv_knn15	0.6733798877240362	0.0	Visium
+visium_human_colorectal_cancer_wta	reconstruction	spavae	spatial_contrast	0.9149797313745349	1.0	Visium
+visium_human_colorectal_cancer_wta	reconstruction	spavae	within_type_contrast	0.8864131723934517	1.0	Visium
+visium_human_colorectal_cancer_wta	reconstruction	spavae	marker_leakage	0.6982068420931371	1.0	Visium
+visium_human_colorectal_cancer_wta	reconstruction	spavae	own_marker_retention	0.3734243524905523	1.0	Visium
+visium_human_colorectal_cancer_wta	reconstruction	spavae	cell_geometry	0.43123365998213187	0.0	Visium
+visium_human_colorectal_cancer_wta_spillover20	spillover	spavae	mcv_poisson	0.7979936881030901	0.0	Visium
+visium_human_colorectal_cancer_wta_spillover20	spillover	spavae	mcv_knn15	0.6726402237769735	0.0	Visium
+visium_human_colorectal_cancer_wta_spillover20	spillover	spavae	spatial_contrast	0.9818898698002231	1.0	Visium
+visium_human_colorectal_cancer_wta_spillover20	spillover	spavae	within_type_contrast	0.9364248566427456	1.0	Visium
+visium_human_colorectal_cancer_wta_spillover20	spillover	spavae	marker_leakage	0.6297287547164478	1.0	Visium
+visium_human_colorectal_cancer_wta_spillover20	spillover	spavae	own_marker_retention	0.477969968978043	-1.0	Visium
+visium_human_colorectal_cancer_wta_spillover20	spillover	spavae	cell_geometry	0.41443415343072576	0.0	Visium
+visium_human_dlpfc_151507	reconstruction	spavae	mcv_poisson	0.8020223316423118	0.0	Visium
+visium_human_dlpfc_151507	reconstruction	spavae	mcv_knn15	0.7596614775816243	0.0	Visium
+visium_human_dlpfc_151507	reconstruction	spavae	spatial_contrast	0.7140600751991218	1.0	Visium
+visium_human_dlpfc_151507	reconstruction	spavae	within_type_contrast	0.7210428095499217	1.0	Visium
+visium_human_dlpfc_151507	reconstruction	spavae	marker_leakage	0.5453925278850884	1.0	Visium
+visium_human_dlpfc_151507	reconstruction	spavae	own_marker_retention	0.37890268316511233	-1.0	Visium
+visium_human_dlpfc_151507	reconstruction	spavae	cell_geometry	0.5111229120441365	0.0	Visium
+visium_human_dlpfc_151507_spillover20	spillover	spavae	mcv_poisson	0.802804024644147	0.0	Visium
+visium_human_dlpfc_151507_spillover20	spillover	spavae	mcv_knn15	0.7591427228033835	0.0	Visium
+visium_human_dlpfc_151507_spillover20	spillover	spavae	spatial_contrast	0.7471370492449536	1.0	Visium
+visium_human_dlpfc_151507_spillover20	spillover	spavae	within_type_contrast	0.7562591833604243	1.0	Visium
+visium_human_dlpfc_151507_spillover20	spillover	spavae	marker_leakage	0.5246238926297562	1.0	Visium
+visium_human_dlpfc_151507_spillover20	spillover	spavae	own_marker_retention	0.17049447758338437	-1.0	Visium
+visium_human_dlpfc_151507_spillover20	spillover	spavae	cell_geometry	0.5147040932956268	0.0	Visium
+visium_human_dlpfc_151508	reconstruction	spavae	mcv_poisson	0.8008954750140953	0.0	Visium
+visium_human_dlpfc_151508	reconstruction	spavae	mcv_knn15	0.7615141889943482	0.0	Visium
+visium_human_dlpfc_151508	reconstruction	spavae	spatial_contrast	0.6777970002122483	1.0	Visium
+visium_human_dlpfc_151508	reconstruction	spavae	within_type_contrast	0.6878203204082174	1.0	Visium
+visium_human_dlpfc_151508	reconstruction	spavae	marker_leakage	0.5531516529802247	1.0	Visium
+visium_human_dlpfc_151508	reconstruction	spavae	own_marker_retention	0.5487293098605364	-1.0	Visium
+visium_human_dlpfc_151508	reconstruction	spavae	cell_geometry	0.5387599378911552	0.0	Visium
+visium_human_dlpfc_151508_spillover20	spillover	spavae	mcv_poisson	0.8021649590385862	0.0	Visium
+visium_human_dlpfc_151508_spillover20	spillover	spavae	mcv_knn15	0.7616773941747266	0.0	Visium
+visium_human_dlpfc_151508_spillover20	spillover	spavae	spatial_contrast	0.7007100896080158	1.0	Visium
+visium_human_dlpfc_151508_spillover20	spillover	spavae	within_type_contrast	0.7173819317898134	1.0	Visium
+visium_human_dlpfc_151508_spillover20	spillover	spavae	marker_leakage	0.5442875712300419	1.0	Visium
+visium_human_dlpfc_151508_spillover20	spillover	spavae	own_marker_retention	0.5206127261583717	-1.0	Visium
+visium_human_dlpfc_151508_spillover20	spillover	spavae	cell_geometry	0.5525017647055965	0.0	Visium
+visium_human_dlpfc_151509	reconstruction	spavae	mcv_poisson	0.8034797178088154	0.0	Visium
+visium_human_dlpfc_151509	reconstruction	spavae	mcv_knn15	0.7610839658025668	0.0	Visium
+visium_human_dlpfc_151509	reconstruction	spavae	spatial_contrast	0.6016422160905179	1.0	Visium
+visium_human_dlpfc_151509	reconstruction	spavae	within_type_contrast	0.6137555127398491	1.0	Visium
+visium_human_dlpfc_151509	reconstruction	spavae	marker_leakage	0.5285546758265522	1.0	Visium
+visium_human_dlpfc_151509	reconstruction	spavae	own_marker_retention	0.5359235008349086	1.0	Visium
+visium_human_dlpfc_151509	reconstruction	spavae	cell_geometry	0.4556421714976947	0.0	Visium
+visium_human_dlpfc_151509_spillover20	spillover	spavae	mcv_poisson	0.8039287345664882	0.0	Visium
+visium_human_dlpfc_151509_spillover20	spillover	spavae	mcv_knn15	0.7597967252257493	0.0	Visium
+visium_human_dlpfc_151509_spillover20	spillover	spavae	spatial_contrast	0.6646784880572552	1.0	Visium
+visium_human_dlpfc_151509_spillover20	spillover	spavae	within_type_contrast	0.6847544226015043	1.0	Visium
+visium_human_dlpfc_151509_spillover20	spillover	spavae	marker_leakage	0.541724205520203	1.0	Visium
+visium_human_dlpfc_151509_spillover20	spillover	spavae	own_marker_retention	0.48591770381710414	1.0	Visium
+visium_human_dlpfc_151509_spillover20	spillover	spavae	cell_geometry	0.5289703506095527	0.0	Visium
+visium_human_dlpfc_151510	reconstruction	spavae	mcv_poisson	0.7974279916715492	0.0	Visium
+visium_human_dlpfc_151510	reconstruction	spavae	mcv_knn15	0.7206074993213442	0.0	Visium
+visium_human_dlpfc_151510	reconstruction	spavae	spatial_contrast	0.6720679945505819	1.0	Visium
+visium_human_dlpfc_151510	reconstruction	spavae	within_type_contrast	0.6784875811214524	1.0	Visium
+visium_human_dlpfc_151510	reconstruction	spavae	marker_leakage	0.3641135843453658	-1.0	Visium
+visium_human_dlpfc_151510	reconstruction	spavae	own_marker_retention	0.0	-1.0	Visium
+visium_human_dlpfc_151510	reconstruction	spavae	cell_geometry	0.0	0.0	Visium
+visium_human_dlpfc_151510_spillover20	spillover	spavae	mcv_poisson	0.8022560548228707	0.0	Visium
+visium_human_dlpfc_151510_spillover20	spillover	spavae	mcv_knn15	0.7372813139597532	0.0	Visium
+visium_human_dlpfc_151510_spillover20	spillover	spavae	spatial_contrast	0.6406959773795767	1.0	Visium
+visium_human_dlpfc_151510_spillover20	spillover	spavae	within_type_contrast	0.6539731948596044	1.0	Visium
+visium_human_dlpfc_151510_spillover20	spillover	spavae	marker_leakage	0.4687747310633251	-1.0	Visium
+visium_human_dlpfc_151510_spillover20	spillover	spavae	own_marker_retention	0.02311237862757831	-1.0	Visium
+visium_human_dlpfc_151510_spillover20	spillover	spavae	cell_geometry	0.0	0.0	Visium
+visium_human_dlpfc_151669	reconstruction	spavae	mcv_poisson	0.798523589092647	0.0	Visium
+visium_human_dlpfc_151669	reconstruction	spavae	mcv_knn15	0.7010344861021119	0.0	Visium
+visium_human_dlpfc_151669	reconstruction	spavae	spatial_contrast	0.7192365965871212	1.0	Visium
+visium_human_dlpfc_151669	reconstruction	spavae	within_type_contrast	0.7230944891314733	1.0	Visium
+visium_human_dlpfc_151669	reconstruction	spavae	marker_leakage	0.5344819964685155	1.0	Visium
+visium_human_dlpfc_151669	reconstruction	spavae	own_marker_retention	0.06318541777737341	-1.0	Visium
+visium_human_dlpfc_151669	reconstruction	spavae	cell_geometry	0.2707595023087844	0.0	Visium
+visium_human_dlpfc_151669_spillover20	spillover	spavae	mcv_poisson	0.798884608998105	0.0	Visium
+visium_human_dlpfc_151669_spillover20	spillover	spavae	mcv_knn15	0.7052311451509097	0.0	Visium
+visium_human_dlpfc_151669_spillover20	spillover	spavae	spatial_contrast	0.6594409208131524	1.0	Visium
+visium_human_dlpfc_151669_spillover20	spillover	spavae	within_type_contrast	0.660357271742565	1.0	Visium
+visium_human_dlpfc_151669_spillover20	spillover	spavae	marker_leakage	0.5707901789213294	1.0	Visium
+visium_human_dlpfc_151669_spillover20	spillover	spavae	own_marker_retention	0.06840521770677543	-1.0	Visium
+visium_human_dlpfc_151669_spillover20	spillover	spavae	cell_geometry	0.3097708763542684	0.0	Visium
+visium_human_dlpfc_151670	reconstruction	spavae	mcv_poisson	0.7968272371321059	0.0	Visium
+visium_human_dlpfc_151670	reconstruction	spavae	mcv_knn15	0.7338021199967839	0.0	Visium
+visium_human_dlpfc_151670	reconstruction	spavae	spatial_contrast	0.6559222900677819	1.0	Visium
+visium_human_dlpfc_151670	reconstruction	spavae	within_type_contrast	0.6559222900677819	1.0	Visium
+visium_human_dlpfc_151670	reconstruction	spavae	cell_geometry	0.08438883716587436	0.0	Visium
+visium_human_dlpfc_151670_spillover20	spillover	spavae	mcv_poisson	0.7943965445245633	0.0	Visium
+visium_human_dlpfc_151670_spillover20	spillover	spavae	mcv_knn15	0.7267906322876097	0.0	Visium
+visium_human_dlpfc_151670_spillover20	spillover	spavae	spatial_contrast	0.5034360716856819	1.0	Visium
+visium_human_dlpfc_151670_spillover20	spillover	spavae	within_type_contrast	0.5034360716856819	1.0	Visium
+visium_human_dlpfc_151670_spillover20	spillover	spavae	cell_geometry	0.0	0.0	Visium
+visium_human_dlpfc_151671	reconstruction	spavae	mcv_poisson	0.7891282391670668	0.0	Visium
+visium_human_dlpfc_151671	reconstruction	spavae	mcv_knn15	0.6983017495661357	0.0	Visium
+visium_human_dlpfc_151671	reconstruction	spavae	spatial_contrast	0.5931972187388852	1.0	Visium
+visium_human_dlpfc_151671	reconstruction	spavae	within_type_contrast	0.5931972187388852	1.0	Visium
+visium_human_dlpfc_151671	reconstruction	spavae	cell_geometry	0.010075254073818485	0.0	Visium
+visium_human_dlpfc_151671_spillover20	spillover	spavae	mcv_poisson	0.7974756418510758	0.0	Visium
+visium_human_dlpfc_151671_spillover20	spillover	spavae	mcv_knn15	0.723853433858751	0.0	Visium
+visium_human_dlpfc_151671_spillover20	spillover	spavae	spatial_contrast	0.5839203339218992	1.0	Visium
+visium_human_dlpfc_151671_spillover20	spillover	spavae	within_type_contrast	0.5839203339218992	1.0	Visium
+visium_human_dlpfc_151671_spillover20	spillover	spavae	cell_geometry	0.0	0.0	Visium
+visium_human_dlpfc_151672	reconstruction	spavae	mcv_poisson	0.7964819534801125	0.0	Visium
+visium_human_dlpfc_151672	reconstruction	spavae	mcv_knn15	0.7183011267214905	0.0	Visium
+visium_human_dlpfc_151672	reconstruction	spavae	spatial_contrast	0.7633993469069409	1.0	Visium
+visium_human_dlpfc_151672	reconstruction	spavae	within_type_contrast	0.7616784627922654	1.0	Visium
+visium_human_dlpfc_151672	reconstruction	spavae	marker_leakage	0.4561892409418513	1.0	Visium
+visium_human_dlpfc_151672	reconstruction	spavae	own_marker_retention	0.4362331392167924	-1.0	Visium
+visium_human_dlpfc_151672	reconstruction	spavae	cell_geometry	0.04469458692708472	0.0	Visium
+visium_human_dlpfc_151672_spillover20	spillover	spavae	mcv_poisson	0.7972749098706138	0.0	Visium
+visium_human_dlpfc_151672_spillover20	spillover	spavae	mcv_knn15	0.7249583348810092	0.0	Visium
+visium_human_dlpfc_151672_spillover20	spillover	spavae	spatial_contrast	0.6697933678220461	1.0	Visium
+visium_human_dlpfc_151672_spillover20	spillover	spavae	within_type_contrast	0.6680184995591487	1.0	Visium
+visium_human_dlpfc_151672_spillover20	spillover	spavae	marker_leakage	0.43767885948942553	1.0	Visium
+visium_human_dlpfc_151672_spillover20	spillover	spavae	own_marker_retention	0.3627522870439718	-1.0	Visium
+visium_human_dlpfc_151672_spillover20	spillover	spavae	cell_geometry	0.06842202926764523	0.0	Visium
+visium_human_dlpfc_151673	reconstruction	spavae	mcv_poisson	0.8053691137279824	0.0	Visium
+visium_human_dlpfc_151673	reconstruction	spavae	mcv_knn15	0.7428845543130471	0.0	Visium
+visium_human_dlpfc_151673	reconstruction	spavae	spatial_contrast	0.857279991227642	1.0	Visium
+visium_human_dlpfc_151673	reconstruction	spavae	within_type_contrast	0.8596178595047814	1.0	Visium
+visium_human_dlpfc_151673	reconstruction	spavae	marker_leakage	0.4337766777736999	-1.0	Visium
+visium_human_dlpfc_151673	reconstruction	spavae	own_marker_retention	0.49750469045806733	-1.0	Visium
+visium_human_dlpfc_151673	reconstruction	spavae	cell_geometry	0.4182080566032045	0.0	Visium
+visium_human_dlpfc_151673_spillover20	spillover	spavae	mcv_poisson	0.8065168830207158	0.0	Visium
+visium_human_dlpfc_151673_spillover20	spillover	spavae	mcv_knn15	0.7436524574650181	0.0	Visium
+visium_human_dlpfc_151673_spillover20	spillover	spavae	spatial_contrast	0.8389201154128563	1.0	Visium
+visium_human_dlpfc_151673_spillover20	spillover	spavae	within_type_contrast	0.8447381334613216	1.0	Visium
+visium_human_dlpfc_151673_spillover20	spillover	spavae	marker_leakage	0.4480683988743263	1.0	Visium
+visium_human_dlpfc_151673_spillover20	spillover	spavae	own_marker_retention	0.46403975132526515	-1.0	Visium
+visium_human_dlpfc_151673_spillover20	spillover	spavae	cell_geometry	0.4275070442708625	0.0	Visium
+visium_human_dlpfc_151674	reconstruction	spavae	mcv_poisson	0.7983530295697768	0.0	Visium
+visium_human_dlpfc_151674	reconstruction	spavae	mcv_knn15	0.6871456888443086	0.0	Visium
+visium_human_dlpfc_151674	reconstruction	spavae	spatial_contrast	0.6286891054031943	1.0	Visium
+visium_human_dlpfc_151674	reconstruction	spavae	within_type_contrast	0.6336809308769744	1.0	Visium
+visium_human_dlpfc_151674	reconstruction	spavae	marker_leakage	0.5002881971549118	1.0	Visium
+visium_human_dlpfc_151674	reconstruction	spavae	own_marker_retention	0.16793632252594076	-1.0	Visium
+visium_human_dlpfc_151674	reconstruction	spavae	cell_geometry	0.08310410217033704	0.0	Visium
+visium_human_dlpfc_151674_spillover20	spillover	spavae	mcv_poisson	0.797690291961778	0.0	Visium
+visium_human_dlpfc_151674_spillover20	spillover	spavae	mcv_knn15	0.6838224021537057	0.0	Visium
+visium_human_dlpfc_151674_spillover20	spillover	spavae	spatial_contrast	0.5998845344443249	1.0	Visium
+visium_human_dlpfc_151674_spillover20	spillover	spavae	within_type_contrast	0.6141619852119804	1.0	Visium
+visium_human_dlpfc_151674_spillover20	spillover	spavae	marker_leakage	0.42648549415068193	1.0	Visium
+visium_human_dlpfc_151674_spillover20	spillover	spavae	own_marker_retention	0.16200939982327234	-1.0	Visium
+visium_human_dlpfc_151674_spillover20	spillover	spavae	cell_geometry	0.04653197085898325	0.0	Visium
+visium_human_dlpfc_151675	reconstruction	spavae	mcv_poisson	0.8007027787222166	0.0	Visium
+visium_human_dlpfc_151675	reconstruction	spavae	mcv_knn15	0.7235124524626245	0.0	Visium
+visium_human_dlpfc_151675	reconstruction	spavae	spatial_contrast	0.6047660004696007	1.0	Visium
+visium_human_dlpfc_151675	reconstruction	spavae	within_type_contrast	0.588336941463552	1.0	Visium
+visium_human_dlpfc_151675	reconstruction	spavae	marker_leakage	0.5627669097525683	1.0	Visium
+visium_human_dlpfc_151675	reconstruction	spavae	own_marker_retention	0.6196909739501448	-1.0	Visium
+visium_human_dlpfc_151675	reconstruction	spavae	cell_geometry	0.11871805524942752	0.0	Visium
+visium_human_dlpfc_151675_spillover20	spillover	spavae	mcv_poisson	0.8023969052166908	0.0	Visium
+visium_human_dlpfc_151675_spillover20	spillover	spavae	mcv_knn15	0.7314211624672259	0.0	Visium
+visium_human_dlpfc_151675_spillover20	spillover	spavae	spatial_contrast	0.6436011850746994	1.0	Visium
+visium_human_dlpfc_151675_spillover20	spillover	spavae	within_type_contrast	0.6300321822623054	1.0	Visium
+visium_human_dlpfc_151675_spillover20	spillover	spavae	marker_leakage	0.5469197172524883	1.0	Visium
+visium_human_dlpfc_151675_spillover20	spillover	spavae	own_marker_retention	0.6247650053705507	-1.0	Visium
+visium_human_dlpfc_151675_spillover20	spillover	spavae	cell_geometry	0.1253893794839564	0.0	Visium
+visium_human_dlpfc_151676	reconstruction	spavae	mcv_poisson	0.8026330634628442	0.0	Visium
+visium_human_dlpfc_151676	reconstruction	spavae	mcv_knn15	0.7263524119092977	0.0	Visium
+visium_human_dlpfc_151676	reconstruction	spavae	spatial_contrast	0.7356157308275508	1.0	Visium
+visium_human_dlpfc_151676	reconstruction	spavae	within_type_contrast	0.7431129812036441	1.0	Visium
+visium_human_dlpfc_151676	reconstruction	spavae	marker_leakage	0.5708335454388669	-1.0	Visium
+visium_human_dlpfc_151676	reconstruction	spavae	own_marker_retention	0.6025283421400545	-1.0	Visium
+visium_human_dlpfc_151676	reconstruction	spavae	cell_geometry	0.14007674944052356	0.0	Visium
+visium_human_dlpfc_151676_spillover20	spillover	spavae	mcv_poisson	0.8048971712435548	0.0	Visium
+visium_human_dlpfc_151676_spillover20	spillover	spavae	mcv_knn15	0.7290900262371016	0.0	Visium
+visium_human_dlpfc_151676_spillover20	spillover	spavae	spatial_contrast	0.7414079801137753	1.0	Visium
+visium_human_dlpfc_151676_spillover20	spillover	spavae	within_type_contrast	0.7476750293322775	1.0	Visium
+visium_human_dlpfc_151676_spillover20	spillover	spavae	marker_leakage	0.5488668521170119	-1.0	Visium
+visium_human_dlpfc_151676_spillover20	spillover	spavae	own_marker_retention	0.5716928361211425	-1.0	Visium
+visium_human_dlpfc_151676_spillover20	spillover	spavae	cell_geometry	0.15494668252846244	0.0	Visium
+visium_human_glioblastoma	reconstruction	spavae	mcv_poisson	0.7838353259914896	0.0	Visium
+visium_human_glioblastoma	reconstruction	spavae	mcv_knn15	0.6544006068986605	0.0	Visium
+visium_human_glioblastoma	reconstruction	spavae	spatial_contrast	0.8437459265826968	1.0	Visium
+visium_human_glioblastoma	reconstruction	spavae	within_type_contrast	0.8476356678107412	1.0	Visium
+visium_human_glioblastoma	reconstruction	spavae	marker_leakage	0.4915856847931999	1.0	Visium
+visium_human_glioblastoma	reconstruction	spavae	own_marker_retention	0.3959556369423971	1.0	Visium
+visium_human_glioblastoma	reconstruction	spavae	cell_geometry	0.4914750726202386	0.0	Visium
+visium_human_glioblastoma_spillover20	spillover	spavae	mcv_poisson	0.7833758943916944	0.0	Visium
+visium_human_glioblastoma_spillover20	spillover	spavae	mcv_knn15	0.6514156499002093	0.0	Visium
+visium_human_glioblastoma_spillover20	spillover	spavae	spatial_contrast	0.8677848751553617	1.0	Visium
+visium_human_glioblastoma_spillover20	spillover	spavae	within_type_contrast	0.8725925677256061	1.0	Visium
+visium_human_glioblastoma_spillover20	spillover	spavae	marker_leakage	0.49138005906337934	1.0	Visium
+visium_human_glioblastoma_spillover20	spillover	spavae	own_marker_retention	0.47970917817686665	-1.0	Visium
+visium_human_glioblastoma_spillover20	spillover	spavae	cell_geometry	0.48782828400658307	0.0	Visium
+visium_human_ovarian_cancer	reconstruction	spavae	mcv_poisson	0.7976191829651929	0.0	Visium
+visium_human_ovarian_cancer	reconstruction	spavae	mcv_knn15	0.6837697498242008	0.0	Visium
+visium_human_ovarian_cancer	reconstruction	spavae	spatial_contrast	0.857523952388372	1.0	Visium
+visium_human_ovarian_cancer	reconstruction	spavae	within_type_contrast	0.8180334833376961	1.0	Visium
+visium_human_ovarian_cancer	reconstruction	spavae	marker_leakage	0.43651050644391814	1.0	Visium
+visium_human_ovarian_cancer	reconstruction	spavae	own_marker_retention	0.0	1.0	Visium
+visium_human_ovarian_cancer	reconstruction	spavae	cell_geometry	0.3729061761379851	0.0	Visium
+visium_human_ovarian_cancer_spillover20	spillover	spavae	mcv_poisson	0.7987819930955136	0.0	Visium
+visium_human_ovarian_cancer_spillover20	spillover	spavae	mcv_knn15	0.681212591188862	0.0	Visium
+visium_human_ovarian_cancer_spillover20	spillover	spavae	spatial_contrast	0.9138011480949346	1.0	Visium
+visium_human_ovarian_cancer_spillover20	spillover	spavae	within_type_contrast	0.8692182840807938	1.0	Visium
+visium_human_ovarian_cancer_spillover20	spillover	spavae	marker_leakage	0.4284692589947813	1.0	Visium
+visium_human_ovarian_cancer_spillover20	spillover	spavae	own_marker_retention	0.04454705521504099	1.0	Visium
+visium_human_ovarian_cancer_spillover20	spillover	spavae	cell_geometry	0.3293881499899213	0.0	Visium
+visium_human_prostate_acinar_carcinoma	reconstruction	spavae	mcv_poisson	0.7753169674263738	0.0	Visium
+visium_human_prostate_acinar_carcinoma	reconstruction	spavae	mcv_knn15	0.5837759799357795	0.0	Visium
+visium_human_prostate_acinar_carcinoma	reconstruction	spavae	spatial_contrast	0.7186289362965907	1.0	Visium
+visium_human_prostate_acinar_carcinoma	reconstruction	spavae	within_type_contrast	0.665664175069794	1.0	Visium
+visium_human_prostate_acinar_carcinoma	reconstruction	spavae	marker_leakage	0.40345564871625905	1.0	Visium
+visium_human_prostate_acinar_carcinoma	reconstruction	spavae	own_marker_retention	0.31598652585253095	-1.0	Visium
+visium_human_prostate_acinar_carcinoma	reconstruction	spavae	cell_geometry	0.3356483366570207	0.0	Visium
+visium_human_prostate_acinar_carcinoma_spillover20	spillover	spavae	mcv_poisson	0.7744272758341676	0.0	Visium
+visium_human_prostate_acinar_carcinoma_spillover20	spillover	spavae	mcv_knn15	0.579077794316873	0.0	Visium
+visium_human_prostate_acinar_carcinoma_spillover20	spillover	spavae	spatial_contrast	0.6830485165754667	1.0	Visium
+visium_human_prostate_acinar_carcinoma_spillover20	spillover	spavae	within_type_contrast	0.6165845275155235	1.0	Visium
+visium_human_prostate_acinar_carcinoma_spillover20	spillover	spavae	marker_leakage	0.38420011293234957	1.0	Visium
+visium_human_prostate_acinar_carcinoma_spillover20	spillover	spavae	own_marker_retention	0.3033747820410597	-1.0	Visium
+visium_human_prostate_acinar_carcinoma_spillover20	spillover	spavae	cell_geometry	0.28589867017952564	0.0	Visium
+visium_human_prostate_adenocarcinoma	reconstruction	spavae	mcv_poisson	0.8030511022205252	0.0	Visium
+visium_human_prostate_adenocarcinoma	reconstruction	spavae	mcv_knn15	0.6367884464134099	0.0	Visium
+visium_human_prostate_adenocarcinoma	reconstruction	spavae	spatial_contrast	0.9694571102525248	1.0	Visium
+visium_human_prostate_adenocarcinoma	reconstruction	spavae	within_type_contrast	0.9471133852253156	1.0	Visium
+visium_human_prostate_adenocarcinoma	reconstruction	spavae	marker_leakage	0.5391814878130721	1.0	Visium
+visium_human_prostate_adenocarcinoma	reconstruction	spavae	own_marker_retention	0.30509227870567684	-1.0	Visium
+visium_human_prostate_adenocarcinoma	reconstruction	spavae	cell_geometry	0.3865602637377484	0.0	Visium
+visium_human_prostate_adenocarcinoma_spillover20	spillover	spavae	mcv_poisson	0.8027254799585278	0.0	Visium
+visium_human_prostate_adenocarcinoma_spillover20	spillover	spavae	mcv_knn15	0.6351671536761405	0.0	Visium
+visium_human_prostate_adenocarcinoma_spillover20	spillover	spavae	spatial_contrast	0.9713457242042353	1.0	Visium
+visium_human_prostate_adenocarcinoma_spillover20	spillover	spavae	within_type_contrast	0.9266371384464686	1.0	Visium
+visium_human_prostate_adenocarcinoma_spillover20	spillover	spavae	marker_leakage	0.5465629626964201	1.0	Visium
+visium_human_prostate_adenocarcinoma_spillover20	spillover	spavae	own_marker_retention	0.29092787810626314	-1.0	Visium
+visium_human_prostate_adenocarcinoma_spillover20	spillover	spavae	cell_geometry	0.35849432200828013	0.0	Visium
+visium_mouse_brain_coronal_ff	reconstruction	spavae	mcv_poisson	0.7918567593639878	0.0	Visium
+visium_mouse_brain_coronal_ff	reconstruction	spavae	mcv_knn15	0.6450962886676022	0.0	Visium
+visium_mouse_brain_coronal_ff	reconstruction	spavae	spatial_contrast	0.8391221017873158	1.0	Visium
+visium_mouse_brain_coronal_ff	reconstruction	spavae	within_type_contrast	0.7729601170500318	1.0	Visium
+visium_mouse_brain_coronal_ff	reconstruction	spavae	marker_leakage	0.6472671509954533	1.0	Visium
+visium_mouse_brain_coronal_ff	reconstruction	spavae	own_marker_retention	0.4573306008848872	1.0	Visium
+visium_mouse_brain_coronal_ff	reconstruction	spavae	cell_geometry	0.4424451967143019	0.0	Visium
+visium_mouse_brain_coronal_ff_spillover20	spillover	spavae	mcv_poisson	0.7922712766162737	0.0	Visium
+visium_mouse_brain_coronal_ff_spillover20	spillover	spavae	mcv_knn15	0.6459100957201354	0.0	Visium
+visium_mouse_brain_coronal_ff_spillover20	spillover	spavae	spatial_contrast	0.8741327753920562	1.0	Visium
+visium_mouse_brain_coronal_ff_spillover20	spillover	spavae	within_type_contrast	0.7708981070112468	1.0	Visium
+visium_mouse_brain_coronal_ff_spillover20	spillover	spavae	marker_leakage	0.4999944986555403	1.0	Visium
+visium_mouse_brain_coronal_ff_spillover20	spillover	spavae	own_marker_retention	0.47000156050483954	1.0	Visium
+visium_mouse_brain_coronal_ff_spillover20	spillover	spavae	cell_geometry	0.44954854552307844	0.0	Visium
+visium_mouse_brain_sagittal_posterior	reconstruction	spavae	mcv_poisson	0.7840733369557049	0.0	Visium
+visium_mouse_brain_sagittal_posterior	reconstruction	spavae	mcv_knn15	0.6270267816884555	0.0	Visium
+visium_mouse_brain_sagittal_posterior	reconstruction	spavae	spatial_contrast	0.8550765011319517	1.0	Visium
+visium_mouse_brain_sagittal_posterior	reconstruction	spavae	within_type_contrast	0.7853897190710315	1.0	Visium
+visium_mouse_brain_sagittal_posterior	reconstruction	spavae	marker_leakage	0.484550359378472	-1.0	Visium
+visium_mouse_brain_sagittal_posterior	reconstruction	spavae	own_marker_retention	0.4872707620805867	-1.0	Visium
+visium_mouse_brain_sagittal_posterior	reconstruction	spavae	cell_geometry	0.42471849992454314	0.0	Visium
+visium_mouse_brain_sagittal_posterior_spillover20	spillover	spavae	mcv_poisson	0.7845625128892805	0.0	Visium
+visium_mouse_brain_sagittal_posterior_spillover20	spillover	spavae	mcv_knn15	0.6300419010269451	0.0	Visium
+visium_mouse_brain_sagittal_posterior_spillover20	spillover	spavae	spatial_contrast	0.9071427159246049	1.0	Visium
+visium_mouse_brain_sagittal_posterior_spillover20	spillover	spavae	within_type_contrast	0.8118293793015887	1.0	Visium
+visium_mouse_brain_sagittal_posterior_spillover20	spillover	spavae	marker_leakage	0.4765750123406515	1.0	Visium
+visium_mouse_brain_sagittal_posterior_spillover20	spillover	spavae	own_marker_retention	0.46816066169103554	-1.0	Visium
+visium_mouse_brain_sagittal_posterior_spillover20	spillover	spavae	cell_geometry	0.41487809197452175	0.0	Visium
+visiumhd_mouse_lung_metastasis_spac_seq_m001	reconstruction	spavae	mcv_poisson	0.8174034871144342	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001	reconstruction	spavae	mcv_knn15	0.7433563447286986	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001	reconstruction	spavae	spatial_contrast	0.8706714925845674	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001	reconstruction	spavae	within_type_contrast	0.884162321404788	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001	reconstruction	spavae	marker_leakage	0.5358569761768142	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001	reconstruction	spavae	own_marker_retention	0.42537879366614656	-1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001	reconstruction	spavae	cell_geometry	0.503795328065227	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20	spillover	spavae	mcv_poisson	0.8183563824029559	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20	spillover	spavae	mcv_knn15	0.7428429986834384	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20	spillover	spavae	spatial_contrast	0.8085030213197661	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20	spillover	spavae	within_type_contrast	0.8734430017808064	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20	spillover	spavae	marker_leakage	0.5281500399853449	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20	spillover	spavae	own_marker_retention	0.42556765419127246	-1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m001_spillover20	spillover	spavae	cell_geometry	0.5424455880474772	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002	reconstruction	spavae	mcv_poisson	0.8080810342491487	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002	reconstruction	spavae	mcv_knn15	0.7676314916552884	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002	reconstruction	spavae	spatial_contrast	0.9094977680938038	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002	reconstruction	spavae	within_type_contrast	0.9260508498598392	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002	reconstruction	spavae	marker_leakage	0.46934527013534505	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002	reconstruction	spavae	own_marker_retention	0.4811562976226431	-1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002	reconstruction	spavae	cell_geometry	0.37491061394903497	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20	spillover	spavae	mcv_poisson	0.8098346438420254	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20	spillover	spavae	mcv_knn15	0.7656151158134268	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20	spillover	spavae	spatial_contrast	0.9165774360500506	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20	spillover	spavae	within_type_contrast	0.9438020281820833	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20	spillover	spavae	marker_leakage	0.5172047963840605	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20	spillover	spavae	own_marker_retention	0.48700637387188456	-1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m002_spillover20	spillover	spavae	cell_geometry	0.3059231093995617	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003	reconstruction	spavae	mcv_poisson	0.8191025926744837	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003	reconstruction	spavae	mcv_knn15	0.6582058783305433	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003	reconstruction	spavae	spatial_contrast	0.8803204766914566	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003	reconstruction	spavae	within_type_contrast	0.900968372565178	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003	reconstruction	spavae	marker_leakage	0.450669009621791	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003	reconstruction	spavae	own_marker_retention	0.4964917645176142	-1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003	reconstruction	spavae	cell_geometry	0.526639363964298	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20	spillover	spavae	mcv_poisson	0.8205543739642429	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20	spillover	spavae	mcv_knn15	0.6550849586731728	0.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20	spillover	spavae	spatial_contrast	0.8974070703398606	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20	spillover	spavae	within_type_contrast	0.9033106731178682	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20	spillover	spavae	marker_leakage	0.4578308838364228	1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20	spillover	spavae	own_marker_retention	0.4949973312867313	-1.0	Visium HD
+visiumhd_mouse_lung_metastasis_spac_seq_m003_spillover20	spillover	spavae	cell_geometry	0.5288352907868217	0.0	Visium HD
+whole_brain_atlas_test	reconstruction	spavae	mcv_poisson	0.676042413333895	0.0	MERFISH
+whole_brain_atlas_test	reconstruction	spavae	mcv_knn15	0.4972772179446326	0.0	MERFISH
+whole_brain_atlas_test	reconstruction	spavae	spatial_contrast	0.49617443829490643	-1.0	MERFISH
+whole_brain_atlas_test	reconstruction	spavae	within_type_contrast	0.6528696787236296	1.0	MERFISH
+whole_brain_atlas_test	reconstruction	spavae	marker_leakage	0.3306347640432219	1.0	MERFISH
+whole_brain_atlas_test	reconstruction	spavae	own_marker_retention	0.4184410419639778	-1.0	MERFISH
+whole_brain_atlas_test	reconstruction	spavae	cell_geometry	0.3469424553920994	0.0	MERFISH
+whole_brain_atlas_test_spillover20	spillover	spavae	mcv_poisson	0.6740052614029493	0.0	MERFISH
+whole_brain_atlas_test_spillover20	spillover	spavae	mcv_knn15	0.5046360788654347	0.0	MERFISH
+whole_brain_atlas_test_spillover20	spillover	spavae	spatial_contrast	0.4679671290676445	-1.0	MERFISH
+whole_brain_atlas_test_spillover20	spillover	spavae	within_type_contrast	0.8522970770666018	1.0	MERFISH
+whole_brain_atlas_test_spillover20	spillover	spavae	marker_leakage	0.28251008213016415	1.0	MERFISH
+whole_brain_atlas_test_spillover20	spillover	spavae	own_marker_retention	0.3624745113159483	-1.0	MERFISH
+whole_brain_atlas_test_spillover20	spillover	spavae	cell_geometry	0.23468751203200455	0.0	MERFISH
+xenium_human_breast_cancer	reconstruction	spavae	mcv_poisson	0.7292123685895535	0.0	Xenium
+xenium_human_breast_cancer	reconstruction	spavae	mcv_knn15	0.6377502721262195	0.0	Xenium
+xenium_human_breast_cancer	reconstruction	spavae	spatial_contrast	0.8499572393860614	-1.0	Xenium
+xenium_human_breast_cancer	reconstruction	spavae	within_type_contrast	0.6598941001339392	1.0	Xenium
+xenium_human_breast_cancer	reconstruction	spavae	marker_leakage	0.34755729180286543	1.0	Xenium
+xenium_human_breast_cancer	reconstruction	spavae	own_marker_retention	0.2676748203253527	-1.0	Xenium
+xenium_human_breast_cancer	reconstruction	spavae	cell_geometry	0.3305443202347095	0.0	Xenium
+xenium_human_breast_cancer_spillover20	spillover	spavae	mcv_poisson	0.7264736279050449	0.0	Xenium
+xenium_human_breast_cancer_spillover20	spillover	spavae	mcv_knn15	0.6340537257314734	0.0	Xenium
+xenium_human_breast_cancer_spillover20	spillover	spavae	spatial_contrast	0.904898816702215	-1.0	Xenium
+xenium_human_breast_cancer_spillover20	spillover	spavae	within_type_contrast	0.5178157227974333	1.0	Xenium
+xenium_human_breast_cancer_spillover20	spillover	spavae	marker_leakage	0.3349865889704596	1.0	Xenium
+xenium_human_breast_cancer_spillover20	spillover	spavae	own_marker_retention	0.27865598599498714	-1.0	Xenium
+xenium_human_breast_cancer_spillover20	spillover	spavae	cell_geometry	0.34347388545042695	0.0	Xenium
+xenium_human_kidney	reconstruction	spavae	mcv_poisson	0.6682447206984272	0.0	Xenium
+xenium_human_kidney	reconstruction	spavae	mcv_knn15	0.595096819511346	0.0	Xenium
+xenium_human_kidney	reconstruction	spavae	spatial_contrast	0.8566541614072369	-1.0	Xenium
+xenium_human_kidney	reconstruction	spavae	within_type_contrast	0.7180408911172566	1.0	Xenium
+xenium_human_kidney	reconstruction	spavae	marker_leakage	0.3858004686857931	1.0	Xenium
+xenium_human_kidney	reconstruction	spavae	own_marker_retention	0.2197594030964321	-1.0	Xenium
+xenium_human_kidney	reconstruction	spavae	cell_geometry	0.2673272699041677	0.0	Xenium
+xenium_human_kidney_spillover20	spillover	spavae	mcv_poisson	0.6832335753710402	0.0	Xenium
+xenium_human_kidney_spillover20	spillover	spavae	mcv_knn15	0.6036661139019674	0.0	Xenium
+xenium_human_kidney_spillover20	spillover	spavae	spatial_contrast	0.769767852653414	-1.0	Xenium
+xenium_human_kidney_spillover20	spillover	spavae	within_type_contrast	0.8604825758463225	1.0	Xenium
+xenium_human_kidney_spillover20	spillover	spavae	marker_leakage	0.37920488363696764	1.0	Xenium
+xenium_human_kidney_spillover20	spillover	spavae	own_marker_retention	0.20930863504754377	-1.0	Xenium
+xenium_human_kidney_spillover20	spillover	spavae	cell_geometry	0.28704758329083396	0.0	Xenium
+xenium_human_lung_cancer	reconstruction	spavae	mcv_poisson	0.773802939814286	0.0	Xenium
+xenium_human_lung_cancer	reconstruction	spavae	mcv_knn15	0.7148516329019502	0.0	Xenium
+xenium_human_lung_cancer	reconstruction	spavae	spatial_contrast	0.9690499850531946	-1.0	Xenium
+xenium_human_lung_cancer	reconstruction	spavae	within_type_contrast	0.9040153016044332	1.0	Xenium
+xenium_human_lung_cancer	reconstruction	spavae	marker_leakage	0.48262026778082584	1.0	Xenium
+xenium_human_lung_cancer	reconstruction	spavae	own_marker_retention	0.5542697158191053	-1.0	Xenium
+xenium_human_lung_cancer	reconstruction	spavae	cell_geometry	0.3585132682579172	0.0	Xenium
+xenium_human_lung_cancer_spillover20	spillover	spavae	mcv_poisson	0.7726915715230083	0.0	Xenium
+xenium_human_lung_cancer_spillover20	spillover	spavae	mcv_knn15	0.713925511976678	0.0	Xenium
+xenium_human_lung_cancer_spillover20	spillover	spavae	spatial_contrast	0.9356813057878361	-1.0	Xenium
+xenium_human_lung_cancer_spillover20	spillover	spavae	within_type_contrast	0.8782131676216717	1.0	Xenium
+xenium_human_lung_cancer_spillover20	spillover	spavae	marker_leakage	0.48240439700431004	1.0	Xenium
+xenium_human_lung_cancer_spillover20	spillover	spavae	own_marker_retention	0.43540256482240713	-1.0	Xenium
+xenium_human_lung_cancer_spillover20	spillover	spavae	cell_geometry	0.3235017269684781	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd069	reconstruction	spavae	mcv_poisson	0.7558785537884143	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd069	reconstruction	spavae	mcv_knn15	0.6642605541616435	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd069	reconstruction	spavae	spatial_contrast	0.7082338332209486	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069	reconstruction	spavae	within_type_contrast	0.9348944680595475	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069	reconstruction	spavae	marker_leakage	0.39410448999228864	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069	reconstruction	spavae	own_marker_retention	0.30199379447724006	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069	reconstruction	spavae	cell_geometry	0.24439769477816037	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd069_spillover20	spillover	spavae	mcv_poisson	0.7589402531448032	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd069_spillover20	spillover	spavae	mcv_knn15	0.6608779321401894	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd069_spillover20	spillover	spavae	spatial_contrast	0.7394013025196722	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069_spillover20	spillover	spavae	within_type_contrast	0.9251001597813212	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069_spillover20	spillover	spavae	marker_leakage	0.4041096667551981	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069_spillover20	spillover	spavae	own_marker_retention	0.2762928373928222	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd069_spillover20	spillover	spavae	cell_geometry	0.21392367720111782	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd095	reconstruction	spavae	mcv_poisson	0.7556534467778266	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd095	reconstruction	spavae	mcv_knn15	0.6715968924677884	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd095	reconstruction	spavae	spatial_contrast	0.845736662271501	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095	reconstruction	spavae	within_type_contrast	0.7788141351540625	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095	reconstruction	spavae	marker_leakage	0.3627458052215027	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095	reconstruction	spavae	own_marker_retention	0.19990448385445614	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095	reconstruction	spavae	cell_geometry	0.32542833801605575	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd095_spillover20	spillover	spavae	mcv_poisson	0.7613938705753891	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd095_spillover20	spillover	spavae	mcv_knn15	0.6695593541766858	0.0	Xenium
+xenium_human_lung_fibrosis_vuhd095_spillover20	spillover	spavae	spatial_contrast	0.8552830477057375	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095_spillover20	spillover	spavae	within_type_contrast	0.8024996826722587	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095_spillover20	spillover	spavae	marker_leakage	0.359330634551582	1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095_spillover20	spillover	spavae	own_marker_retention	0.1623054474341769	-1.0	Xenium
+xenium_human_lung_fibrosis_vuhd095_spillover20	spillover	spavae	cell_geometry	0.31529114767121513	0.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma	reconstruction	spavae	mcv_poisson	0.7259603217277382	0.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma	reconstruction	spavae	mcv_knn15	0.6026616843674202	0.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma	reconstruction	spavae	spatial_contrast	0.8511701530446828	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma	reconstruction	spavae	within_type_contrast	0.7248663803616682	1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma	reconstruction	spavae	marker_leakage	0.420065309229137	1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma	reconstruction	spavae	own_marker_retention	0.3952847514059918	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma	reconstruction	spavae	cell_geometry	0.3779092157123867	0.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma_spillover20	spillover	spavae	mcv_poisson	0.7286376073588572	0.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma_spillover20	spillover	spavae	mcv_knn15	0.6031043502239397	0.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma_spillover20	spillover	spavae	spatial_contrast	0.8232007809475682	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma_spillover20	spillover	spavae	within_type_contrast	0.6981026528952841	1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma_spillover20	spillover	spavae	marker_leakage	0.42981410535359227	1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma_spillover20	spillover	spavae	own_marker_retention	0.37957330007345524	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild102ma_spillover20	spillover	spavae	cell_geometry	0.3802784082106595	0.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma	reconstruction	spavae	mcv_poisson	0.7395164247682166	0.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma	reconstruction	spavae	mcv_knn15	0.6100462949920742	0.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma	reconstruction	spavae	spatial_contrast	0.7446616743931316	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma	reconstruction	spavae	within_type_contrast	0.9269844784749889	1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma	reconstruction	spavae	marker_leakage	0.3566707573802764	1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma	reconstruction	spavae	own_marker_retention	0.217837748155906	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma	reconstruction	spavae	cell_geometry	0.15067234580848154	0.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma_spillover20	spillover	spavae	mcv_poisson	0.7404703512512478	0.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma_spillover20	spillover	spavae	mcv_knn15	0.6164016504782057	0.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma_spillover20	spillover	spavae	spatial_contrast	0.7878456548097366	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma_spillover20	spillover	spavae	within_type_contrast	0.9063666073653859	1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma_spillover20	spillover	spavae	marker_leakage	0.35997661743101084	1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma_spillover20	spillover	spavae	own_marker_retention	0.2181891319874366	-1.0	Xenium
+xenium_human_lung_fibrosis_vuild91ma_spillover20	spillover	spavae	cell_geometry	0.17788866811911014	0.0	Xenium
+xenium_human_renal_cancer_tumor1_region4	reconstruction	spavae	mcv_poisson	0.75976729369856	0.0	Xenium
+xenium_human_renal_cancer_tumor1_region4	reconstruction	spavae	mcv_knn15	0.6775778721535547	0.0	Xenium
+xenium_human_renal_cancer_tumor1_region4	reconstruction	spavae	spatial_contrast	0.9981882469294124	1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4	reconstruction	spavae	within_type_contrast	0.7133003362365677	1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4	reconstruction	spavae	marker_leakage	0.3943165268791071	1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4	reconstruction	spavae	own_marker_retention	0.18910042641123465	-1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4	reconstruction	spavae	cell_geometry	0.35443025279373463	0.0	Xenium
+xenium_human_renal_cancer_tumor1_region4_spillover20	spillover	spavae	mcv_poisson	0.7582062892240524	0.0	Xenium
+xenium_human_renal_cancer_tumor1_region4_spillover20	spillover	spavae	mcv_knn15	0.6751831712715014	0.0	Xenium
+xenium_human_renal_cancer_tumor1_region4_spillover20	spillover	spavae	spatial_contrast	0.9949113205605938	1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4_spillover20	spillover	spavae	within_type_contrast	0.7277717895889464	1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4_spillover20	spillover	spavae	marker_leakage	0.4047854205199086	1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4_spillover20	spillover	spavae	own_marker_retention	0.18101216655374447	-1.0	Xenium
+xenium_human_renal_cancer_tumor1_region4_spillover20	spillover	spavae	cell_geometry	0.3742758170828647	0.0	Xenium
+xenium_human_renal_cancer_tumor2_region4	reconstruction	spavae	mcv_poisson	0.7512874569067314	0.0	Xenium
+xenium_human_renal_cancer_tumor2_region4	reconstruction	spavae	mcv_knn15	0.667052830415567	0.0	Xenium
+xenium_human_renal_cancer_tumor2_region4	reconstruction	spavae	spatial_contrast	0.8423921818376581	-1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4	reconstruction	spavae	within_type_contrast	0.8747857954184841	1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4	reconstruction	spavae	marker_leakage	0.49788446275158854	1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4	reconstruction	spavae	own_marker_retention	0.23721230873804466	-1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4	reconstruction	spavae	cell_geometry	0.2965866537092469	0.0	Xenium
+xenium_human_renal_cancer_tumor2_region4_spillover20	spillover	spavae	mcv_poisson	0.7531247392343468	0.0	Xenium
+xenium_human_renal_cancer_tumor2_region4_spillover20	spillover	spavae	mcv_knn15	0.6638651257268862	0.0	Xenium
+xenium_human_renal_cancer_tumor2_region4_spillover20	spillover	spavae	spatial_contrast	0.869615502806437	-1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4_spillover20	spillover	spavae	within_type_contrast	0.8037708252097033	1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4_spillover20	spillover	spavae	marker_leakage	0.42811889215259896	1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4_spillover20	spillover	spavae	own_marker_retention	0.15557540593109748	-1.0	Xenium
+xenium_human_renal_cancer_tumor2_region4_spillover20	spillover	spavae	cell_geometry	0.3191366489768032	0.0	Xenium
+xenium_human_renal_cancer_tumor3_region1	reconstruction	spavae	mcv_poisson	0.740641712127563	0.0	Xenium
+xenium_human_renal_cancer_tumor3_region1	reconstruction	spavae	mcv_knn15	0.6610064182688518	0.0	Xenium
+xenium_human_renal_cancer_tumor3_region1	reconstruction	spavae	spatial_contrast	0.9252470406562235	-1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1	reconstruction	spavae	within_type_contrast	0.8046169305227351	1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1	reconstruction	spavae	marker_leakage	0.40272217735005916	1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1	reconstruction	spavae	own_marker_retention	0.4309420403826053	-1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1	reconstruction	spavae	cell_geometry	0.31934080958106736	0.0	Xenium
+xenium_human_renal_cancer_tumor3_region1_spillover20	spillover	spavae	mcv_poisson	0.7376200675946966	0.0	Xenium
+xenium_human_renal_cancer_tumor3_region1_spillover20	spillover	spavae	mcv_knn15	0.6583389522566201	0.0	Xenium
+xenium_human_renal_cancer_tumor3_region1_spillover20	spillover	spavae	spatial_contrast	0.9227878321960119	-1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1_spillover20	spillover	spavae	within_type_contrast	0.7691462813557425	1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1_spillover20	spillover	spavae	marker_leakage	0.368250416803376	1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1_spillover20	spillover	spavae	own_marker_retention	0.41366590939636505	-1.0	Xenium
+xenium_human_renal_cancer_tumor3_region1_spillover20	spillover	spavae	cell_geometry	0.3182677161656778	0.0	Xenium
+xenium_human_renal_cancer_tumor4_region1	reconstruction	spavae	mcv_poisson	0.7394578394144156	0.0	Xenium
+xenium_human_renal_cancer_tumor4_region1	reconstruction	spavae	mcv_knn15	0.632389464602213	0.0	Xenium
+xenium_human_renal_cancer_tumor4_region1	reconstruction	spavae	spatial_contrast	0.9937238943547243	-1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1	reconstruction	spavae	within_type_contrast	0.6674185508089503	1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1	reconstruction	spavae	marker_leakage	0.41852915515180045	1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1	reconstruction	spavae	own_marker_retention	0.31505807527345375	-1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1	reconstruction	spavae	cell_geometry	0.3770787460229454	0.0	Xenium
+xenium_human_renal_cancer_tumor4_region1_spillover20	spillover	spavae	mcv_poisson	0.7426649150615265	0.0	Xenium
+xenium_human_renal_cancer_tumor4_region1_spillover20	spillover	spavae	mcv_knn15	0.6319314881749066	0.0	Xenium
+xenium_human_renal_cancer_tumor4_region1_spillover20	spillover	spavae	spatial_contrast	0.9716286455892016	-1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1_spillover20	spillover	spavae	within_type_contrast	0.7268196207520125	1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1_spillover20	spillover	spavae	marker_leakage	0.41718971665960436	1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1_spillover20	spillover	spavae	own_marker_retention	0.3418947469390437	-1.0	Xenium
+xenium_human_renal_cancer_tumor4_region1_spillover20	spillover	spavae	cell_geometry	0.3791218334511909	0.0	Xenium
+xenium_mouse_brain_coronal	reconstruction	spavae	mcv_poisson	0.7420099999307026	0.0	Xenium
+xenium_mouse_brain_coronal	reconstruction	spavae	mcv_knn15	0.6541289009494133	0.0	Xenium
+xenium_mouse_brain_coronal	reconstruction	spavae	spatial_contrast	0.825055550174551	-1.0	Xenium
+xenium_mouse_brain_coronal	reconstruction	spavae	within_type_contrast	0.8065302662850139	1.0	Xenium
+xenium_mouse_brain_coronal	reconstruction	spavae	marker_leakage	0.43945171686608003	1.0	Xenium
+xenium_mouse_brain_coronal	reconstruction	spavae	own_marker_retention	0.265516342998005	1.0	Xenium
+xenium_mouse_brain_coronal	reconstruction	spavae	cell_geometry	0.3466435683876279	0.0	Xenium
+xenium_mouse_brain_coronal_spillover20	spillover	spavae	mcv_poisson	0.7395740977086529	0.0	Xenium
+xenium_mouse_brain_coronal_spillover20	spillover	spavae	mcv_knn15	0.6532278717722871	0.0	Xenium
+xenium_mouse_brain_coronal_spillover20	spillover	spavae	spatial_contrast	0.7935164661649338	-1.0	Xenium
+xenium_mouse_brain_coronal_spillover20	spillover	spavae	within_type_contrast	0.8642486018851397	1.0	Xenium
+xenium_mouse_brain_coronal_spillover20	spillover	spavae	marker_leakage	0.4416925603644847	1.0	Xenium
+xenium_mouse_brain_coronal_spillover20	spillover	spavae	own_marker_retention	0.3757241012866854	-1.0	Xenium
+xenium_mouse_brain_coronal_spillover20	spillover	spavae	cell_geometry	0.3879935440601714	0.0	Xenium
+xenium_mouse_brain_rep1	reconstruction	spavae	mcv_poisson	0.7300057834722343	0.0	Xenium
+xenium_mouse_brain_rep1	reconstruction	spavae	mcv_knn15	0.6136312020900874	0.0	Xenium
+xenium_mouse_brain_rep1	reconstruction	spavae	spatial_contrast	0.6990649953387514	-1.0	Xenium
+xenium_mouse_brain_rep1	reconstruction	spavae	within_type_contrast	0.9766572151107755	1.0	Xenium
+xenium_mouse_brain_rep1	reconstruction	spavae	marker_leakage	0.42712325120816597	1.0	Xenium
+xenium_mouse_brain_rep1	reconstruction	spavae	own_marker_retention	0.38071791244396236	-1.0	Xenium
+xenium_mouse_brain_rep1	reconstruction	spavae	cell_geometry	0.4142535240068373	0.0	Xenium
+xenium_mouse_brain_rep1_spillover20	spillover	spavae	mcv_poisson	0.7262968638965701	0.0	Xenium
+xenium_mouse_brain_rep1_spillover20	spillover	spavae	mcv_knn15	0.6073118138874359	0.0	Xenium
+xenium_mouse_brain_rep1_spillover20	spillover	spavae	spatial_contrast	0.7131445003306148	-1.0	Xenium
+xenium_mouse_brain_rep1_spillover20	spillover	spavae	within_type_contrast	0.9428862065398295	1.0	Xenium
+xenium_mouse_brain_rep1_spillover20	spillover	spavae	marker_leakage	0.41272135077524363	1.0	Xenium
+xenium_mouse_brain_rep1_spillover20	spillover	spavae	own_marker_retention	0.3697766451900257	-1.0	Xenium
+xenium_mouse_brain_rep1_spillover20	spillover	spavae	cell_geometry	0.41446592826331585	0.0	Xenium
+xenium_mouse_brain_rep2	reconstruction	spavae	mcv_poisson	0.718494493273655	0.0	Xenium
+xenium_mouse_brain_rep2	reconstruction	spavae	mcv_knn15	0.5554919148776926	0.0	Xenium
+xenium_mouse_brain_rep2	reconstruction	spavae	spatial_contrast	0.8790410143879049	-1.0	Xenium
+xenium_mouse_brain_rep2	reconstruction	spavae	within_type_contrast	0.5719757409319237	1.0	Xenium
+xenium_mouse_brain_rep2	reconstruction	spavae	marker_leakage	0.40227162959511	1.0	Xenium
+xenium_mouse_brain_rep2	reconstruction	spavae	own_marker_retention	0.22982115856978141	-1.0	Xenium
+xenium_mouse_brain_rep2	reconstruction	spavae	cell_geometry	0.24385407632729522	0.0	Xenium
+xenium_mouse_brain_rep2_spillover20	spillover	spavae	mcv_poisson	0.7184776137473358	0.0	Xenium
+xenium_mouse_brain_rep2_spillover20	spillover	spavae	mcv_knn15	0.5578963267886996	0.0	Xenium
+xenium_mouse_brain_rep2_spillover20	spillover	spavae	spatial_contrast	0.7878220444309171	-1.0	Xenium
+xenium_mouse_brain_rep2_spillover20	spillover	spavae	within_type_contrast	0.6221802049453944	1.0	Xenium
+xenium_mouse_brain_rep2_spillover20	spillover	spavae	marker_leakage	0.43331972079038467	1.0	Xenium
+xenium_mouse_brain_rep2_spillover20	spillover	spavae	own_marker_retention	0.22266497086998027	-1.0	Xenium
+xenium_mouse_brain_rep2_spillover20	spillover	spavae	cell_geometry	0.22715111732939697	0.0	Xenium
+xenium_mouse_brain_rep3	reconstruction	spavae	mcv_poisson	0.727531733641765	0.0	Xenium
+xenium_mouse_brain_rep3	reconstruction	spavae	mcv_knn15	0.6150054216639225	0.0	Xenium
+xenium_mouse_brain_rep3	reconstruction	spavae	spatial_contrast	0.8120241360016633	-1.0	Xenium
+xenium_mouse_brain_rep3	reconstruction	spavae	within_type_contrast	0.9865615363213971	-1.0	Xenium
+xenium_mouse_brain_rep3	reconstruction	spavae	marker_leakage	0.4972479946432944	1.0	Xenium
+xenium_mouse_brain_rep3	reconstruction	spavae	own_marker_retention	0.26707603817687786	-1.0	Xenium
+xenium_mouse_brain_rep3	reconstruction	spavae	cell_geometry	0.39343334052564494	0.0	Xenium
+xenium_mouse_brain_rep3_spillover20	spillover	spavae	mcv_poisson	0.7286888919832226	0.0	Xenium
+xenium_mouse_brain_rep3_spillover20	spillover	spavae	mcv_knn15	0.6125861440473122	0.0	Xenium
+xenium_mouse_brain_rep3_spillover20	spillover	spavae	spatial_contrast	0.85357070891151	-1.0	Xenium
+xenium_mouse_brain_rep3_spillover20	spillover	spavae	within_type_contrast	0.9968655103118578	-1.0	Xenium
+xenium_mouse_brain_rep3_spillover20	spillover	spavae	marker_leakage	0.5197841610921203	1.0	Xenium
+xenium_mouse_brain_rep3_spillover20	spillover	spavae	own_marker_retention	0.2614836232382032	-1.0	Xenium
+xenium_mouse_brain_rep3_spillover20	spillover	spavae	cell_geometry	0.4144127099335331	0.0	Xenium
+xenium_ovarian_cancer	reconstruction	spavae	mcv_poisson	0.8045635283580185	0.0	Xenium Prime 5K
+xenium_ovarian_cancer	reconstruction	spavae	mcv_knn15	0.7648777863086739	0.0	Xenium Prime 5K
+xenium_ovarian_cancer	reconstruction	spavae	spatial_contrast	0.9557667325201348	1.0	Xenium Prime 5K
+xenium_ovarian_cancer	reconstruction	spavae	within_type_contrast	0.8929428462339737	1.0	Xenium Prime 5K
+xenium_ovarian_cancer	reconstruction	spavae	cell_geometry	0.16896353352819354	0.0	Xenium Prime 5K
+xenium_ovarian_cancer_spillover20	spillover	spavae	mcv_poisson	0.8058786731182438	0.0	Xenium Prime 5K
+xenium_ovarian_cancer_spillover20	spillover	spavae	mcv_knn15	0.7650600900854886	0.0	Xenium Prime 5K
+xenium_ovarian_cancer_spillover20	spillover	spavae	spatial_contrast	0.9714059915066583	1.0	Xenium Prime 5K
+xenium_ovarian_cancer_spillover20	spillover	spavae	within_type_contrast	0.9211874503681625	1.0	Xenium Prime 5K
+xenium_ovarian_cancer_spillover20	spillover	spavae	cell_geometry	0.2536199849893515	0.0	Xenium Prime 5K

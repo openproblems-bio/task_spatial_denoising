@@ -157,6 +157,7 @@ dependencies:
   - name: methods/sanity
   - name: methods/stagate
   - name: methods/sparc
+  - name: methods/spavae
   - name: methods/decontx
   - name: methods/sedr
   - name: methods/spotclean

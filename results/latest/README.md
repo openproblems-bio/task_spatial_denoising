@@ -43,6 +43,22 @@ LaminDB datasets (`scripts/create_test_resources/crop_datasets.yaml`). Scored wi
   0.74, Atera 0.13 to 0.63. The change was made after seeing the Atera result; it follows from the
   model (Sanity's shares are fractions of the cell's mRNA), not from tuning on the scores. Sanity's
   runtime column is from the original runs (the change only affects the last step).
+- spaVAE (`src/methods/spavae`, from adf0d60, at its defaults: it has no entry in
+  `ci_paramsets.yaml`) was run on 18 December on all 200 datasets on a laptop (Apple M5 Pro, CPU
+  only, 3 threads per task). The cloud machine was gone, so the datasets were split again at the
+  board's settings (`process_dataset`, seed 123, `N_OBS_LIMIT=500`, 0% and 20% spillover) and the
+  controls rescored. The splits and the scoring ran in the amd64 `process_dataset` Docker image:
+  natively on arm64, equidistant neighbours on spot grids come out in a different order (spillover
+  reassignment, the 500-cell crop, kNN graphs), and the splits differ. In Docker, the controls' raw
+  scores match the published ones (to 1e-9) on 190 of the 200 datasets. On the other 10, the held-out
+  counts differ slightly (DBiT-seq mouse embryo; SpaMosaic lymph node s2 and tonsil s1 and s3; ST
+  Alzheimer B06 E1; each with and without spillover), on either platform. spaVAE's rows were added
+  to the published raw scores and scaled against the published controls, so no other method's score
+  changes. On those 10 datasets, scaling against the local controls instead would change spaVAE's
+  overall score by -0.0001 (reconstruction) and -0.0003 (spillover). Leaving them out would change
+  it by -0.0015 and -0.0009. Neither changes its rank. Its runtime and memory columns are empty
+  (n/a): its runs have no Nextflow trace, and times on a laptop are not comparable with the cloud
+  machine's. It is not scored against the simulated truth.
 - Molecule positions: all Xenium datasets, the Atera crop, five of the six CosMx sections (all but
   120) and the Stereo-seq olfactory bulb.
 - Not scored on every dataset: biPCA did not converge on three of the four Spatial Transcriptomics
@@ -93,6 +109,15 @@ benchmark weaker than one at full size; rankings may change at full size.
   the held-out boards; DecontX 0.49 and SpotClean 0.54. On the background-aware MCV boards: SEDR 0.60,
   spARC 0.59, SpotClean 0.51, DecontX 0.46 (no denoising 0.51). The rank comparison of the simulated
   truth with the held-out metrics (`simulated_truth/rank_comparison.tsv`) is from before these four.
+- **spaVAE** (added 18 December; see the run notes above): 0.59 in reconstruction and 0.59 in
+  spillover removal, 11th of 27 methods on both, between truncated SVD and ALRA without rescaling
+  (no denoising 0.53 and 0.51). On MCV it is level with scVI and DCA (Poisson 0.77, 15 neighbours
+  0.67). It shrinks the contrast less than the leading methods (0.78 spatial, 0.75 within type). Of
+  all methods above no denoising, it scores lowest on cell-cell geometry (0.31): its smoothed
+  profiles make cells too alike. Its gain over no denoising is largest on Xenium Prime 5K, seqFISH
+  and Visium HD (+0.18 to +0.24 in reconstruction) and smallest on Stereo-seq and MERFISH (within
+  0.02). On the subsets, reconstruction: imaging 0.58 (13th), sequencing 0.60 (10th), with molecule
+  positions 0.58 (13th), background-aware MCV 0.57 (13th).
 - The contrast metrics are the calibration slope since 11 December
   ([docs/contrast_metrics.md](../../docs/contrast_metrics.md)): whether a method shrinks the noisy
   observed contrast to its true size. Most denoisers do so well (SAVER 0.96, MAGIC and biPCA about
@@ -251,7 +276,8 @@ cells. On the spillover board, also the training counts before the spillover, as
 over the board's datasets, from Nextflow's trace (`realtime` and `peak_rss` of the method's task;
 CPU memory only, not GPU memory). They come from crops of at most a few thousand cells, run on one
 machine with an H100 GPU and 16 CPUs, often several tasks at a time, so they are only a rough
-comparison. A darker box is faster or smaller.
+comparison. A darker box is faster or smaller. spaVAE has none (n/a): it ran on another machine,
+without a trace.
 
 ## Files
 
@@ -277,6 +303,14 @@ out the resource columns if there is none. `--plot-only` redraws the figures fro
 `scaled_scores.tsv` in the output directory, without scoring again; with `--subset imaging`,
 `sequencing` or `molecules` it draws the boards on that subset (molecule positions are looked up in
 the run directories' `temp/test_benchmark/<dataset>/train.anndata.zarr`).
+
+To add a method to these boards without rescoring the others, score its run with `--raw-only`
+(the controls must be in the same run, to check the split against `raw_scores.tsv`). Then append
+its rows to `raw_scores.tsv` and redraw with `--from-raw <combined raw scores> --keep-resources`.
+`--keep-resources` keeps the runtime and memory of the methods that the run's traces don't cover
+from the existing `runtime_memory*.tsv`. Without it, they are dropped from the redrawn boards.
+Draw each subset the same way with `--subset`; for `negcontrol`, use `raw_scores_negcontrol.tsv`.
+spaVAE was added this way, scored and drawn in the amd64 `process_dataset` image (see the run notes).
 
 The previous leaderboard, on 43 datasets with the earlier scoring, is in
 [`results/2026-12-09_43_datasets`](../2026-12-09_43_datasets/README.md). The boards of the big run alone
